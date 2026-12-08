@@ -1,0 +1,71 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Build Aurora.ipa
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/Aurora.xcodeproj \
+            -scheme Aurora \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/dd \
+            -archivePath build/Aurora.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package Payload
+        run: |
+          APP="build/Aurora.xcarchive/Products/Applications/Aurora.app"
+          if [ ! -d "$APP" ]; then echo "App not found at $APP"; find build -name "*.app" -maxdepth 6; exit 1; fi
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../Aurora-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurora-unsigned-ipa
+          path: build/Aurora-unsigned.ipa
+          if-no-files-found: error
+
+  release:
+    name: Attach to release
+    needs: ipa
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Aurora-unsigned-ipa
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Aurora-unsigned.ipa

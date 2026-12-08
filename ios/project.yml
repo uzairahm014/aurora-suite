@@ -1,0 +1,110 @@
+name: Aurora
+options:
+  bundleIdPrefix: com.aurora
+  deploymentTarget:
+    iOS: "16.2"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "200"
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  Aurora:
+    type: application
+    platform: iOS
+    sources:
+      - path: Aurora
+        excludes:
+          - Info.plist
+          - Aurora.entitlements
+    entitlements:
+      path: Aurora/Aurora.entitlements
+    dependencies:
+      - target: AuroraWidgets
+      - target: AuroraKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aurora.client
+        PRODUCT_NAME: Aurora
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Aurora/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Aurora/Info.plist
+      properties:
+        CFBundleDisplayName: Aurora
+        CFBundleName: Aurora
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "200"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiredDeviceCapabilities:
+          - arm64
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.aurora.client
+            CFBundleURLSchemes:
+              - aurora
+
+  AuroraWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AuroraWidgets
+        excludes:
+          - Info.plist
+      - path: Aurora/LiveActivity/AuroraActivityAttributes.swift
+    entitlements:
+      path: Aurora/Aurora.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aurora.client.widgets
+        PRODUCT_NAME: AuroraWidgets
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: AuroraWidgets/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  AuroraKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AuroraKeyboard
+        excludes:
+          - Info.plist
+    entitlements:
+      path: Aurora/Aurora.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aurora.client.keyboard
+        PRODUCT_NAME: AuroraKeyboard
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: AuroraKeyboard/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1,2"

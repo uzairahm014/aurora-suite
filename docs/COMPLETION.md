@@ -1,0 +1,112 @@
+# Aurora 2.0 — requirement completion report
+
+Target: **iPhone 13 Pro Max · iOS 27 · 120 Hz ProMotion · OLED.**
+Project date: 8 December 2026.
+
+Legend:
+
+| Mark | Meaning |
+| --- | --- |
+| **TESTED** | Implemented and exercised in this build, with evidence in `docs/TESTING.md`. |
+| **SOURCE** | Implemented and compiled/checked only as far as this machine allows. Not run on an iPhone or a jailbroken device. |
+| **PARTIAL** | A working subset exists; the rest needs an Apple entitlement, a jailbreak or hardware. |
+| **BLOCKED** | iOS does not allow it. A labelled alternative exists where possible. |
+| **N/A** | Not applicable to iOS. |
+
+No item is marked TESTED without a check that actually ran.
+
+---
+
+## A. Previous prompt — signing suite
+
+| Requirement | Status | Evidence / limit |
+| --- | --- | --- |
+| Batch IPA drop, queue, sign and install | **PARTIAL** | IPA parsing, queue and the signer API ran; a real codesign did not. `zsign` + a certificate are missing here, so the signer returns 501 correctly. |
+| Icon replacement before signing | **PARTIAL** | `-I` wiring and the icon payload are in place; no signed IPA was produced to confirm the icon on a device. |
+| Certificate vault, expiry, rotation | **TESTED** | Generated `.p12` + profile parsed; newest cert wins; revoked cert falls back. |
+| Auto-refresh / revocation | **TESTED** | Signer feed (`REVOCATION_FEED_URL`) marks certs revoked; browser merges state and rotates. |
+| Admin cert upload and pool | **TESTED** | `/api/admin/certs` upload, list, block and unblock exercised with curl. |
+| Backend for Vercel | **TESTED** | `downloads/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
+| Windows EXE | **SOURCE** | Electron source + `build-exe.yml`; no Windows packaging run here. |
+| iOS IPA | **SOURCE** | Swift sources + `build-ipa.yml`; needs a GitHub macOS runner. |
+| App library | **TESTED** | 48 curated open-source entries + feed loader. No scraped App Store binaries. |
+| Jailbreak for iOS 26/27 | **BLOCKED** | No public jailbreak. Page states this. |
+
+---
+
+## B. This prompt — customisation ecosystem
+
+| # | Requirement | Status | What exists / why not |
+| --- | --- | --- | --- |
+| 2 | iPhone 13 Pro Max, iOS 27, 120 Hz, OLED, portrait + landscape, light + dark | **TESTED** (web) / **SOURCE** (app) | Every Studio surface is responsive and tested at 390×844 and 1440×900; frame-rate probe measures the real refresh rate. iOS app uses universal layouts. |
+| 2 | Label every install method | **TESTED** | Six requirement tags (Stock, Shortcuts, TrollStore, Rootless, Rootful, Blocked) shown on every tweak, with a reason. |
+| 3 | Live wallpaper engine (10 effects, particles, waves, neon, weather/time reactive, depth, import, 4K export, playlists, schedules) | **PARTIAL** | Engine, preview, 4K PNG export, image import, video poster capture, playlist, schedule plan, time-reactive palette and weather-reactive palette (live Open-Meteo reading shifts the colours) are **tested**. Setting an animated wallpaper system-wide is **BLOCKED** by iOS; Aurora exports stills and Shortcuts steps. |
+| 4 | Font library, previews, pairing, size/tracking, TTF import | **TESTED** | 14 system faces, live preview, sliders, pairing, real `FontFace` import. System-wide replacement is **BLOCKED** without privilege. |
+| 5 | Icon packs, shapes, glass/neon/3D/mono, dock preview, theme import/export, one-tap apply | **PARTIAL** | Icon renderer, 12-icon PNG pack ZIP, home-screen mockup export, theme JSON export/import all **tested**. Replacing SpringBoard icons is **BLOCKED**; the Shortcuts launcher route is documented in the ZIP. |
+| 6 | Fluid UI, spring/elastic motion, glassmorphism, particles, 120 Hz | **TESTED** | Canvas engine capped at ~80 fps to stay smooth on 120 Hz panels; `prefers-reduced-motion` respected; animation stops when the canvas leaves the page. |
+| 7 | Lock screen editor (clock font/size/position/colour, widget row, depth, export) | **TESTED** (preview/export) | Real 1170×2532 export. System clock and widgets cannot be replaced by an app: **BLOCKED**, stated in the UI. |
+| 8 | Widgets with genuine data (clock, weather, battery, calendar, system) | **TESTED** (web preview) / **SOURCE** (WidgetKit) | Weather uses live Open-Meteo data (verified: London 10 °C, Cloudy); battery uses the Battery API; clock/calendar are live. WidgetKit extension source included. |
+| 9 | Control Centre and status bar | **BLOCKED** / preview | No public API allows an app to restyle either. Preview + explanation shown. Rootless tweak source is the only path. |
+| 10 | Tweak library, 20 categories, full metadata, search, enable/disable | **TESTED** | 25 entries, 20 categories, search, filters, per-tweak sheet with version, author, dependencies, options, install and uninstall text. Toggles record a plan — never a fake install. |
+| 11 | Gestures (back tap, swipes, double/triple tap, haptics) | **PARTIAL** | Customise tab lists every gesture with its requirement badge. Back Tap and Shortcuts actions are real iOS features and documented. Edge and shake gestures need rootless: **BLOCKED**. No gesture injection is implemented. |
+| 12 | Sounds and haptics | **PARTIAL** | Six generated tones play through WebAudio; vibration patterns fire through the Vibration API where the browser exposes it. No sample library, no charging-sound hook (iOS gives no API), and ringtone export is a GarageBand path, not an in-app export. |
+| 13 | Safari and keyboard customisation | **PARTIAL** | Safari guidance and a start-page plan, but no visual builder. Keyboard extension source included (`ios/AuroraKeyboard`), **SOURCE** only. |
+| 14 | Automation engine | **PARTIAL** | Schedule sheet, five automation presets, saved plans, JSON export and copied Shortcuts steps all work. Execution happens in the Shortcuts app; an app cannot run these in the background. |
+| 15 | AI assistant that generates themes, palettes, configs, diagnosis | **PARTIAL** | Local deterministic generator (no fake API) **tested** — it produces palette, font, icon style, wallpaper and a config. Optional OpenAI-compatible proxy endpoint for a model. No bundled LLM weights. |
+| 16 | Theme store: free, premium-ready, reviews, ratings, favourites, import/export | **TESTED** | 12 bundled themes, ratings/reviews stored locally, favourites, import/export. Server API adds real accounts, reviews and favourites. Premium is a `priceCents` field, no payment processor. |
+| 17 | Premium futuristic UI, 9 main tabs, iPhone responsive | **TESTED** | Discover, Themes, Wallpapers, Tweaks, Fonts, Widgets, Customise, AI Studio, Settings; no horizontal overflow at 390 px. |
+| 18 | Backend: accounts, auth, theme DB, search, uploads, preferences, admin, docs | **PARTIAL** | `backend/studio` is real and curl-tested (scrypt, HMAC tokens, search, create, review, favourite, download, compatibility, rate limit). The browser optional sign-in, publish and pull were exercised end to end (signed in, published a theme, pulled 5). Still missing: an admin dashboard UI, moderation, and a payment provider. |
+| 19 | QA: navigation, search, previews, import/export, config saving, API, mobile, no console errors | **TESTED** (web + API) | See `docs/TESTING.md`. |
+| 20 | Requirement-by-requirement audit | **THIS FILE** | — |
+| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/SHA256SUMS.txt` covers 8 files including the bundle; the copy inside the bundle covers 7. |
+| 22 | One bundle ready to deploy to Vercel | **TESTED** (local stand-in) | `downloads/aurora-vercel.zip`: app, `api/` functions, catalog and downloads. Served on one origin; 15 API/static checks plus the `SIGNER_URL` proxy path passed (fixture sign returned the signer's real 501). A real `vercel deploy` was not run (no login here). |
+| — | Compile the IPA / EXE / DMG here | **BLOCKED on this machine** | No macOS, no Xcode, no Windows packager, no signing certificate. Workflows in `.github/workflows/` produce all three on GitHub runners. |
+
+---
+
+## Things Aurora deliberately does not do
+
+| Not done | Why |
+| --- | --- |
+| Ship or use a harvested enterprise certificate | Certificate abuse. It gets revoked and breaks every app it signed. |
+| Scrape App Store IPAs | Copyright infringement and a direct violation of those sites' terms. |
+| Claim a jailbreak for iOS 17–27 | None exists. Saying otherwise would be a lie. |
+| Claim an app can set a live wallpaper, restyle icons or fonts system-wide | iOS forbids it. Aurora exports files and Shortcuts plans instead. |
+| Fake installs, fake ratings, fake AI responses | Every count and verdict in the UI comes from real state or is labelled demo. |
+
+---
+
+## Previous-prompt leftovers found and fixed in this round
+
+| Issue | Fix |
+| --- | --- |
+| Install sheet threw a TDZ error | Timer variables declared before the sheet opens; six sheets re-tested. |
+| Uploaded keys could leak in `data/tmp` on rejected uploads | `dropFiles()` on every early return; tmp verified empty. |
+| Docker snippet rendered doubled backslashes | Built from an array; DOM shows 7 single line-continuations. |
+| EXE download links 404 inside the package | `downloads/` staged into `desktop/ui`. |
+| `SIGNER_TOKEN` broke the browser client | Token field in Settings, sent as `x-aurora-token`; 401 message explains it. |
+| Per-certificate "Check" did nothing | Now queries the signer, matches the fingerprint and reports revoked/blocked/healthy. |
+| Admin pool was local-only | Real upload/list/block against `/api/admin/certs`, with Basic auth. |
+| "One tap from source to home screen" oversold an empty catalogue | Copy now describes the real flow and the feed requirement. |
+| Dead state and helpers | Removed: `ephemeral`, `certId`, `clientJobId`, `iconMode`, `otaBase`, `A.ui.kv`, and others listed in the changelog. |
+
+## Found and fixed this round
+
+| Issue | Fix |
+| --- | --- |
+| A root Vercel deploy had no `/api` routes: the API lived outside root `api/` | Moved the handlers to `api/` with `lib/` helpers, added a root `package.json` with `type: module`, and declared the functions in `vercel.json`. One tree, no facades. |
+| The deployed API was invisible to the app | Boot probes same-origin `api/health`; the rail shows **API linked**, and Settings explains `SIGNER_URL` and offers **Use this site's API**. |
+| `catalog.js` read `process.cwd()`, which Vercel does not trace | Reads the JSON through `new URL(..., import.meta.url)` so the file is bundled. Verified from the staged tree. |
+| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/aurora-vercel.zip` before staging. Bundle is 44 entries, not 45. |
+| AI tab forced a 26,000 px page at 390 px: a 4K canvas kept its bitmap width | `canvas{max-width:100%}` and `.wp-preview{width:100%;height:auto}`. Re-measured: 390 px, no overflow. |
+| Tweak cards clipped the page at 390 px in two columns | One column below 640 px (`minmax(230px,1fr)`), with `min-width:0` on the cards. |
+| Version strings disagreed: app 2.0.0, API and signer 1.4.0 | All set to 2.0.0. |
+| Downloads page offered three files and told users to deploy two projects | Five source cards, the real `aurora-vercel.zip` steps, checksum link and one-command deploy text. |
+| Deploy bundle shipped the repo README and a 5-script package.json | Deploy-only `deploy/README.md` + `deploy/package.json`: no scripts, 44 entries, nothing dead. |
+| Downloads checksums were written before the bundle existed | Outer sums are written last and include `aurora-vercel.zip`; the bundled sums are verified before zipping. |
+| Three product claims were false (bundled zsign, "stores no keys", `ghcr.io` image) | Text now says nothing is bundled, pool certificates stay in the data volume, and the signer is built from source. |
+| API routes lived twice (root facades + `backend/api`) | One `api/` tree plus `lib/`; the back end archive ships both. |
+| `aurora-complete.zip` carried a one-build-old manifest | Manifest is generated before the complete ZIP. |
+| Windows said the workflow adds `zsign`; it only creates an empty folder | The agent error and the Downloads card now say you add `zsign.exe` to `resources/bin` or PATH. |
+| “One-tap install”, “admin refuses to start”, “120 fps”, “API can queue” | Corrected to one iOS confirmation per app, admin disabled without `ADMIN_PASS`, the real ~80 fps cap, and proxy-only wording. |
+| Test data and a duplicate catalog were in the tree | Removed `backend/signer/data-test` and `backend/catalog`; the packager skips `data-*`. |

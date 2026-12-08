@@ -1,0 +1,18 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('auroraAgent', {
+  version: '2.0.0',
+  platform: process.platform,
+  listDevices: () => ipcRenderer.invoke('agent:listDevices'),
+  signIpa: (opts) => ipcRenderer.invoke('agent:signIpa', opts),
+  installIpa: (opts) => ipcRenderer.invoke('agent:installIpa', opts),
+  pickIpa: () => ipcRenderer.invoke('agent:pickIpa'),
+  pickFolder: () => ipcRenderer.invoke('agent:pickFolder'),
+  certWatchDir: () => ipcRenderer.invoke('agent:certWatchDir'),
+  openExternal: (url) => ipcRenderer.invoke('agent:openExternal', url),
+  onCert: (cb) => {
+    const handler = (_e, payload) => cb(payload);
+    ipcRenderer.on('agent:cert', handler);
+    return () => ipcRenderer.removeListener('agent:cert', handler);
+  }
+});

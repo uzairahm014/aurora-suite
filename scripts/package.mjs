@@ -1,0 +1,268 @@
+/* Builds every deliverable ZIP, then SHA256SUMS.txt + MANIFEST.txt.
+   Run: node scripts/package.mjs
+   Output:
+     downloads/  the files the app and the user download
+     dist/       archives plus the staged Vercel bundle
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const require = createRequire(path.join(process.cwd(), 'backend/signer/package.json'));
+const AdmZip = require('adm-zip');
+
+const root = process.cwd();
+const dist = path.join(root, 'dist');
+const dl = path.join(root, 'downloads');
+const stage = path.join(dist, 'vercel');
+fs.mkdirSync(dist, { recursive: true });
+fs.mkdirSync(dl, { recursive: true });
+
+const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|test-fixtures|dist|downloads)([\\/]|$)/;
+const SKIP_FILE = /(\.DS_Store|Thumbs\.db|\.log|\.env(\.local)?)$/;
+
+function addTree(zip, base, prefix = '') {
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const rel = path.relative(base, full);
+      if (SKIP.test(full) || SKIP_FILE.test(entry.name)) continue;
+      if (entry.isDirectory()) walk(full);
+      else zip.addFile(prefix + rel.split(path.sep).join('/'), fs.readFileSync(full));
+    }
+  };
+  walk(base);
+}
+
+/* Staging lives under dist/, which addTree skips. This walker skips only noise. */
+function addStage(zip, base) {
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (SKIP_FILE.test(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      const rel = path.relative(base, full).split(path.sep).join('/');
+      if (entry.isDirectory()) walk(full);
+      else zip.addFile(rel, fs.readFileSync(full));
+    }
+  };
+  walk(base);
+}
+
+function addFile(zip, file, name) {
+  if (fs.existsSync(file)) zip.addFile(name || path.basename(file), fs.readFileSync(file));
+}
+
+function save(zip, target) {
+  zip.writeZip(target);
+  const kb = (fs.statSync(target).size / 1024).toFixed(0);
+  console.log(`  ${path.relative(root, target).padEnd(40)} ${kb} KB`);
+}
+
+const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const writeSums = (file, names) => fs.writeFileSync(file, names.map((n) => `${sha(path.join(dl, n))}  ${n}`).join('\n') + '\n');
+
+/* ---------- 1. client + source bundles ---------- */
+console.log('client sources');
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'ios'), 'ios/');
+  addFile(z, path.join(root, '.github/workflows/build-ipa.yml'), '.github/workflows/build-ipa.yml');
+  addFile(z, path.join(root, 'docs/COMPATIBILITY.md'), 'docs/COMPATIBILITY.md');
+  addFile(z, path.join(root, 'DEPLOY.md'), 'DEPLOY.md');
+  addFile(z, path.join(root, 'README.md'), 'README.md');
+  save(z, path.join(dl, 'aurora-ios.zip'));
+}
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'desktop'), 'desktop/');
+  addFile(z, path.join(root, '.github/workflows/build-exe.yml'), '.github/workflows/build-exe.yml');
+  addFile(z, path.join(root, '.github/workflows/build-dmg.yml'), '.github/workflows/build-dmg.yml');
+  addFile(z, path.join(root, 'README.md'), 'README.md');
+  save(z, path.join(dl, 'aurora-windows.zip'));
+}
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'backend/signer'), 'aurora-signer/');
+  save(z, path.join(dl, 'aurora-signer.zip'));
+}
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'tweak'), 'tweak/');
+  addFile(z, path.join(root, 'docs/COMPATIBILITY.md'), 'docs/COMPATIBILITY.md');
+  save(z, path.join(dl, 'aurora-tweak-source.zip'));
+}
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'backend'), 'backend/');
+  addTree(z, path.join(root, 'api'), 'api/');
+  addTree(z, path.join(root, 'lib'), 'lib/');
+  addTree(z, path.join(root, 'catalog'), 'catalog/');
+  addFile(z, path.join(root, 'package.json'), 'package.json');
+  addFile(z, path.join(root, 'vercel.json'), 'vercel.json');
+  addFile(z, path.join(root, 'DEPLOY.md'), 'DEPLOY.md');
+  addFile(z, path.join(root, 'docs/API.md'), 'docs/API.md');
+  save(z, path.join(dl, 'aurora-backend.zip'));
+  fs.copyFileSync(path.join(dl, 'aurora-backend.zip'), path.join(dist, 'aurora-backend.zip'));
+}
+
+/* ---------- 2. manifest (before the complete ZIP, so it is current) ---------- */
+function manifest() {
+  const lines = ['Aurora 2.0 — source manifest', 'Generated: ' + new Date().toISOString(), ''];
+  const walk = (dir, indent) => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|test-fixtures|ui|release)$/.test(e.name))
+      .filter((e) => !/\.(log|DS_Store)$/.test(e.name))
+      .sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        lines.push(indent + e.name + '/');
+        if (indent.length < 12) walk(full, indent + '  ');
+      } else {
+        lines.push(indent + e.name);
+      }
+    }
+  };
+  walk(root, '');
+  lines.push('', 'ZIPs: dist/aurora-*.zip and downloads/aurora-*.zip.');
+  lines.push('Deploy: unzip downloads/aurora-vercel.zip and run `npx vercel deploy --prod`.');
+  lines.push('Checksums: SHA256SUMS.txt (all archives) and downloads/SHA256SUMS.txt (the downloads folder).');
+  fs.writeFileSync(path.join(root, 'MANIFEST.txt'), lines.join('\n') + '\n');
+  console.log('  MANIFEST.txt written (' + lines.length + ' lines)');
+}
+console.log('manifest');
+manifest();
+
+/* ---------- 3. complete source ---------- */
+console.log('complete source');
+{
+  const z = new AdmZip();
+  addTree(z, root, 'aurora/');
+  z.deleteFile('aurora/SHA256SUMS.txt');
+  save(z, path.join(dl, 'aurora-complete.zip'));
+  fs.copyFileSync(path.join(dl, 'aurora-complete.zip'), path.join(dist, 'aurora-complete.zip'));
+}
+
+/* ---------- 4. checksums that ship inside the downloads folder ---------- */
+const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'aurora-tweak-source.zip', 'aurora-backend.zip', 'aurora-complete.zip'];
+fs.copyFileSync(path.join(root, 'DEPLOY.md'), path.join(dl, 'DEPLOY.md'));
+writeSums(path.join(dl, 'SHA256SUMS.txt'), bundled.concat('DEPLOY.md'));
+console.log(`  downloads/SHA256SUMS.txt for the bundle (${bundled.length + 1} files)`);
+
+/* ---------- 5. Vercel deployment bundle ---------- */
+console.log('vercel bundle');
+/* Rebuilds must not nest the previous bundle inside the new one. */
+fs.rmSync(path.join(dl, 'aurora-vercel.zip'), { force: true });
+fs.rmSync(stage, { recursive: true, force: true });
+fs.mkdirSync(stage, { recursive: true });
+for (const f of ['index.html', 'vercel.json', 'DEPLOY.md']) {
+  fs.copyFileSync(path.join(root, f), path.join(stage, f));
+}
+fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));
+fs.copyFileSync(path.join(root, 'deploy/package.json'), path.join(stage, 'package.json'));
+for (const d of ['assets', 'catalog', 'api', 'lib', 'downloads']) {
+  fs.cpSync(path.join(root, d), path.join(stage, d), { recursive: true });
+}
+/* The checksums that ship inside the bundle must match the files beside them. */
+{
+  const inner = fs.readFileSync(path.join(stage, 'downloads/SHA256SUMS.txt'), 'utf8').trim().split('\n');
+  for (const line of inner) {
+    const [hash, name] = line.split(/\s+/);
+    if (sha(path.join(stage, 'downloads', name)) !== hash) throw new Error('Bundled download mismatch: ' + name);
+  }
+  console.log(`  bundled checksums: ${inner.length} files verified`);
+}
+{
+  const z = new AdmZip();
+  addStage(z, stage);
+  save(z, path.join(dl, 'aurora-vercel.zip'));
+
+  const names = new Set(z.getEntries().map((e) => e.entryName));
+  const required = [
+    'index.html', 'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',
+    'api/health.js', 'api/catalog.js', 'api/sign.js', 'lib/util.js', 'catalog/apps.json',
+    'downloads/aurora-ios.zip', 'downloads/aurora-signer.zip', 'downloads/aurora-backend.zip', 'downloads/SHA256SUMS.txt'
+  ];
+  const missing = required.filter((r) => !names.has(r));
+  if (missing.length) throw new Error('Deploy bundle is missing: ' + missing.join(', '));
+  if (names.has('package.json') && JSON.parse(fs.readFileSync(path.join(stage, 'package.json'), 'utf8')).scripts) {
+    throw new Error('Deploy package.json must not advertise scripts the bundle cannot run');
+  }
+  console.log(`  deploy bundle checked: ${names.size} entries, 0 missing`);
+}
+fs.copyFileSync(path.join(dl, 'aurora-vercel.zip'), path.join(dist, 'aurora-frontend.zip'));
+
+/* Outer checksums: now the bundle exists and can be hashed beside the others. */
+writeSums(path.join(dl, 'SHA256SUMS.txt'), bundled.concat('DEPLOY.md', 'aurora-vercel.zip'));
+console.log(`  downloads/SHA256SUMS.txt for the folder (${bundled.length + 2} files, includes the bundle)`);
+
+/* ---------- 6. separate iOS + tweak source zips ---------- */
+console.log('source archives');
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'ios'), 'ios/');
+  addFile(z, path.join(root, 'docs/COMPATIBILITY.md'), 'docs/COMPATIBILITY.md');
+  save(z, path.join(dist, 'aurora-ios-source.zip'));
+}
+{
+  const z = new AdmZip();
+  addTree(z, path.join(root, 'tweak'), 'tweak/');
+  addFile(z, path.join(root, 'docs/COMPATIBILITY.md'), 'docs/COMPATIBILITY.md');
+  save(z, path.join(dist, 'aurora-tweak-source.zip'));
+}
+
+/* ---------- 8. mirror into the desktop app ---------- */
+console.log('desktop ui');
+{
+  const ui = path.join(root, 'desktop/ui');
+  fs.rmSync(ui, { recursive: true, force: true });
+  fs.mkdirSync(ui, { recursive: true });
+  fs.copyFileSync(path.join(root, 'index.html'), path.join(ui, 'index.html'));
+  fs.cpSync(path.join(root, 'assets'), path.join(ui, 'assets'), { recursive: true });
+  fs.cpSync(path.join(root, 'catalog'), path.join(ui, 'catalog'), { recursive: true });
+  fs.cpSync(path.join(root, 'downloads'), path.join(ui, 'downloads'), { recursive: true });
+  console.log('  desktop/ui ready');
+}
+
+/* ---------- 9. root checksums + verification ---------- */
+const targets = [
+  'dist/aurora-complete.zip',
+  'dist/aurora-frontend.zip',
+  'dist/aurora-backend.zip',
+  'dist/aurora-ios-source.zip',
+  'dist/aurora-tweak-source.zip',
+  'downloads/aurora-ios.zip',
+  'downloads/aurora-windows.zip',
+  'downloads/aurora-signer.zip',
+  'downloads/aurora-tweak-source.zip',
+  'downloads/aurora-complete.zip',
+  'downloads/aurora-vercel.zip',
+  'downloads/SHA256SUMS.txt'
+].filter((f) => fs.existsSync(path.join(root, f)));
+
+fs.writeFileSync(path.join(root, 'SHA256SUMS.txt'), targets.map((rel) => sha(path.join(root, rel)) + '  ' + rel).join('\n') + '\n');
+
+let mismatches = 0;
+const rootLines = fs.readFileSync(path.join(root, 'SHA256SUMS.txt'), 'utf8').trim().split('\n');
+for (const line of rootLines) {
+  const [hash, rel] = line.split(/\s+/);
+  if (sha(path.join(root, rel)) !== hash) { mismatches++; console.error('  MISMATCH', rel); }
+}
+console.log(`  SHA256SUMS.txt: ${rootLines.length} files, ${mismatches} mismatches`);
+
+const checkFolder = (label, expected) => {
+  const lines = fs.readFileSync(path.join(dl, 'SHA256SUMS.txt'), 'utf8').trim().split('\n');
+  let bad = 0;
+  if (lines.length !== expected) { bad++; console.error(`  ${label}: expected ${expected} lines, got ${lines.length}`); }
+  for (const line of lines) {
+    const [hash, name] = line.split(/\s+/);
+    if (sha(path.join(dl, name)) !== hash) { bad++; console.error('  DOWNLOAD MISMATCH', name); }
+  }
+  console.log(`  downloads/SHA256SUMS.txt: ${lines.length} files, ${bad ? 'FAILED' : 'verified'}`);
+  return bad;
+};
+mismatches += checkFolder('downloads', bundled.length + 2);
+
+if (mismatches) process.exitCode = 1;
+console.log('\ndone.');

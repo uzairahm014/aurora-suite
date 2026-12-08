@@ -1,0 +1,72 @@
+# API reference
+
+Two services ship with Aurora.
+
+## 1. Studio API (`backend/studio`)
+
+Base URL: `http://127.0.0.1:8790`. JSON only. Max body 256 KB.
+Auth: `Authorization: Bearer <token>` from register/login. Tokens are HMAC-signed and last 7 days.
+
+| Method | Path | Auth | Body / query | Returns |
+| --- | --- | --- | --- | --- |
+| GET | `/api/health` | — | — | `{ok, service, version, themes, users}` |
+| POST | `/api/auth/register` | — | `{email, password (8+), displayName?}` | `{token, user}` · 409 if taken |
+| POST | `/api/auth/login` | — | `{email, password}` | `{token, user}` · 401 on mismatch |
+| GET | `/api/me` | Bearer | — | `{user, favorites, preferences}` |
+| GET | `/api/themes` | — | `?q=&category=&sort=popular\|rating\|new` | `{count, themes[]}` |
+| GET | `/api/themes/:id` | — | — | `{theme, reviews[]}` |
+| POST | `/api/themes` | Bearer | `{name, palette[2+ hex], category?, description?, wallpaper?, font?, icon?, tags?, priceCents?}` | `{theme}` · 400 on bad palette |
+| POST | `/api/themes/:id/review` | Bearer | `{rating 1-5, body?}` | `{theme}` with new average |
+| POST | `/api/themes/:id/favorite` | Bearer | — | `{favorited}` |
+| POST | `/api/themes/:id/download` | optional | — | `{downloads, theme}` |
+| POST | `/api/preferences` | Bearer | free-form object ≤ 8 KB | `{saved}` |
+| GET | `/api/compat/:tweakId?ios=27` | — | — | `{known, ios, verdict, requirement, reason}` |
+
+### Status codes
+
+`200` ok · `201` created · `400` validation · `401` auth · `404` missing · `409` conflict · `429` rate limit (30 requests/min/IP on auth) · `500` never returned with a fake success.
+
+### Example
+
+```bash
+curl -s -X POST http://127.0.0.1:8790/api/auth/register \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@example.com","password":"supersecret123"}'
+
+curl -s 'http://127.0.0.1:8790/api/themes?q=neon&sort=rating'
+```
+
+### Storage and scale
+
+`data/db.json` is written atomically. The same shape exists as PostgreSQL DDL in
+`backend/studio/schema.sql`; migrations are in `backend/studio/migrations/`.
+Passwords use scrypt with a per-user salt; the token secret is generated once and
+stored in `data/.secret`, or set `STUDIO_SECRET` in production.
+
+## 2. Signer and Vercel proxy (`api/`, `backend/signer/`)
+
+The root `api/` folder is the Vercel function tree. It imports shared helpers
+from `lib/`. The same paths work when the signer runs directly.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/health` | pool size, `zsign` availability, revocation feed state |
+| POST | `/api/sign` | multipart: `ipa`, optional `p12`, `provision`, `password`, `displayName`, `bundleId`, `icon` |
+| GET | `/api/jobs/:id` | job status, install URL |
+| GET | `/manifest/:id` (proxy `/api/manifest/:id`) | generated `manifest.plist` |
+| GET | `/api/certs` | pool metadata (no keys) |
+| POST | `/api/certs` | user upload, optional token |
+| POST | `/api/admin/certs` | Basic auth; uploads to the shared pool |
+| POST | `/api/admin/certs/:id/block` | Basic auth; `{blocked:true\|false}` |
+
+Env: `PORT`, `DATA_DIR`, `PUBLIC_BASE_URL`, `SIGNER_TOKEN`, `ADMIN_USER`,
+`ADMIN_PASS`, `REVOCATION_FEED_URL`, `CERT_PASS_<id>`.
+`/api/health` never reports `zsign:true` unless `zsign` really runs.
+
+## Errors
+
+```json
+{ "error": "Palette needs 2+ hex colours" }
+```
+
+Never a 200 with a fake result.

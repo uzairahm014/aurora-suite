@@ -1,0 +1,143 @@
+# Aurora 2.0 — iOS signing + customisation suite
+
+Aurora is one product with two halves:
+
+1. **Signing suite** — batch sign IPAs with your own certificate, replace icons, install over the air, watch for revocation, manage a shared certificate pool.
+2. **Studio** — themes, live wallpaper previews, icons, fonts, widgets, lock-screen design, an AI-style theme generator, a tweak library with honest compatibility, and real file exports.
+
+The web app is plain HTML/CSS/JS with no build step. Open `index.html` or run
+`node dev-server.mjs`. The iOS app, the tweak, the Windows agent and the signing
+service are separate deliverables in the same repository.
+
+```
+index.html                 the app (Studio lives at #/studio)
+assets/                    CSS + vanilla JS modules (classic scripts, works over file://)
+  studio-data.js           12 themes, 10 wallpaper engines, 25 tweaks, 8 widgets
+  studio-engine.js         canvas renderer, icon renderer, generator, weather
+  views-studio*.js         the nine Studio tabs + wiring
+api/                       Vercel functions: proxy, catalog, manifests, admin
+lib/                       shared API helpers (CORS, signer proxy)
+backend/signer/            zsign service (Docker included)
+backend/studio/            Studio API: accounts, themes, reviews, search, compat
+ios/                       SwiftUI app + WidgetKit + Live Activity + keyboard extension
+tweak/                     Theos rootless tweak source (template, labelled)
+desktop/                   Electron USB agent (Windows EXE, macOS DMG)
+docs/                      completion, compatibility, testing, API
+.github/workflows/         build-ipa, build-exe, build-dmg
+scripts/                   catalog build + packaging with SHA-256
+dist/, downloads/          generated ZIPs (rebuild with npm run package)
+DEPLOY.md                  Vercel steps, env vars and limits
+```
+
+---
+
+## Quick start
+
+```bash
+npm run dev                          # http://127.0.0.1:4173
+npm run signer                       # signing service on :8787
+npm run studio                       # Studio API on :8790
+npm run package                      # rebuild every ZIP + checksums
+```
+
+Then open `http://127.0.0.1:4173/#/studio`.
+
+## Deploy to Vercel
+
+One bundle holds the app and the API. No build step is needed.
+
+```bash
+unzip downloads/aurora-vercel.zip -d aurora
+cd aurora
+npx vercel deploy --prod
+```
+
+The app, Studio, catalog and downloads work at once. Add `SIGNER_URL` in Vercel
+to turn on signing, and `ADMIN_USER` + `ADMIN_PASS` to turn on the certificate
+pool. Full steps: `DEPLOY.md`.
+
+Signing flow: **Certificates** → add `.p12` + `.mobileprovision` → **Settings** →
+signer URL → **Signing studio** → drop IPAs → *Sign all and install*.
+
+Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K →
+**Customise** → Icon pack ZIP → **AI Studio** → describe a look.
+
+---
+
+## What is real
+
+| Area | Reality |
+| --- | --- |
+| Batch signing, icon replacement, OTA install | **Real.** `zsign` in `backend/signer`; the UI parses your IPA locally. Install shows one iOS confirmation per app — an OS limit. |
+| Certificate rotation and revocation | **Real.** Expiry + your revocation feed; the browser merges the signer's state and rotates. Aurora ships no certificates. |
+| Admin certificate pool | **Real.** Upload, list, block and unblock against `/api/admin/certs`. |
+| Studio themes and wallpapers | **Real canvas rendering**, 4K PNG export, image import, video poster capture, playlists. |
+| Icon packs | **Real PNG + ZIP export** and Shortcuts steps. iOS does not let an app replace SpringBoard icons. |
+| Widgets | Live clock, calendar, battery and Open-Meteo weather in the web preview; a WidgetKit extension ships in `ios/`. |
+| Studio API | **Real** scrypt auth, HMAC tokens, search, reviews, favourites, compatibility. Postgres schema + migrations included. |
+| Tweak library | 25 entries, every one labelled with its install method. Nothing claims to be installed. |
+| Live wallpaper system-wide | **Blocked by iOS.** Export a still or a Live Photo; the app says so. |
+| System fonts, status bar, Control Centre | **Blocked without a jailbreak.** Previews only, clearly labelled. |
+| Dynamic Island | Live Activity source included. The 13 Pro Max has a notch, so it shows on the Lock Screen. |
+| Jailbreak for iOS 17–27 | **Does not exist.** The app says this. |
+
+---
+
+## Build the native deliverables
+
+All three are built by GitHub Actions, because they need macOS/Windows runners
+and an Apple signing identity.
+
+| Deliverable | Workflow | Output |
+| --- | --- | --- |
+| IPA | `.github/workflows/build-ipa.yml` | unsigned `.ipa` (sign it with Aurora or your own profile) |
+| EXE | `.github/workflows/build-exe.yml` | `Aurora-Portable-*.exe` |
+| DMG | `.github/workflows/build-dmg.yml` | `Aurora-*.dmg` |
+
+Push the repository, open **Actions**, run the workflow, download the artifact.
+The IPA is unsigned. Sign it in Aurora with your own certificate; the workflows
+never receive or store one.
+
+Local builds:
+
+```bash
+cd ios && xcodegen generate && open Aurora.xcodeproj   # needs macOS + Xcode
+cd desktop && npm install && npm run dist              # needs Windows for the EXE
+cd tweak && make package                               # needs Theos, iOS 15–16 only
+```
+
+---
+
+## Deliverables and checksums
+
+`node scripts/package.mjs` rebuilds everything and writes:
+
+| File | Contents |
+| --- | --- |
+| `downloads/aurora-vercel.zip` | **the deployable site + API bundle** |
+| `downloads/aurora-complete.zip` | every source file, docs and workflows |
+| `dist/aurora-complete.zip` | same complete source, kept in `dist/` |
+| `dist/aurora-frontend.zip` | same deploy bundle, kept in `dist/` |
+| `downloads/aurora-backend.zip` | API + signer + Studio API source |
+| `dist/aurora-backend.zip` | same API archive, kept in `dist/` |
+| `dist/aurora-ios-source.zip` | iOS app, widgets, Live Activity, keyboard |
+| `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
+| `downloads/*.zip` | the six source ZIPs linked from the Downloads page |
+| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (8 files, incl. the bundle) |
+| `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
+| `MANIFEST.txt` | source tree listing |
+
+Checksums are calculated after packaging and then verified line by line.
+
+---
+
+## Limits worth reading
+
+1. **No jailbreak for iOS 26/27.** No public one exists. Studio labels rootless tweaks as unavailable.
+2. **No certificate is bundled.** Harvested enterprise certificates are abuse and get revoked. Use your own.
+3. **No App Store IPAs.** The library is 48 open-source projects plus a feed loader you control.
+4. **iOS owns the wallpaper, icons, fonts and status bar.** Aurora exports files and Shortcuts plans for what iOS allows, and says when it cannot.
+5. **Device testing did not happen here.** There is no iPhone, macOS or jailbreak host on the build machine. `docs/TESTING.md` separates what ran from what did not.
+
+Full requirement-by-requirement status: `docs/COMPLETION.md`.
+Compatibility: `docs/COMPATIBILITY.md`. API: `docs/API.md`.

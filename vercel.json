@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/*.js": { "maxDuration": 60 },
+    "api/**/*.js": { "maxDuration": 60 }
+  },
+  "headers": [
+    {
+      "source": "/downloads/(.*)",
+      "headers": [{ "key": "content-disposition", "value": "attachment" }]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "access-control-allow-origin", "value": "*" },
+        { "key": "access-control-allow-headers", "value": "content-type,x-aurora-admin,authorization" },
+        { "key": "access-control-allow-methods", "value": "GET,POST,OPTIONS" },
+        { "key": "cache-control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "x-content-type-options", "value": "nosniff" },
+        { "key": "referrer-policy", "value": "no-referrer" },
+        { "key": "x-frame-options", "value": "SAMEORIGIN" }
+      ]
+    }
+  ]
+}

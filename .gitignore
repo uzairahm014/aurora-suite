@@ -1,0 +1,17 @@
+node_modules/
+.freebuff/
+downloads/*.ipa
+downloads/*.exe
+downloads/*.dmg
+dist/
+test-fixtures/
+backend/signer/data/
+backend/signer/data-test/
+desktop/ui/
+desktop/release/
+desktop/resources/bin/*.exe
+*.log
+.DS_Store
+.vercel
+.env
+.env.local

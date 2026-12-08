@@ -1,0 +1,50 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    name: Build Aurora portable EXE
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Stage web UI into the agent
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/ui | Out-Null
+          Copy-Item index.html desktop/ui/
+          Copy-Item -Recurse -Force assets desktop/ui/assets
+          Copy-Item -Recurse -Force catalog desktop/ui/catalog
+          Copy-Item -Recurse -Force downloads desktop/ui/downloads
+          New-Item -ItemType Directory -Force -Path desktop/resources/bin | Out-Null
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build portable EXE
+        working-directory: desktop
+        run: npx electron-builder --win portable --publish never
+
+      - name: List output
+        shell: pwsh
+        run: Get-ChildItem desktop/release -Recurse | Select-Object FullName, Length
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurora-windows-exe
+          path: desktop/release/*.exe
+          if-no-files-found: error

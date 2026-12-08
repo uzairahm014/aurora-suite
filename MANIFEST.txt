@@ -1,0 +1,125 @@
+Aurora 2.0 — source manifest
+Generated: 2026-12-08T23:38:17.488Z
+
+.github/
+  workflows/
+    build-dmg.yml
+    build-exe.yml
+    build-ipa.yml
+api/
+  admin/
+    certs/
+      [id]/
+        block.js
+    certs.js
+  download/
+    [id].js
+  jobs/
+    [id].js
+  manifest/
+    [id].js
+  catalog.js
+  certs.js
+  health.js
+  sign-url.js
+  sign.js
+assets/
+  js/
+    app.js
+    catalog.js
+    core.js
+    plist.js
+    studio-data.js
+    studio-engine.js
+    ui.js
+    views-certs.js
+    views-jailbreak.js
+    views-overview.js
+    views-settings.js
+    views-sign.js
+    views-store.js
+    views-studio-b.js
+    views-studio-wire.js
+    views-studio.js
+    zip-write.js
+    zip.js
+  app.css
+backend/
+  signer/
+    lib/
+      manifest.js
+      net-guard.js
+      profile.js
+      sign.js
+    Dockerfile
+    package-lock.json
+    package.json
+    server.js
+  studio/
+    migrations/
+      001_init.sql
+      002_seed.sql
+    schema.sql
+    server.mjs
+  .env.example
+catalog/
+  apps.json
+deploy/
+  package.json
+  README.md
+desktop/
+  resources/
+    bin/
+      README.md
+  main.js
+  package.json
+  preload.js
+docs/
+  API.md
+  COMPATIBILITY.md
+  COMPLETION.md
+  TESTING.md
+ios/
+  Aurora/
+    LiveActivity/
+      AuroraActivityAttributes.swift
+    Aurora.entitlements
+    AuroraApp.swift
+    RootView.swift
+  AuroraKeyboard/
+    Info.plist
+    KeyboardViewController.swift
+  AuroraWidgets/
+    AuroraWidgets.swift
+    Info.plist
+  project.yml
+lib/
+  util.js
+scripts/
+  build-catalog.mjs
+  make-fixture.mjs
+  package.mjs
+tweak/
+  prefs/
+    AuroraPrefsRootListController.m
+    entry.plist
+    Info.plist
+    Makefile
+    Root.plist
+  control
+  Makefile
+  README.md
+  Tweak.xm
+.gitignore
+DEPLOY.md
+dev-server.mjs
+index.html
+MANIFEST.txt
+package.json
+README.md
+SHA256SUMS.txt
+vercel.json
+
+ZIPs: dist/aurora-*.zip and downloads/aurora-*.zip.
+Deploy: unzip downloads/aurora-vercel.zip and run `npx vercel deploy --prod`.
+Checksums: SHA256SUMS.txt (all archives) and downloads/SHA256SUMS.txt (the downloads folder).

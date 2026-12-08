@@ -1,0 +1,8 @@
+{
+  "name": "aurora-deploy",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aurora site and API. Deploy-only: see DEPLOY.md.",
+  "engines": { "node": ">=20" }
+}

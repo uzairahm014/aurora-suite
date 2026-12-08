@@ -1,0 +1,127 @@
+# Testing report
+
+Machine: Windows 11, Node 26, Chromium (Freebuff browser). Date: 8 December 2026.
+No iPhone, no macOS, no jailbroken device was available. Device-only checks are
+listed as not run.
+
+## What ran
+
+### Web app — browser automation
+
+| Check | Result |
+| --- | --- |
+| Boot, 8 original routes + Studio, zero console errors | Pass |
+| Studio tab sweep (9 tabs) | Pass — every tab renders, 0 errors |
+| Theme apply changes state and wallpaper effect | Pass — `aurora-neon` → `cyber-grid` / `neonGrid` |
+| Theme sheet opens, star rating saves | Pass |
+| Wallpaper effect switch + speed slider persist | Pass — `neonGrid`, speed 1.8 |
+| Live wallpaper canvas animates (404×911 backing store) | Pass |
+| Tweak sheet opens with compatibility verdict | Pass |
+| Font selection updates state | Pass |
+| Widget canvas paints (720×340) and switches type | Pass |
+| Lock and home editors paint at 390×844 | Pass |
+| Save custom theme adds exactly one entry | Pass (1 → 2, no duplicate listeners) |
+| Reduce-motion toggle flips once per click | Pass |
+| AI generator produces a theme (palette, effect, 3 colours) | Pass |
+| Theme JSON round-trip | Pass |
+| ZIP writer output has a valid `PK\x03\x04` header | Pass (229 bytes for 2 files) |
+| Icon PNG render | Pass (23,670 bytes at 256 px) |
+| Icon pack export: 12 PNGs + theme.json + README | Pass (toast confirms) |
+| Live weather from Open-Meteo | Pass — London 10 °C, Cloudy, H 10 / L 7 |
+| Mobile layout at 390×844, 428×926 and landscape 926×428 | Pass — no horizontal overflow on 9 routes and 9 Studio tabs |
+| Desktop layout at 1440×900 | Pass — three-column cards, no overflow |
+| AI canvas at 390 px | Pass after fix — 452 px bitmap scales to 301 px, page stays 390 px |
+| Wallpaper schedule sheet opens, saves a schedule | Pass — 1 entry stored |
+| Tweak option slider persists to state | Pass after wiring the sheet inputs directly |
+| Widget city field updates state before Load | Pass — `widget.city = 'Paris'` |
+| Sound preview (WebAudio) | Pass — “Playing Pulse”, no console error |
+| Automation preset adds to plan | Pass — 1 entry, toast confirms |
+| Cloud sign-in against the Studio API | Pass — “Signed in as ui2 (user)” |
+| Publish the current theme | Pass — “Published “Second” to the store” |
+| Pull store themes | Pass — 5 themes returned |
+
+### Vercel deployment bundle — local stand-in
+
+The staged tree (`dist/vercel`) was served on one origin with its real API
+handlers, the way Vercel serves the bundle. No Vercel account was used.
+
+| Check | Result |
+| --- | --- |
+| `GET /api/health` | 200, `version 2.0.0`, `proxy:false`, `signing:false` |
+| `GET /api/catalog` | 200, 48 apps, `limit` honoured |
+| `GET /api/catalog?q=aurora` | 200, 1 match |
+| `GET /api/certs` without a signer | 200, empty list + honest note |
+| `POST /api/sign` without a signer | **503 `SIGNER_REQUIRED`**; no fake success |
+| `GET /api/admin/certs` without credentials | **401**, fail-closed |
+| `GET /api/jobs/:id` without a signer | 503, not a fake job |
+| `OPTIONS /api/health` | 204 with CORS headers |
+| `GET /` | 200, app markup complete |
+| `/assets/js/core.js` | 200, contains the same-origin API probe |
+| `/downloads/aurora-ios.zip` | 200, `application/zip`, `PK` header |
+| `/downloads/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
+| `/vercel.json` | 200, functions wired |
+| Bundle hygiene | 44 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
+| App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
+| Download links on the page | 8 links, all 200 |
+| Outer `downloads/SHA256SUMS.txt` | 8 files: 6 ZIPs, `DEPLOY.md`, `aurora-vercel.zip` |
+| Proxy with `SIGNER_URL` set | `/api/health` reports `proxy:true`; `/api/certs` returns the signer pool |
+| Real sign through the proxy | Fixture IPA → **501 `ZSIGN_MISSING`** from the signer, passed through unchanged |
+| **Use this site's API** | Sets `signerUrl` to the site origin; rail changes to **Signer linked**; status reads `online · 2.0.0` |
+
+### Studio API — curl
+
+| Check | Result |
+| --- | --- |
+| `GET /api/health` | 200, 3 themes |
+| Register first user | 201, role `admin`, token issued |
+| Login correct / wrong | 200 / **401** |
+| `GET /api/me` with token | 200, user + favourites |
+| `GET /api/themes?q=cyber` | 1 result, "Cyber Grid" |
+| Create theme with valid palette | 201 |
+| Create theme with invalid palette | **400** |
+| Create theme without token | **401** |
+| Review | 200, rating updates |
+| Favourite toggle | 200, `favorited: true` |
+| Download counter | 18,420 → 18,421 |
+| Compatibility: rootless on iOS 27 | `blocked` with reason |
+| Compatibility: stock on iOS 27 | `works` with reason |
+| Unknown route | 404 |
+
+### Signer — curl
+
+| Check | Result |
+| --- | --- |
+| `/api/health` | 200, `zsign:false` reported truthfully |
+| Sign without `zsign` | **501** (not a fake success) |
+| Upload cert, list, block, unblock | Pass |
+| Rejected upload leaves `data/tmp` empty | Pass |
+| Revocation feed marks a cert revoked | Pass (audit reproduced it) |
+| SSRF guard blocks 9 private ranges | Pass |
+
+## What did not run
+
+| Check | Reason |
+| --- | --- |
+| Compile the iOS app | No macOS/Xcode on this machine |
+| Install on a real iPhone | No device access |
+| Compile the tweak | Theos not installed; iOS 27 has no jailbreak anyway |
+| Build the EXE / DMG / IPA | Needs Windows/macOS runners — see the GitHub workflows |
+| A real `vercel deploy` | No Vercel login on this machine. The bundle was run on a local stand-in with the same routes. |
+| Codesign a real IPA | `zsign` not installed; signer returns 501 by design |
+| Safari/iOS keyboard runtime | Extension requires a built app on a device |
+
+## How to repeat
+
+```bash
+node dev-server.mjs          # web app
+cd backend/signer && node server.js
+cd backend/studio && PORT=8790 node server.mjs
+```
+
+Then open `http://127.0.0.1:4173/#/studio`.
+
+## Honest gaps
+
+- The Studio UI was checked with DOM assertions and screenshots, not by a human tapping every control.
+- No accessibility audit tool was run. Focus states and `prefers-reduced-motion` are implemented.
+- Weather depends on Open-Meteo being reachable; the widget shows `—` if it is not.

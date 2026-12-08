@@ -1,0 +1,9 @@
+Package: com.aurora.tint
+Name: AuroraTint
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Dock tint example tweak from the Aurora Studio project.
+Maintainer: Aurora Studio
+Author: Aurora Studio
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)
