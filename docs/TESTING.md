@@ -104,14 +104,14 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 
 | Check | Result |
 | --- | --- |
-| IPA workflow on `macos-15` | **Success**, run `48189361286`, 25 s |
+| IPA workflow on `macos-15` | **Success**, run `48214000867`, 26 s, built from `ad21c12` (the single-folder layout) |
 | IPA payload | 80 KB; `Payload/Aurora.app` plus Widgets and Keyboard `.appex`; `Mach-O 64-bit arm64` |
 | IPA signing state | No `CodeSignature`, no embedded profile — unsigned as documented |
 | IPA Info.plist | `com.aurora.client`, version 2.0.0, minimum iOS 16.2 |
-| EXE workflow | **Success**, run `48195256463`; `Aurora-Portable-2.0.0.exe` with bundled USB tools. The `idevicerestore --version` step passed. |
-| EXE headless smoke | **Passed** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
+| EXE workflow | **Success**, run `48214004756`, 3 m 41 s; `Aurora-Portable-2.0.0.exe`, 82,199,549 B, with bundled USB tools. The `idevicerestore --version` step passed. |
+| EXE headless smoke | **Passed on the new artifact** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
 | EXE with bundled USB tools | Yes: `resources/bin` has the restore/install tools and their DLLs; the workflow's `--version` check passed |
-| DMG workflow | **Success**, run `48193369384`; `Aurora-2.0.0-arm64.dmg`, 97 MB, Apple DMG v4 |
+| DMG workflow | **Success**, run `48214008630`, 47 s; `Aurora-2.0.0-arm64.dmg`, 100,283,766 B, Apple DMG v4 with a `koly` trailer |
 | Real restore on an iPhone | **Not run** — no iPhone or USB host |
 
 ### Studio API — curl
