@@ -20,6 +20,11 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Build source downloads for the agent UI
+        run: |
+          npm install adm-zip --no-save --no-audit --no-fund
+          node scripts/package.mjs
+
       - name: Install USB restore tools (LGPL)
         uses: msys2/setup-msys2@v2
         with:
@@ -28,6 +33,21 @@ jobs:
           install: >-
             mingw-w64-ucrt-x86_64-idevicerestore
             mingw-w64-ucrt-x86_64-ideviceinstaller
+
+      - name: Bundle the USB tools and DLLs
+        shell: msys2 {0}
+        run: |
+          set -e
+          DEST="$GITHUB_WORKSPACE/desktop/resources/bin"
+          mkdir -p "$DEST"
+          for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
+            cp "$(command -v $t.exe)" "$DEST/"
+          done
+          for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
+            ldd "$(command -v $t.exe)" || true
+          done | awk '/=> \// {print $3}' | sort -u | while read -r d; do cp "$d" "$DEST/"; done
+          cp /etc/ssl/certs/ca-bundle.crt "$DEST/" 2>/dev/null || cp /ucrt64/etc/ssl/certs/ca-bundle.crt "$DEST/"
+          echo "bundled $(ls -1 "$DEST" | wc -l) files"
 
       - name: Stage web UI into the agent
         shell: pwsh
@@ -38,22 +58,6 @@ jobs:
           Copy-Item -Recurse -Force catalog desktop/ui/catalog
           if (Test-Path downloads) { Copy-Item -Recurse -Force downloads desktop/ui/downloads }
           else { New-Item -ItemType Directory -Force -Path desktop/ui/downloads | Out-Null }
-          New-Item -ItemType Directory -Force -Path desktop/resources/bin | Out-Null
-
-          # Bundle the USB tools and their DLLs so the portable EXE works without setup.
-          $bin = 'C:\msys64\ucrt64\bin'
-          foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
-            Copy-Item "$bin\$t.exe" desktop\resources\bin\ -Force
-          }
-          $deps = & 'C:\msys64\usr\bin\bash.exe' -lc 'for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do ldd /ucrt64/bin/$t.exe; done | awk ''/ucrt64\/bin/ {print $3}'' | sort -u'
-          foreach ($d in $deps) {
-            $w = $d -replace '^/ucrt64/', 'C:\msys64\ucrt64\'
-            if (Test-Path $w) { Copy-Item $w desktop\resources\bin\ -Force }
-          }
-          foreach ($ca in @('C:\msys64\etc\ssl\certs\ca-bundle.crt','C:\msys64\ucrt64\etc\ssl\certs\ca-bundle.crt')) {
-            if (Test-Path $ca) { Copy-Item $ca desktop\resources\bin\ca-bundle.crt -Force; break }
-          }
-          Write-Host ('Bundled ' + (Get-ChildItem desktop\resources\bin -File | Measure-Object).Count + ' USB files')
 
       - name: Check the USB tools
         shell: pwsh

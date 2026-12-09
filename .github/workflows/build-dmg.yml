@@ -18,6 +18,11 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Build source downloads for the agent UI
+        run: |
+          npm install adm-zip --no-save --no-audit --no-fund
+          node scripts/package.mjs
+
       - name: Stage the web UI
         run: |
           mkdir -p ui
