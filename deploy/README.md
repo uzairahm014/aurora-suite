@@ -13,7 +13,7 @@ variables and limits: `DEPLOY.md`.
 | `catalog/` | the open-source app index |
 | `api/` | Vercel functions: health, catalog, sign proxy, manifests, admin |
 | `lib/` | shared API helpers |
-| `downloads/Aurora/` | the six source ZIPs, `DEPLOY.md`, `built.json` and their checksums |
+| `downloads/Aurora/` | the six source ZIPs, `DEPLOY.md`, the unsigned IPA, `built.json` and their checksums |
 | `vercel.json` | functions and headers; no framework, no build |
 
 ## Deploy

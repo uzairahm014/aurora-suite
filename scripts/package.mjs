@@ -149,6 +149,10 @@ const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'a
 const bundleFiles = bundled.concat('DEPLOY.md');
 const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0-arm64.dmg', 'Aurora-2.0.0.dmg']
   .filter((n) => fs.existsSync(path.join(dl, n)));
+/* The IPA is small, so the live site can serve it. The EXE and DMG stay out:
+   they are far over the deploy size budget and live in the Actions artifacts. */
+const deployIpa = builtArtifacts.find((n) => n.endsWith('.ipa')) || null;
+const deployFiles = deployIpa ? bundleFiles.concat(deployIpa) : bundleFiles;
 const builtInfo = {
   generatedAt: new Date().toISOString(),
   files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
@@ -175,13 +179,18 @@ for (const d of ['assets', 'catalog', 'api', 'lib']) {
 }
 /* Binaries stay out of the deploy bundle: it holds the source ZIPs and docs only. */
 fs.mkdirSync(path.join(stage, 'downloads', 'Aurora'), { recursive: true });
-for (const n of bundleFiles.concat('SHA256SUMS.txt')) {
+for (const n of deployFiles) {
   fs.copyFileSync(path.join(dl, n), path.join(stage, 'downloads', 'Aurora', n));
 }
-/* The deploy bundle never carries the binaries, so its manifest stays empty. */
-fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify({ generatedAt: new Date().toISOString(), files: [] }, null, 2) + '\n');
+/* The IPA ships in the bundle; the EXE and DMG do not. */
+fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify({
+  generatedAt: new Date().toISOString(),
+  files: deployIpa ? [{ file: deployIpa, size: fs.statSync(path.join(dl, deployIpa)).size }] : []
+}, null, 2) + '\n');
 /* The checksums that ship inside the bundle must match the files beside them. */
 {
+  fs.writeFileSync(path.join(stage, 'downloads/Aurora/SHA256SUMS.txt'),
+    deployFiles.map((n) => `${sha(path.join(stage, 'downloads', 'Aurora', n))}  ${n}`).join('\n') + '\n');
   const inner = fs.readFileSync(path.join(stage, 'downloads/Aurora/SHA256SUMS.txt'), 'utf8').trim().split('\n');
   for (const line of inner) {
     const [hash, name] = line.split(/\s+/);
@@ -191,7 +200,9 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
 }
 {
   const built = JSON.parse(fs.readFileSync(path.join(stage, 'downloads/Aurora/built.json'), 'utf8'));
-  if (built.files && built.files.length) throw new Error('The deploy bundle claims built binaries it does not ship');
+  const claimed = (built.files || []).map((f) => f.file);
+  if (claimed.some((f) => f !== deployIpa)) throw new Error('The deploy bundle claims built binaries it does not ship');
+  if (deployIpa && !claimed.includes(deployIpa)) throw new Error('The deploy bundle ships the IPA but does not list it');
 }
 {
   const z = new AdmZip();
@@ -205,6 +216,7 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
     'catalog/apps.json', 'catalog/ipsw.json',
     'downloads/Aurora/aurora-ios.zip', 'downloads/Aurora/aurora-signer.zip', 'downloads/Aurora/aurora-backend.zip', 'downloads/Aurora/SHA256SUMS.txt'
   ];
+  if (deployIpa) required.push('downloads/Aurora/' + deployIpa);
   const missing = required.filter((r) => !names.has(r));
   if (missing.length) throw new Error('Deploy bundle is missing: ' + missing.join(', '));
   if (names.has('package.json') && JSON.parse(fs.readFileSync(path.join(stage, 'package.json'), 'utf8')).scripts) {

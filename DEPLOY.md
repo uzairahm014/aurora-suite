@@ -21,9 +21,11 @@ npx vercel deploy --prod --yes
 ```
 
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
-the API functions, the catalog and the source downloads. It has no build step
-and no dev scripts. Built binaries (IPA, EXE, DMG) stay beside the bundle, not
-inside it.
+the API functions, the catalog, the source downloads and the unsigned IPA. It
+has no build step and no dev scripts. The IPA is small (about 80 KB) and the
+live Downloads page serves it with an **Unsigned** label. The EXE and DMG stay
+beside the bundle: they are far over the deploy size budget and come from the
+GitHub Actions artifacts.
 
 ## Steps
 
@@ -94,8 +96,9 @@ sha256sum -c SHA256SUMS.txt
 
 This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md`,
 `aurora-vercel.zip` and any built IPA/EXE/DMG beside it (11 files with the IPA,
-EXE and DMG). The copy inside the bundle lists the seven files that ship with it. A file cannot contain its own hash, so the bundle is hashed only from
-the outside.
+EXE and DMG). The copy inside the bundle lists the eight files that ship with
+it: six ZIPs, `DEPLOY.md` and the unsigned IPA. A file cannot contain its own
+hash, so the bundle is hashed only from the outside.
 
 ## Limits
 

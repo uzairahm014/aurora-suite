@@ -61,7 +61,7 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | `GET /` | 200, app markup complete |
 | `/assets/js/core.js` | 200, contains the same-origin API probe |
 | `/downloads/Aurora/aurora-ios.zip` | 200, `application/zip`, `PK` header |
-| `/downloads/Aurora/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
+| `/downloads/Aurora/SHA256SUMS.txt` | 200, 8 hashes (6 ZIPs + DEPLOY.md + unsigned IPA) |
 | `/vercel.json` | 200, functions wired |
 | Live `GET /` | 200, 6,902 B, `text/html` |
 | Live `GET /api/health` | 200, `version 2.0.0`, `signing:false` |
@@ -74,9 +74,10 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | Live `GET /api/admin/certs` with the set credentials | **503 `SIGNER_REQUIRED`**, auth passed |
 | Live `GET /api/certs` | 200, empty pool + honest note |
 | Live `/downloads/Aurora/aurora-windows.zip` | 200, 14,093 B, `application/zip` |
-| Live `/downloads/Aurora/DEPLOY.md` | 200, 3,289 B |
+| Live `/downloads/Aurora/DEPLOY.md` | 200, 4,035 B |
+| Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, listed in `built.json` as unsigned |
 | Live `/api/nope` | 404 |
-| Bundle hygiene | 50 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
+| Bundle hygiene | 51 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA is the only built file |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
 | Download links on the page | 8 source links, all 200; the built-files panel shows the IPA and EXE when they exist |
 | Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |

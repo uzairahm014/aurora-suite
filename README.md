@@ -129,7 +129,7 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 
 | File | Contents |
 | --- | --- |
-| `downloads/Aurora/aurora-vercel.zip` | **the deployable site + API bundle** |
+| `downloads/Aurora/aurora-vercel.zip` | **the deployable site + API bundle, with the unsigned IPA** |
 | `downloads/Aurora/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
 | `downloads/Aurora/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
 | `downloads/Aurora/Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |

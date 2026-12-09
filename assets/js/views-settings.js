@@ -193,7 +193,7 @@
       ${head({
         eyebrow: 'Downloads',
         title: 'Take Aurora with you.',
-        sub: 'Six source bundles plus the deploy ZIP. The built IPA, EXE and DMG appear below when they are present in the downloads folder.',
+        sub: 'Six source bundles, the deploy ZIP and the unsigned IPA. The EXE and DMG appear when they are present in the downloads folder.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
       <div id="built-host"></div>
@@ -263,7 +263,7 @@
           </div>
           <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/Aurora/${b.file}" download>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
-        <div class="hint mt-12">These files are built by GitHub Actions and copied here. A deployed Vercel bundle keeps the source ZIPs only, so this panel stays hidden when the binaries are not beside it.</div>`
+        <div class="hint mt-12">These files are built by GitHub Actions. The live bundle ships the unsigned IPA only; the EXE and DMG stay in the workflow artifacts because they are too large for the deploy budget.</div>`
       });
     });
   }
