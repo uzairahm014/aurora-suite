@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T03:20:26.830Z
+Generated: 2026-12-09T03:23:04.231Z
 
 .cloud-attachments/
   .gitignore

@@ -101,9 +101,11 @@ EXE and DMG). The copy inside the bundle lists the eight files that ship with
 it: six ZIPs, `DEPLOY.md` and the unsigned IPA. A file cannot contain its own
 hash, so the bundle is hashed only from the outside.
 
-The same checksum file is committed at
-`downloads/Aurora/SHA256SUMS.txt`, attached to release `v2.0.0`, and served live
-at <https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>.
+The 11-file folder checksum is committed at
+`downloads/Aurora/SHA256SUMS.txt` and attached to release `v2.0.0`. The live
+bundle serves its own 8-file copy at
+<https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>, because the
+EXE, DMG and deploy ZIP are not in that bundle.
 
 ## Limits
 

@@ -21,9 +21,11 @@ The release holds every deliverable and the checksum file:
 | `DEPLOY.md` | deploy and environment steps |
 | `SHA256SUMS.txt` | SHA-256 for the 11 files above |
 
-The same `SHA256SUMS.txt` is committed in the repo at
-`downloads/Aurora/SHA256SUMS.txt` and served at
-<https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>.
+This 11-file `SHA256SUMS.txt` is committed in the repo at
+`downloads/Aurora/SHA256SUMS.txt` and attached to the release. The live site
+serves its own 8-file copy at
+<https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>; that copy
+covers only the files in the deploy bundle.
 
 ## Verify a download
 

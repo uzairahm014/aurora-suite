@@ -50,8 +50,6 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 
 | Check | Result |
 | --- | --- |
-| Check | Result |
-| --- | --- |
 | Live `GET /` | 200, 6,902 B, `text/html` |
 | Live `GET /api/health` | 200, `version 2.0.0`, `signing:false` |
 | Live `GET /api/catalog?limit=2` | 200, 48 apps, limit honoured |
