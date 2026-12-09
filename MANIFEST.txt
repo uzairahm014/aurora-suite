@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T20:52:01.079Z
+Generated: 2026-12-09T21:03:23.140Z
 
 .cloud-attachments/
   .gitignore
@@ -92,7 +92,6 @@ desktop/
     bin/
       README.md
       THIRD-PARTY.md
-  check-asar-toolkit.mjs
   main.js
   package-lock.json
   package.json

@@ -22,7 +22,7 @@
     {
       id: 'battery-health', cat: 'battery', title: 'Check battery health',
       why: 'See the real maximum capacity before you blame an app or buy a used iPhone.',
-      steps: ['On iPhone 15 or later: Settings → Battery → Battery Health.', 'On iPhone 14 or earlier: Settings → Battery → Battery Health & Charging. Read Maximum Capacity and Peak Performance Capability.'],
+      steps: ['On iPhone 15 or later: Settings → Battery → Battery Health. Read Maximum Capacity and Cycle Count.', 'On iPhone 14 or earlier: Settings → Battery → Battery Health & Charging. Read Maximum Capacity and Peak Performance Capability.'],
       tags: 'battery health capacity cycles used phone drain mah', note: 'Cycle Count appears on iPhone 15 and later.'
     },
     {
@@ -34,7 +34,7 @@
     {
       id: 'optimised-charging', cat: 'battery', title: 'Turn on Optimised Battery Charging',
       why: 'The phone learns your routine and waits to finish the last 20% until you need it.',
-      steps: ['On iPhone 15 or later: Settings → Battery → Charging.', 'On iPhone 14 or earlier: Settings → Battery → Battery Health & Charging. Turn on Optimised Battery Charging.'],
+      steps: ['On iPhone 15 or later: Settings → Battery → Charging. Turn on Optimised Battery Charging.', 'On iPhone 14 or earlier: Settings → Battery → Battery Health & Charging. Turn it on there.'],
       tags: 'optimised optimized charging overnight battery health'
     },
     {
@@ -70,7 +70,7 @@
     {
       id: 'faster-charge', cat: 'battery', title: 'Fast-charge with USB-C PD',
       why: 'A USB-C Power Delivery charger fast-charges the iPhone. Newer models can draw more than 20 W.',
-      steps: ['Use a USB-C PD charger: 20 W or more, or 40 W or more for the fastest iPhone 17 charge.', 'Use a certified cable and a wall socket, not a laptop USB port.'],
+      steps: ['Use a USB-C PD charger. Most models need 20 W; iPhone 17 needs 40 W; iPhone 18 Pro needs a 60 W-capable adapter and cable for its fastest charge.', 'Use a certified cable and a wall socket, not a laptop USB port.'],
       tags: 'fast charge usb c pd charger watts 40w cable'
     },
     {
@@ -94,10 +94,10 @@
       tags: 'offload app storage reinstall keep data'
     },
     {
-      id: 'delete-large-videos', cat: 'storage', title: 'Review large personal videos',
-      why: 'One long 4K video can take more space than dozens of apps.',
-      steps: ['Open Settings → General → iPhone Storage, then tap Photos.', 'If Review Personal Videos appears, open it and delete clips you have already backed up. Otherwise open Photos and delete long videos there.'],
-      tags: 'large videos storage photos 4k delete space', note: 'Empty Recently Deleted after you delete a video to free the space.'
+      id: 'delete-large-videos', cat: 'storage', title: 'Find every video in Photos',
+      why: 'One long 4K video can take more space than dozens of apps. The Videos album gathers them all.',
+      steps: ['Open Photos → Collections, scroll down, then tap Media Types → Videos.', 'Open a clip and tap Delete. Empty Recently Deleted to free the space.'],
+      tags: 'large videos storage photos 4k delete space'
     },
     {
       id: 'clear-safari', cat: 'storage', title: 'Clear Safari data',
@@ -288,7 +288,7 @@
     {
       id: 'low-data', cat: 'network', title: 'Use Low Data Mode',
       why: 'It pauses background downloads and automatic updates on a metered connection.',
-      steps: ['Open Settings → Cellular → Cellular Data Options.', 'Tap Data Mode → Low Data Mode. For Wi-Fi, open the network info and turn on Low Data Mode there.'],
+      steps: ['Open Settings → Cellular → Cellular Data Options.', 'On 5G, tap Data Mode → Low Data Mode. On LTE, turn on Low Data Mode on the same screen. For Wi-Fi, use the network info.'],
       tags: 'low data mode cellular roaming save data'
     },
     {
@@ -344,7 +344,7 @@
     {
       id: 'photographic-styles', cat: 'camera', title: 'Pick a Photographic Style',
       why: 'Styles change tone and warmth without losing the original look, and you can adjust them later.',
-      steps: ['Open Camera and tap the Styles icon.', 'Choose a style, then set Tone and Warmth.'],
+      steps: ['Open Camera, then tap the Camera Controls button or swipe up from the modes.', 'Tap Styles, swipe to preview, then set Tone and Warmth.'],
       tags: 'photographic styles camera colour tone warmth'
     },
     {
@@ -436,7 +436,7 @@
     {
       id: 'headphone-audio', cat: 'access', title: 'Tune headphone audio',
       why: 'Headphone Accommodations can lift quiet speech and soften harsh sounds.',
-      steps: ['Open Settings → Accessibility → Audio & Visual → Headphone Accommodations.', 'Turn it on and choose Balanced, Vocal Range or Brightness.'],
+      steps: ['Open Settings → Accessibility → Audio & Visual → Headphone Accommodations.', 'Turn it on, then tap Customize Audio and follow the samples, or set Tone and Amplification by hand.'],
       tags: 'headphone audio accommodations hearing custom transparency'
     },
     {
