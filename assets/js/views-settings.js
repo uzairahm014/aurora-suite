@@ -204,22 +204,22 @@
           <div class="card-sub">${c.sub}</div>
           <p class="hint mt-10" style="min-height:78px">${c.body}</p>
           <div class="tag-row" style="margin:12px 0 16px">${c.tags.map((t) => `<span class="badge badge-muted">${t}</span>`).join('')}</div>
-          <a class="btn btn-primary btn-block" href="downloads/${c.file}" download>${A.icon('download', 15)} Download source</a>
+          <a class="btn btn-primary btn-block" href="downloads/Aurora/${c.file}" download>${A.icon('download', 15)} Download source</a>
         </section>`).join('')}
       </div>
 
       <div class="grid g-2-1 mt-18">
-        ${card({ title: 'Deploy to Vercel', sub: 'One bundle, one command', body: copyBlock(
-          '# from the downloads folder\n' +
+        ${card({ title: 'Deploy to Vercel', sub: 'Live at aurora-suite.vercel.app', body: copyBlock(
+          '# live site: https://aurora-suite.vercel.app\n' +
+          '# from the downloads/Aurora folder\n' +
           'unzip aurora-vercel.zip -d aurora\n' +
           'cd aurora\n' +
-          'npx vercel deploy --prod\n\n' +
-          '# optional: attach your signer and admin login\n' +
-          'vercel env add SIGNER_URL production\n' +
-          'vercel env add ADMIN_USER production\n' +
-          'vercel env add ADMIN_PASS production') +
-          '<div class="hint mt-10">The bundle holds the app, the API, the catalog and these downloads. Without <span class="mono">SIGNER_URL</span> the API answers <span class="mono">/api/health</span> and <span class="mono">/api/catalog</span>, but signing returns <span class="mono">503</span>. It never fakes a signature.</div><a class="btn btn-sm mt-10" href="downloads/DEPLOY.md" download>Open DEPLOY.md</a>' })}
-        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Every file is hashed after packaging and checked again by re-hashing. Built binaries are included when they are present.</p><a class="btn btn-sm btn-block mt-10" href="downloads/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside the downloads folder.</div>` })}
+          'npx vercel link --yes --project aurora-suite\n' +
+          'npx vercel deploy --prod --yes\n\n' +
+          '# optional: attach your signer\n' +
+          'vercel env add SIGNER_URL production') +
+          '<div class="hint mt-10">The live project already sets <span class="mono">ADMIN_USER</span> and <span class="mono">ADMIN_PASS</span>. The bundle holds the app, the API, the catalog and these downloads. Without <span class="mono">SIGNER_URL</span> the API answers <span class="mono">/api/health</span> and <span class="mono">/api/catalog</span>, but signing returns <span class="mono">503</span>. It never fakes a signature.</div><a class="btn btn-sm mt-10" href="https://aurora-suite.vercel.app" target="_blank" rel="noopener">Open the live site</a> <a class="btn btn-sm btn-ghost mt-10" href="downloads/Aurora/DEPLOY.md" download>DEPLOY.md</a>' })}
+        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Every file is hashed after packaging and checked again by re-hashing. Built binaries are included when they are present.</p><a class="btn btn-sm btn-block mt-10" href="downloads/Aurora/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside downloads/Aurora.</div>` })}
       </div>
 
       <div class="grid g2 mt-18">
@@ -241,7 +241,7 @@
       { file: 'Aurora-Portable-2.0.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled', badge: 'Portable' },
       { file: 'Aurora-2.0.0-arm64.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent · add libimobiledevice with Homebrew', badge: 'arm64' }
     ];
-    fetch('downloads/built.json', { cache: 'no-store' })
+    fetch('downloads/Aurora/built.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { files: [] }))
       .catch(() => ({ files: [] }))
       .then((manifest) => {
@@ -261,7 +261,7 @@
             <span class="kpi-ico">${A.icon(b.icon, 16)}</span>
             <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div></div>
           </div>
-          <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/${b.file}" download>${A.icon('download', 13)} Download</a></div>
+          <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/Aurora/${b.file}" download>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
         <div class="hint mt-12">These files are built by GitHub Actions and copied here. A deployed Vercel bundle keeps the source ZIPs only, so this panel stays hidden when the binaries are not beside it.</div>`
       });

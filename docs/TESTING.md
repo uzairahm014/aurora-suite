@@ -40,10 +40,10 @@ listed as not run.
 | Publish the current theme | Pass — “Published “Second” to the store” |
 | Pull store themes | Pass — 5 themes returned |
 
-### Vercel deployment bundle — local stand-in
+### Vercel production — live
 
-The staged tree (`dist/vercel`) was served on one origin with its real API
-handlers, the way Vercel serves the bundle. No Vercel account was used.
+The bundle is deployed at <https://aurora-suite.vercel.app> (project
+`aurora-suite`). These requests went to the production URL on 9 December 2026.
 
 | Check | Result |
 | --- | --- |
@@ -60,13 +60,26 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | `OPTIONS /api/health` | 204 with CORS headers |
 | `GET /` | 200, app markup complete |
 | `/assets/js/core.js` | 200, contains the same-origin API probe |
-| `/downloads/aurora-ios.zip` | 200, `application/zip`, `PK` header |
-| `/downloads/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
+| `/downloads/Aurora/aurora-ios.zip` | 200, `application/zip`, `PK` header |
+| `/downloads/Aurora/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
 | `/vercel.json` | 200, functions wired |
+| Live `GET /` | 200, 6,902 B, `text/html` |
+| Live `GET /api/health` | 200, `version 2.0.0`, `signing:false` |
+| Live `GET /api/catalog?limit=2` | 200, 48 apps |
+| Live `GET /api/catalog?q=delta` | 200, 1 match |
+| Live `GET /api/ipsw?devices=1` | 200, 28 iPhone variants from ipsw.me |
+| Live `GET /api/ipsw?device=iPhone10,3` | 200, iPhone X (Global), build 16.7.16 |
+| Live `POST /api/sign` | **503**, no fake signature |
+| Live `GET /api/admin/certs` without credentials | **401** |
+| Live `GET /api/admin/certs` with the set credentials | **503 `SIGNER_REQUIRED`**, auth passed |
+| Live `GET /api/certs` | 200, empty pool + honest note |
+| Live `/downloads/Aurora/aurora-windows.zip` | 200, 14,093 B, `application/zip` |
+| Live `/downloads/Aurora/DEPLOY.md` | 200, 3,289 B |
+| Live `/api/nope` | 404 |
 | Bundle hygiene | 50 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
 | Download links on the page | 8 source links, all 200; the built-files panel shows the IPA and EXE when they exist |
-| Outer `downloads/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |
+| Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |
 | Proxy with `SIGNER_URL` set | `/api/health` reports `proxy:true`; `/api/certs` returns the signer pool |
 | Real sign through the proxy | Fixture IPA → **501 `ZSIGN_MISSING`** from the signer, passed through unchanged |
 | **Use this site's API** | Sets `signerUrl` to the site origin; rail changes to **Signer linked**; status reads `online · 2.0.0` |
@@ -139,7 +152,7 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | Install on a real iPhone | No device access |
 | Compile the tweak | Theos not installed; iOS 27 has no jailbreak anyway |
 | Build natively on this computer | No macOS/Xcode/Windows packager here; GitHub runners built the IPA, EXE and DMG |
-| A real `vercel deploy` | No Vercel login on this machine. The bundle was run on a local stand-in with the same routes. |
+| A signed IPA install | No Apple certificate and no iPhone. The IPA is unsigned by design. |
 | Codesign a real IPA | `zsign` not installed; signer returns 501 by design |
 | Safari/iOS keyboard runtime | Extension requires a built app on a device |
 

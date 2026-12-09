@@ -1,5 +1,9 @@
 # Aurora 2.0 — iOS signing + customisation suite
 
+**Live site: <https://aurora-suite.vercel.app>** — the app, Studio, IPSW library,
+Flash page, catalog and downloads. Signing stays off until a signer is attached.
+Deployment details: `DEPLOY.md`.
+
 Aurora is one product with two halves:
 
 1. **Signing suite** — batch sign IPAs with your own certificate, replace icons, install over the air, watch for revocation, manage a shared certificate pool.
@@ -48,17 +52,20 @@ Then open `http://127.0.0.1:4173/#/studio`, `#/ipsw` or `#/flash`.
 
 ## Deploy to Vercel
 
-One bundle holds the app and the API. No build step is needed.
+One bundle holds the app and the API. No build step is needed. It is already
+deployed at **<https://aurora-suite.vercel.app>** (Vercel project `aurora-suite`).
 
 ```bash
-unzip downloads/aurora-vercel.zip -d aurora
+unzip downloads/Aurora/aurora-vercel.zip -d aurora
 cd aurora
-npx vercel deploy --prod
+npx vercel link --yes --project aurora-suite
+npx vercel deploy --prod --yes
 ```
 
-The app, Studio, catalog and downloads work at once. Add `SIGNER_URL` in Vercel
-to turn on signing, and `ADMIN_USER` + `ADMIN_PASS` to turn on the certificate
-pool. Full steps: `DEPLOY.md`.
+The app, Studio, catalog and downloads work at once. `ADMIN_USER` and
+`ADMIN_PASS` are set on the live project. Add `SIGNER_URL` in Vercel to turn on
+signing; without it `/api/sign` returns 503 and never fakes a signature. Full
+steps: `DEPLOY.md`.
 
 Signing flow: **Certificates** → add `.p12` + `.mobileprovision` → **Settings** →
 signer URL → **Signing studio** → drop IPAs → *Sign all and install*.
@@ -122,25 +129,25 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 
 | File | Contents |
 | --- | --- |
-| `downloads/aurora-vercel.zip` | **the deployable site + API bundle** |
-| `downloads/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
-| `downloads/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
-| `downloads/Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |
-| `downloads/aurora-complete.zip` | every source file, docs and workflows |
+| `downloads/Aurora/aurora-vercel.zip` | **the deployable site + API bundle** |
+| `downloads/Aurora/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
+| `downloads/Aurora/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
+| `downloads/Aurora/Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |
+| `downloads/Aurora/aurora-complete.zip` | every source file, docs and workflows |
 | `dist/aurora-complete.zip` | same complete source, kept in `dist/` |
 | `dist/aurora-frontend.zip` | same deploy bundle, kept in `dist/` |
-| `downloads/aurora-backend.zip` | API + signer + Studio API source |
+| `downloads/Aurora/aurora-backend.zip` | API + signer + Studio API source |
 | `dist/aurora-backend.zip` | same API archive, kept in `dist/` |
 | `dist/aurora-ios-source.zip` | iOS app, widgets, Live Activity, keyboard |
 | `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
-| `downloads/*.zip` | the six source ZIPs linked from the Downloads page |
-| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle) |
+| `downloads/Aurora/*.zip` | the six source ZIPs linked from the Downloads page |
+| `downloads/Aurora/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle) |
+| `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
+| `MANIFEST.txt` | source tree listing |
 
 None of the prebuilt binaries is code-signed: Windows SmartScreen and macOS
 Gatekeeper will warn, and the IPA installs only after you sign it with a
 certificate Apple trusts. The DMG is Apple silicon only.
-| `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
-| `MANIFEST.txt` | source tree listing |
 
 Checksums are calculated after packaging and then verified line by line.
 

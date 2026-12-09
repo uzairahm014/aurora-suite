@@ -1,5 +1,9 @@
 # API reference
 
+Live front-end API: <https://aurora-suite.vercel.app/api/health>. Without
+`SIGNER_URL` the signing and pool routes answer 503; the catalog, IPSW and
+health routes work.
+
 Two services ship with Aurora.
 
 ## 1. Studio API (`backend/studio`)

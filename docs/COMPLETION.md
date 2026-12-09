@@ -26,7 +26,7 @@ No item is marked TESTED without a check that actually ran.
 | Certificate vault, expiry, rotation | **TESTED** | Generated `.p12` + profile parsed; newest cert wins; revoked cert falls back. |
 | Auto-refresh / revocation | **TESTED** | Signer feed (`REVOCATION_FEED_URL`) marks certs revoked; browser merges state and rotates. |
 | Admin cert upload and pool | **TESTED** | `/api/admin/certs` upload, list, block and unblock exercised with curl. |
-| Backend for Vercel | **TESTED** | `downloads/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
+| Backend for Vercel | **TESTED** | `downloads/Aurora/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
 | Windows EXE | **TESTED** | Run `48195256463` built a 79 MB portable EXE with `idevicerestore`, `ideviceinstaller` and their DLLs. It is not code-signed, so SmartScreen warns. |
 | iOS IPA | **SOURCE** | Swift sources + `build-ipa.yml`; needs a GitHub macOS runner. |
 | App library | **TESTED** | 48 curated open-source entries + feed loader. No scraped App Store binaries. |
@@ -58,8 +58,8 @@ No item is marked TESTED without a check that actually ran.
 | 18 | Backend: accounts, auth, theme DB, search, uploads, preferences, admin, docs | **PARTIAL** | `backend/studio` is real and curl-tested (scrypt, HMAC tokens, search, create, review, favourite, download, compatibility, rate limit). The browser optional sign-in, publish and pull were exercised end to end (signed in, published a theme, pulled 5). Still missing: an admin dashboard UI, moderation, and a payment provider. |
 | 19 | QA: navigation, search, previews, import/export, config saving, API, mobile, no console errors | **TESTED** (web + API) | See `docs/TESTING.md`. |
 | 20 | Requirement-by-requirement audit | **THIS FILE** | — |
-| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/SHA256SUMS.txt` covers 11 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE, the arm64 DMG and the bundle. The copy inside the bundle covers 7. |
-| 22 | One bundle ready to deploy to Vercel | **TESTED** (local stand-in) | `downloads/aurora-vercel.zip`: app, `api/` functions, catalog and downloads. Served on one origin; all 18 API/static checks passed (fixture sign returned the signer's real 501). A real `vercel deploy` was not run (no login here). |
+| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/Aurora/SHA256SUMS.txt` covers 11 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE, the arm64 DMG and the bundle. The copy inside the bundle covers 7. |
+| 22 | One bundle ready to deploy to Vercel | **TESTED** | `downloads/Aurora/aurora-vercel.zip`: app, `api/` functions, catalog and downloads. Deployed live to <https://aurora-suite.vercel.app> (Vercel project `aurora-suite`). Page 200, `/api/health` version 2.0.0, `/api/catalog` 48 apps, `/api/ipsw` live from ipsw.me, downloads 200, `/api/sign` 503 with no signer, admin 401 without credentials and 503 with them until a signer is attached. |
 | — | Compile the IPA / EXE / DMG here | **BLOCKED on this machine** | No macOS, no Xcode, no Windows packager, no signing certificate. Workflows in `.github/workflows/` produce all three on GitHub runners. |
 
 ---
@@ -83,7 +83,7 @@ No item is marked TESTED without a check that actually ran.
 | Install sheet threw a TDZ error | Timer variables declared before the sheet opens; six sheets re-tested. |
 | Uploaded keys could leak in `data/tmp` on rejected uploads | `dropFiles()` on every early return; tmp verified empty. |
 | Docker snippet rendered doubled backslashes | Built from an array; DOM shows 7 single line-continuations. |
-| EXE download links 404 inside the package | `downloads/` staged into `desktop/ui`. |
+| EXE download links 404 inside the package | `downloads/Aurora/` staged into `desktop/ui/downloads/Aurora`. |
 | `SIGNER_TOKEN` broke the browser client | Token field in Settings, sent as `x-aurora-token`; 401 message explains it. |
 | Per-certificate "Check" did nothing | Now queries the signer, matches the fingerprint and reports revoked/blocked/healthy. |
 | Admin pool was local-only | Real upload/list/block against `/api/admin/certs`, with Basic auth. |
@@ -94,7 +94,8 @@ No item is marked TESTED without a check that actually ran.
 
 | Requirement | Status | Evidence / limit |
 | --- | --- | --- |
-| Push the frontend and backend to GitHub | **TESTED** | Private repo `uzairahm014/aurora-suite`, branch `main`, pushed with `gh`. |
+| Push the frontend and backend to GitHub | **TESTED** | Private repo `uzairahm014/aurora-suite`, branch `main`, pushed with `gh`. The back end (`api/`, `lib/`, `backend/signer`, `backend/studio`) is in the same repo. |
+| Deploy the frontend | **TESTED** | Live at <https://aurora-suite.vercel.app>. Vercel project `aurora-suite`, production deployment from `aurora-vercel.zip`. `ADMIN_USER` / `ADMIN_PASS` set; signing off until `SIGNER_URL` is set. |
 | Build an IPA with GitHub Actions | **TESTED** | Run `48189361286` succeeded on `macos-15`: 80 KB, arm64, widgets and keyboard bundled, no `_CodeSignature` (unsigned by design). |
 | Build a Windows EXE | **TESTED** | Run `48195256463`: `Aurora-Portable-2.0.0.exe`, 79 MB, with the USB tools and DLLs. The workflow's `idevicerestore --version` check passed. |
 | Build a macOS DMG | **TESTED** | Run `48193369384`: `Aurora-2.0.0-arm64.dmg`, 97 MB, Apple DMG v4. It is not notarized, so Gatekeeper warns. |
@@ -113,7 +114,7 @@ No item is marked TESTED without a check that actually ran.
 | A root Vercel deploy had no `/api` routes: the API lived outside root `api/` | Moved the handlers to `api/` with `lib/` helpers, added a root `package.json` with `type: module`, and declared the functions in `vercel.json`. One tree, no facades. |
 | The deployed API was invisible to the app | Boot probes same-origin `api/health`; the rail shows **API linked**, and Settings explains `SIGNER_URL` and offers **Use this site's API**. |
 | `catalog.js` read `process.cwd()`, which Vercel does not trace | Reads the JSON through `new URL(..., import.meta.url)` so the file is bundled. Verified from the staged tree. |
-| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/aurora-vercel.zip` before staging. Bundle is 50 entries. |
+| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/Aurora/aurora-vercel.zip` before staging. Bundle is 50 entries. |
 | AI tab forced a 26,000 px page at 390 px: a 4K canvas kept its bitmap width | `canvas{max-width:100%}` and `.wp-preview{width:100%;height:auto}`. Re-measured: 390 px, no overflow. |
 | Tweak cards clipped the page at 390 px in two columns | One column below 640 px (`minmax(230px,1fr)`), with `min-width:0` on the cards. |
 | Version strings disagreed: app 2.0.0, API and signer 1.4.0 | All set to 2.0.0. |

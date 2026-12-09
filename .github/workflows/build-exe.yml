@@ -72,8 +72,8 @@ jobs:
           Copy-Item index.html desktop/ui/
           Copy-Item -Recurse -Force assets desktop/ui/assets
           Copy-Item -Recurse -Force catalog desktop/ui/catalog
-          if (Test-Path downloads) { Copy-Item -Recurse -Force downloads desktop/ui/downloads }
-          else { New-Item -ItemType Directory -Force -Path desktop/ui/downloads | Out-Null }
+          New-Item -ItemType Directory -Force -Path desktop/ui/downloads/Aurora | Out-Null
+          if (Test-Path downloads/Aurora) { Copy-Item -Path downloads/Aurora/* -Destination desktop/ui/downloads/Aurora -Recurse -Force }
 
       - name: Check the USB tools
         shell: pwsh

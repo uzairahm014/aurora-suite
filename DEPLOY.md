@@ -1,5 +1,25 @@
 # Deploy Aurora to Vercel
 
+## Live deployment
+
+| Item | Value |
+| --- | --- |
+| URL | <https://aurora-suite.vercel.app> |
+| Vercel project | `aurora-suite` |
+| Source | the `aurora-vercel.zip` bundle in this folder |
+| State | App, Studio, catalog, IPSW library, downloads and API are live |
+| Signing | Off — no `SIGNER_URL` is set; `/api/sign` returns 503 on purpose |
+| Admin | `ADMIN_USER` and `ADMIN_PASS` are set in Vercel; the pool needs a signer |
+
+To publish a new bundle, unzip it, link the project once, then deploy:
+
+```bash
+unzip aurora-vercel.zip -d aurora
+cd aurora
+npx vercel link --yes --project aurora-suite
+npx vercel deploy --prod --yes
+```
+
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
 the API functions, the catalog and the source downloads. It has no build step
 and no dev scripts. Built binaries (IPA, EXE, DMG) stay beside the bundle, not
@@ -7,18 +27,21 @@ inside it.
 
 ## Steps
 
-1. Unzip the bundle:
+1. Unzip the bundle. Run this in the folder that holds `aurora-vercel.zip`
+   (`downloads/Aurora/` in the repo):
    ```bash
    unzip aurora-vercel.zip -d aurora
    cd aurora
    ```
-2. Deploy it:
+2. Link and deploy it:
    ```bash
-   npx vercel deploy --prod
+   npx vercel link --yes --project aurora-suite
+   npx vercel deploy --prod --yes
    ```
-   The first run asks you to log in and create the project. Accept the defaults.
-   If you import a Git repository instead, set *Framework Preset* to **Other**.
-   `vercel.json` already sets `framework: null`, so no build command is used.
+   If you make a new project instead, the first run asks you to log in and create
+   it. Accept the defaults. If you import a Git repository, set *Framework Preset*
+   to **Other**. `vercel.json` already sets `framework: null`, so no build command
+   is used.
 3. Open the deployment URL. The app, Studio, catalog, IPSW library and downloads
    work now. `/api/ipsw` needs no key and falls back to the bundled snapshot if
    ipsw.me is unreachable.
@@ -32,7 +55,7 @@ Add these in *Vercel → Project → Settings → Environment Variables*:
 | `SIGNER_URL` | HTTPS address of your Aurora signer. Turns on `/api/sign`. |
 | `SIGNER_TOKEN` | Sent to the signer as `x-aurora-token`. Use it when the signer sets the same value. |
 | `ADMIN_USER` | Admin name for the certificate pool routes. |
-| `ADMIN_PASS` | Admin password. Required in production; the default `1234` is local only. |
+| `ADMIN_PASS` | Admin password. Required in production; the default `1234` is local only. Set on the live project. |
 
 After you add `SIGNER_URL`, open **Settings → Signing server** in the app and
 press **Use this site's API**. The app then sends signing requests through your
@@ -58,8 +81,8 @@ status, manifests and the certificate pool.
 - The certificate pool and admin routes
 - Revocation checks against your feed
 
-The signer is a Docker service, not a serverless function. See
-`downloads/aurora-signer.zip`. The Studio cloud API is a Node server too; run
+The signer is a Docker service, not a serverless function. See the
+`aurora-signer.zip` archive in `downloads/Aurora/`. The Studio cloud API is a Node server too; run
 `backend/studio/server.mjs` on a normal Node host if you want accounts and
 shared themes. The app works without it.
 

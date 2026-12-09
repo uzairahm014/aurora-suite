@@ -199,7 +199,7 @@
         eyebrow: 'Flash iOS',
         title: 'Put a signed iOS back on the phone.',
         sub: 'One click for builds Apple still signs. The agent downloads the IPSW, verifies it, and restores over USB. A downgrade or erase wipes the phone — back up first.',
-        actions: `<a class="btn btn-ghost" href="downloads/aurora-windows.zip" download>${A.icon('windows', 15)} Get the agent</a>`
+        actions: `<a class="btn btn-ghost" href="downloads/Aurora/aurora-windows.zip" download>${A.icon('windows', 15)} Get the agent</a>`
       })}
 
       <div class="notice notice-warn" style="margin-bottom:16px">

@@ -30,7 +30,8 @@ jobs:
           cp ../index.html ui/index.html
           cp -R ../assets ui/assets
           cp -R ../catalog ui/catalog
-          if [ -d ../downloads ]; then cp -R ../downloads ui/downloads; else mkdir -p ui/downloads; fi
+          mkdir -p ui/downloads/Aurora
+          if [ -d ../downloads/Aurora ]; then cp -R ../downloads/Aurora/. ui/downloads/Aurora/; fi
 
       - name: Install
         run: npm install

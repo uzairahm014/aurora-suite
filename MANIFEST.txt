@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T00:35:11.580Z
+Generated: 2026-12-09T02:32:46.468Z
 
 .github/
   workflows/
@@ -127,6 +127,6 @@ README.md
 SHA256SUMS.txt
 vercel.json
 
-ZIPs: dist/aurora-*.zip and downloads/aurora-*.zip.
-Deploy: unzip downloads/aurora-vercel.zip and run `npx vercel deploy --prod`.
-Checksums: SHA256SUMS.txt (all archives) and downloads/SHA256SUMS.txt (the downloads folder).
+ZIPs: dist/aurora-*.zip and downloads/Aurora/aurora-*.zip.
+Deploy: unzip downloads/Aurora/aurora-vercel.zip and run `npx vercel deploy --prod`.
+Checksums: SHA256SUMS.txt (all archives) and downloads/Aurora/SHA256SUMS.txt (the downloads folder).
