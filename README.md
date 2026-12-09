@@ -67,8 +67,14 @@ The app, Studio, catalog and downloads work at once. `ADMIN_USER` and
 signing; without it `/api/sign` returns 503 and never fakes a signature. Full
 steps: `DEPLOY.md`.
 
-Signing flow: **Certificates** → add `.p12` + `.mobileprovision` → **Settings** →
-signer URL → **Signing studio** → drop IPAs → *Sign all and install*.
+Signing flow (your own certificate): **Certificates** → add `.p12` +
+`.mobileprovision` → **Settings** → signer URL → **Signing studio** → drop IPAs
+→ *Sign all and install*.
+
+Signing flow (users upload only an IPA): put one certificate in the signer pool
+and set `SIGNER_URL`. A linked signer with `usePool` on, or with no local vault
+certificate, signs with its own pool. The user drops an `.ipa` and presses
+**Sign**; there is no certificate upload in the browser.
 
 Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K →
 **Customise** → Icon pack ZIP → **AI Studio** → describe a look.
@@ -101,12 +107,13 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 
 All three are built by GitHub Actions, because they need macOS and Windows
 runners. The IPA is unsigned, so signing needs your own Apple certificate. The
-repository is private: `github.com/uzairahm014/aurora-suite`.
+repository is public: `github.com/uzairahm014/aurora-suite`.
 
 Release **v2.0.0** holds the built binaries, the source bundles and the
 checksums: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> —
 the unsigned IPA, the portable EXE, the arm64 DMG, the six source ZIPs,
-`DEPLOY.md` and `SHA256SUMS.txt`.
+`DEPLOY.md` and `SHA256SUMS.txt`. The live site also serves the unsigned IPA
+and the 82 MB Windows portable EXE directly, with no GitHub account.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |
@@ -134,7 +141,7 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 
 | File | Contents |
 | --- | --- |
-| `downloads/Aurora/aurora-vercel.zip` | **the deployable site + API bundle, with the unsigned IPA** |
+| `downloads/Aurora/aurora-vercel.zip` | **the deployable site + API bundle, with the unsigned IPA and the portable EXE** |
 | `downloads/Aurora/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
 | `downloads/Aurora/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
 | `downloads/Aurora/Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |

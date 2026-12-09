@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T03:35:57.562Z
+Generated: 2026-12-09T08:19:11.022Z
 
 .cloud-attachments/
   .gitignore
@@ -105,6 +105,21 @@ ios/
 lib/
   ipsw.js
   util.js
+pcanywhere/
+  docs/
+  host/
+    helper/
+    installer/
+    scripts/
+    src/
+    test/
+    package.json
+    tsconfig.json
+  scripts/
+  web/
+    api/
+    public/
+    src/
 scripts/
   build-catalog.mjs
   build-ipsw.mjs

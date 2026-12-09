@@ -70,15 +70,16 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | Live `/downloads/Aurora/aurora-windows.zip` | 200, `application/zip`, `PK` header |
 | Live `/downloads/Aurora/DEPLOY.md` | 200, holds the live URL, env vars and the release link |
 | Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, byte-identical to the build, listed in `built.json` as unsigned |
+| Live `/downloads/Aurora/Aurora-Portable-2.0.0.exe` | 200, 82,201,873 B, `MZ` header, listed in `built.json` as Portable |
 | Live `GET /vercel.json` | **404** — Vercel does not expose the config file; the API routes prove the functions are wired |
 | Live `/api/nope` | 404 |
-| Bundle hygiene | 51 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA is the only built file |
+| Bundle hygiene | deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA and the portable EXE are the only built files |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
-| Download links on the page | 9 links (6 source ZIPs, the unsigned IPA, `DEPLOY.md`, `SHA256SUMS.txt`), all 200. The EXE and DMG are not in the bundle and return 404 by design. |
+| Download links on the page | 10 links (6 source ZIPs, the unsigned IPA, the portable EXE, `DEPLOY.md`, `SHA256SUMS.txt`), all 200. The DMG is not in the bundle and stays on the release. |
 | Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip`; committed to git and attached to the release |
 | Live mobile menu at 390 px | **Pass** — Settings → Downloads → Overview each changed the route; 0 console errors |
 | Live mobile menu at the bottom of a long page | **Pass** — the topbar stays at the top, the rail opens, and the next page starts at scroll 0 |
-| Live `downloads/Aurora/SHA256SUMS.txt` | 200, `text/plain`, 8 hashes for the files in the deploy bundle |
+| Live `downloads/Aurora/SHA256SUMS.txt` | 200, `text/plain`, 9 hashes for the files in the deploy bundle |
 | Live `downloads/Aurora/aurora-ios.zip` / `Aurora-unsigned.ipa` | 200, 19,531 B / 81,641 B, byte sizes match the rebuilt bundle |
 
 Local stand-in, run before the deploy:

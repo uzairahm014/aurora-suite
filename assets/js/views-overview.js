@@ -70,11 +70,11 @@
   }
 
   function setupCard() {
-    const hasCert = A.state.certs.length > 0;
+    const hasCert = A.state.certs.length > 0 || !!A.apiBase();
     const hasSigner = !!A.state.settings.signerUrl;
     const hasApp = !!A.agent();
     const steps = [
-      { done: hasCert, title: 'Add a signing identity', sub: 'Your .p12 + .mobileprovision. Certificates stay in this browser/agent.', act: 'certs', cta: 'Add cert' },
+      { done: hasCert, title: 'Add a signing identity', sub: 'Your .p12 + .mobileprovision, or the linked signer pool.', act: 'certs', cta: 'Add cert' },
       { done: hasSigner, title: 'Connect a signer', sub: 'Run the Aurora signer (Docker/VPS) or the desktop agent. It performs the actual codesign.', act: 'settings', cta: 'Configure' },
       { done: hasApp, title: 'Install the companion app', sub: 'Optional: USB installs and UDID readout from the Windows agent.', act: 'apps', cta: 'Downloads' }
     ];
@@ -121,13 +121,18 @@
     const c = A.certs.active();
     const s = A.settings();
     if (!c) {
+      const pooled = !!A.apiBase();
       return card({
         title: 'Signing identity',
-        sub: 'No certificate loaded',
-        actions: `<button class="btn btn-sm" data-act="certs">${A.icon('plus', 14)} Add</button>`,
-        body: empty('key', 'No signing identity',
-          'Add your Apple Development or Distribution certificate. Aurora monitors expiry and revocation, and rotates automatically when a fresher cert appears.',
-          `<button class="btn btn-sm btn-primary mt-10" data-act="certs">${A.icon('upload', 14)} Upload certificate</button>`)
+        sub: pooled ? 'Signer pool' : 'No certificate loaded',
+        actions: `<button class="btn btn-sm" data-act="certs">${A.icon('plus', 14)} ${pooled ? 'Open' : 'Add'}</button>`,
+        body: pooled
+          ? empty('key', 'The signer holds the certificate',
+            'Drop an IPA and press Sign. The linked signer picks its freshest healthy certificate, so there is no certificate upload in this browser.',
+            `<button class="btn btn-sm btn-primary mt-10" data-act="new">${A.icon('upload', 14)} Choose an IPA</button>`)
+          : empty('key', 'No signing identity',
+            'Add your Apple Development or Distribution certificate. Aurora monitors expiry and revocation, and rotates automatically when a fresher cert appears.',
+            `<button class="btn btn-sm btn-primary mt-10" data-act="certs">${A.icon('upload', 14)} Upload certificate</button>`)
       });
     }
     const days = A.daysUntil(c.expiresAt);

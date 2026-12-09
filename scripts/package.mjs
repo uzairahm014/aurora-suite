@@ -149,10 +149,14 @@ const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'a
 const bundleFiles = bundled.concat('DEPLOY.md');
 const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0-arm64.dmg', 'Aurora-2.0.0.dmg']
   .filter((n) => fs.existsSync(path.join(dl, n)));
-/* The IPA is small, so the live site can serve it. The EXE and DMG stay out:
-   they are far over the deploy size budget and live in the Actions artifacts. */
+/* The live site serves the IPA and the Windows portable EXE, so a user can
+   download both without a GitHub account. The 100 MB DMG stays out: it would
+   push the deploy over the 100 MB Hobby upload limit. */
 const deployIpa = builtArtifacts.find((n) => n.endsWith('.ipa')) || null;
-const deployFiles = deployIpa ? bundleFiles.concat(deployIpa) : bundleFiles;
+const deployBuilt = builtArtifacts.filter((n) => n.endsWith('.ipa') || /-Portable-.*\.exe$/i.test(n));
+const deployFiles = bundleFiles.concat(deployBuilt);
+const deployBytes = deployFiles.reduce((n, f) => n + fs.statSync(path.join(dl, f)).size, 0);
+if (deployBytes > 95 * 1000 * 1000) throw new Error('Deploy bundle is over the Vercel 100 MB limit: ' + deployBytes + ' bytes');
 const builtInfo = {
   generatedAt: new Date().toISOString(),
   files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
@@ -182,10 +186,10 @@ fs.mkdirSync(path.join(stage, 'downloads', 'Aurora'), { recursive: true });
 for (const n of deployFiles) {
   fs.copyFileSync(path.join(dl, n), path.join(stage, 'downloads', 'Aurora', n));
 }
-/* The IPA ships in the bundle; the EXE and DMG do not. */
+/* The bundle lists and ships exactly the built files it serves. */
 fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify({
   generatedAt: new Date().toISOString(),
-  files: deployIpa ? [{ file: deployIpa, size: fs.statSync(path.join(dl, deployIpa)).size }] : []
+  files: deployBuilt.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
 }, null, 2) + '\n');
 /* The checksums that ship inside the bundle must match the files beside them. */
 {
@@ -201,8 +205,8 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
 {
   const built = JSON.parse(fs.readFileSync(path.join(stage, 'downloads/Aurora/built.json'), 'utf8'));
   const claimed = (built.files || []).map((f) => f.file);
-  if (claimed.some((f) => f !== deployIpa)) throw new Error('The deploy bundle claims built binaries it does not ship');
-  if (deployIpa && !claimed.includes(deployIpa)) throw new Error('The deploy bundle ships the IPA but does not list it');
+  if (claimed.some((f) => !deployBuilt.includes(f))) throw new Error('The deploy bundle claims built binaries it does not ship');
+  for (const n of deployBuilt) if (!claimed.includes(n)) throw new Error('The deploy bundle ships ' + n + ' but does not list it');
 }
 {
   const z = new AdmZip();
@@ -216,7 +220,7 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
     'catalog/apps.json', 'catalog/ipsw.json',
     'downloads/Aurora/aurora-ios.zip', 'downloads/Aurora/aurora-signer.zip', 'downloads/Aurora/aurora-backend.zip', 'downloads/Aurora/SHA256SUMS.txt'
   ];
-  if (deployIpa) required.push('downloads/Aurora/' + deployIpa);
+  for (const n of deployBuilt) required.push('downloads/Aurora/' + n);
   const missing = required.filter((r) => !names.has(r));
   if (missing.length) throw new Error('Deploy bundle is missing: ' + missing.join(', '));
   if (names.has('package.json') && JSON.parse(fs.readFileSync(path.join(stage, 'package.json'), 'utf8')).scripts) {

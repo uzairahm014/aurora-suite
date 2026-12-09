@@ -23,9 +23,13 @@ The release holds every deliverable and the checksum file:
 
 This 11-file `SHA256SUMS.txt` is committed in the repo at
 `downloads/Aurora/SHA256SUMS.txt` and attached to the release. The live site
-serves its own 8-file copy at
+serves its own 9-file copy at
 <https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>; that copy
-covers only the files in the deploy bundle.
+covers only the files in the deploy bundle. The bundle serves the unsigned IPA
+and the portable EXE directly; the 100 MB DMG is release-only.
+
+The repository is public, so every release asset downloads without a GitHub
+account. The release files are the same bytes as the live downloads.
 
 On 9 December 2026 all 12 assets were downloaded from the release into one
 folder and checked: 11/11 lines returned `OK`. The live IPA and the release IPA

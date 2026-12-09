@@ -110,11 +110,12 @@
     },
 
     ensureCert(job) {
-      if (A.settings().usePool) {
+      const cert = A.certs.active();
+      /* A linked signer with its own pool means the user uploads only an IPA. */
+      if (A.settings().usePool || (!cert && A.apiBase())) {
         if (!A.apiBase()) { A.toast('The signer pool needs a signing server', 'warn'); return null; }
         return { id: '__pool__', label: 'Signer pool (auto)' };
       }
-      const cert = A.certs.active();
       if (!cert) {
         job.status = 'needs-cert'; job.note = 'Add a signing certificate';
         A.updateJobRow(job);
@@ -263,7 +264,8 @@
     async signAll() {
       const pending = A.state.jobs.filter((j) => j.file && ['ready', 'needs-cert', 'needs-signer', 'failed'].includes(j.status));
       if (!pending.length) { A.toast('Nothing ready to sign', 'warn'); return; }
-      if (!A.certs.active()) { A.toast('Add a signing certificate first', 'warn'); A.go('certs'); return; }
+      const poolReady = !!A.apiBase() && (A.settings().usePool || !A.state.certs.length);
+      if (!A.certs.active() && !poolReady) { A.toast('Add a signing certificate first', 'warn'); A.go('certs'); return; }
       const conc = Math.max(1, Math.min(4, A.settings().concurrency || 2));
       let idx = 0;
       const worker = async () => {

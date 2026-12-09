@@ -193,9 +193,10 @@
       ${head({
         eyebrow: 'Downloads',
         title: 'Take Aurora with you.',
-        sub: 'Six source bundles, the deploy ZIP and the unsigned IPA. The EXE and DMG come from the v2.0.0 GitHub release.',
+        sub: 'Six source bundles, the unsigned IPA and the Windows portable EXE. The macOS DMG is on the v2.0.0 release.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
+      <div class="notice notice-info mt-14" style="margin-bottom:16px">${A.icon('info', 15)}<div><b>One upload to sign.</b> Drop your <b>.ipa</b> in Signing studio. When the signer pool is on, the signer uses its own Apple certificate, so you do not upload a certificate for each app.</div></div>
       <div id="built-host"></div>
       <div class="grid g-3">
         ${cards.map((c) => `<section class="card pad hover">
@@ -219,7 +220,7 @@
           '# optional: attach your signer\n' +
           'vercel env add SIGNER_URL production') +
           '<div class="hint mt-10">The live project already sets <span class="mono">ADMIN_USER</span> and <span class="mono">ADMIN_PASS</span>. The bundle holds the app, the API, the catalog and these downloads. Without <span class="mono">SIGNER_URL</span> the API answers <span class="mono">/api/health</span> and <span class="mono">/api/catalog</span>, but signing returns <span class="mono">503</span>. It never fakes a signature.</div><a class="btn btn-sm mt-10" href="https://aurora-suite.vercel.app" target="_blank" rel="noopener">Open the live site</a> <a class="btn btn-sm btn-ghost mt-10" href="downloads/Aurora/DEPLOY.md" download>DEPLOY.md</a>' })}
-        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Every file is hashed after packaging and checked again by re-hashing. Built binaries are included when they are present.</p><a class="btn btn-sm btn-block mt-10" href="downloads/Aurora/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><a class="btn btn-sm btn-ghost btn-block mt-10" href="https://github.com/uzairahm014/aurora-suite/blob/main/downloads/Aurora/SHA256SUMS.txt" target="_blank" rel="noopener">${A.icon('code', 14)} View the checksums on GitHub (private repo)</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside downloads/Aurora. This bundle copy covers the 8 files served here; the release copy also covers the EXE, DMG and aurora-vercel.zip.</div>` })}
+        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Every file is hashed after packaging and checked again by re-hashing. Built binaries are included when they are present.</p><a class="btn btn-sm btn-block mt-10" href="downloads/Aurora/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><a class="btn btn-sm btn-ghost btn-block mt-10" href="https://github.com/uzairahm014/aurora-suite/blob/main/downloads/Aurora/SHA256SUMS.txt" target="_blank" rel="noopener">${A.icon('code', 14)} View the checksums on GitHub</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside downloads/Aurora. This bundle copy covers the 9 files served here; the release copy also covers the DMG and aurora-vercel.zip.</div>` })}
       </div>
 
       <div class="grid g2 mt-18">
@@ -263,7 +264,7 @@
           </div>
           <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/Aurora/${b.file}" download>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
-        <div class="hint mt-12">These files are built by GitHub Actions. The live bundle ships the unsigned IPA only; the EXE (82 MB) and DMG (100 MB) are on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a> and in the workflow artifacts.</div>`
+        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the 82 MB Windows EXE. The 100 MB macOS DMG is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
       });
     });
   }

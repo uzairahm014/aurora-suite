@@ -21,12 +21,13 @@ npx vercel deploy --prod --yes
 ```
 
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
-the API functions, the catalog, the source downloads and the unsigned IPA. It
-has no build step and no dev scripts. The IPA is small (about 80 KB) and the
-live Downloads page serves it with an **Unsigned** label. The EXE and DMG stay
-beside the bundle: they are 82 MB and 100 MB, too large to upload with every
-deploy. Get them from the v2.0.0 GitHub release or the workflow artifacts. The
-release also holds the six source ZIPs, `DEPLOY.md` and `SHA256SUMS.txt`.
+the API functions, the catalog, the source downloads, the unsigned IPA and the
+Windows portable EXE. It has no build step and no dev scripts. The live
+Downloads page serves the IPA with an **Unsigned** label and the EXE with a
+**Portable** label, so a user needs no GitHub account. The deployment is about
+84 MB, under Vercel's 100 MB Hobby upload limit. The 100 MB macOS DMG stays on
+the public v2.0.0 GitHub release with the six source ZIPs, `DEPLOY.md` and
+`SHA256SUMS.txt`.
 
 ## Steps
 
@@ -97,18 +98,18 @@ sha256sum -c SHA256SUMS.txt
 
 This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md`,
 `aurora-vercel.zip` and any built IPA/EXE/DMG beside it (11 files with the IPA,
-EXE and DMG). The copy inside the bundle lists the eight files that ship with
-it: six ZIPs, `DEPLOY.md` and the unsigned IPA. A file cannot contain its own
-hash, so the bundle is hashed only from the outside.
+EXE and DMG). The copy inside the bundle lists the nine files that ship with
+it: six ZIPs, `DEPLOY.md`, the unsigned IPA and the portable EXE. A file cannot
+contain its own hash, so the bundle is hashed only from the outside.
 
 The 11-file folder checksum is committed at
 `downloads/Aurora/SHA256SUMS.txt` and attached to release `v2.0.0`. The live
-bundle serves its own 8-file copy at
+bundle serves its own 9-file copy at
 <https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>, because the
-EXE, DMG and deploy ZIP are not in that bundle.
+DMG and deploy ZIP are not in that bundle.
 
 ## Limits
 
 - No certificate is included. Use your own `.p12` and `.mobileprovision`.
 - No jailbreak exists for iOS 17–27. Studio labels this.
-- The IPA, EXE and DMG need the GitHub workflows. See `README.md`.
+- The IPA, EXE and DMG come from the GitHub workflows. See `README.md`.
