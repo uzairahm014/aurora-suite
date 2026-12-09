@@ -31,6 +31,9 @@ device was available. Device-only checks are listed as not run.
 | Mobile layout at 390×844, 428×926 and landscape 926×428 | Pass — no horizontal overflow on 9 routes and 9 Studio tabs |
 | Mobile menu: open, tap Settings, then Downloads, then Overview | Pass after fix — every tap changes page; the backdrop no longer covers the rail |
 | Mobile long page → menu → new tab | Pass — sticky topbar keeps the menu reachable; the new page opens at scroll 0 |
+| Mobile drawer with a saved `rail-min` preference | Pass after fix — 390 px, labels visible, drawer 272 px, collapse hidden |
+| Live IPA hash against the release asset | Pass — both `420dbbc4…` |
+| All 12 release assets downloaded and checked | Pass — 11/11 lines `OK` with `sha256sum -c SHA256SUMS.txt` |
 | Studio tab sweep after entering from a scrolled mobile page | Pass — all 9 tabs switch, 0 console errors |
 | Desktop layout at 1440×900 | Pass — three-column cards, no overflow |
 | AI canvas at 390 px | Pass after fix — 452 px bitmap scales to 301 px, page stays 390 px |

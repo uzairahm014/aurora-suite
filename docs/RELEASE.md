@@ -27,6 +27,14 @@ serves its own 8-file copy at
 <https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>; that copy
 covers only the files in the deploy bundle.
 
+On 9 December 2026 all 12 assets were downloaded from the release into one
+folder and checked: 11/11 lines returned `OK`. The live IPA and the release IPA
+are the same file, SHA-256 `420dbbc4…`.
+
+The `v2.0.0` tag is the original build source. The mobile-menu fix and the
+checksum files are on `main`; use `main` or the attached `aurora-complete.zip`
+for that source.
+
 ## Verify a download
 
 Download the assets into one folder, then run:

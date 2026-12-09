@@ -6,9 +6,6 @@ downloads/*
 !downloads/Aurora/
 downloads/Aurora/*
 !downloads/Aurora/SHA256SUMS.txt
-downloads/*.ipa
-downloads/*.exe
-downloads/*.dmg
 dist/
 test-fixtures/
 backend/signer/data/
