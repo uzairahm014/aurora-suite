@@ -51,6 +51,8 @@ from `lib/`. The same paths work when the signer runs directly.
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/health` | pool size, `zsign` availability, revocation feed state |
+| GET | `/api/ipsw?devices=1` | iPhone 2G–X variants from ipsw.me (10 min cache) |
+| GET | `/api/ipsw?device=iPhone10,3` | every published build with size, SHA-256, Apple URL and `signed` flag |
 | POST | `/api/sign` | multipart: `ipa`, optional `p12`, `provision`, `password`, `displayName`, `bundleId`, `icon` |
 | GET | `/api/jobs/:id` | job status, install URL |
 | GET | `/manifest/:id` (proxy `/api/manifest/:id`) | generated `manifest.plist` |
@@ -58,6 +60,10 @@ from `lib/`. The same paths work when the signer runs directly.
 | POST | `/api/certs` | user upload, optional token |
 | POST | `/api/admin/certs` | Basic auth; uploads to the shared pool |
 | POST | `/api/admin/certs/:id/block` | Basic auth; `{blocked:true\|false}` |
+
+`/api/ipsw` needs no key and no signer. Metadata comes from ipsw.me; the IPSW
+files stay on Apple's CDN. If ipsw.me is unreachable the route serves the
+bundled `catalog/ipsw.json` snapshot with `stale:true`.
 
 Env: `PORT`, `DATA_DIR`, `PUBLIC_BASE_URL`, `SIGNER_TOKEN`, `ADMIN_USER`,
 `ADMIN_PASS`, `REVOCATION_FEED_URL`, `CERT_PASS_<id>`.

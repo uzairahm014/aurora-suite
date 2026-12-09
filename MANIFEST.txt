@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-08T23:38:17.488Z
+Generated: 2026-12-09T00:03:01.007Z
 
 .github/
   workflows/
@@ -21,6 +21,7 @@ api/
   catalog.js
   certs.js
   health.js
+  ipsw.js
   sign-url.js
   sign.js
 assets/
@@ -33,6 +34,8 @@ assets/
     studio-engine.js
     ui.js
     views-certs.js
+    views-flash.js
+    views-ipsw.js
     views-jailbreak.js
     views-overview.js
     views-settings.js
@@ -64,6 +67,7 @@ backend/
   .env.example
 catalog/
   apps.json
+  ipsw.json
 deploy/
   package.json
   README.md
@@ -71,6 +75,7 @@ desktop/
   resources/
     bin/
       README.md
+      THIRD-PARTY.md
   main.js
   package.json
   preload.js
@@ -94,9 +99,11 @@ ios/
     Info.plist
   project.yml
 lib/
+  ipsw.js
   util.js
 scripts/
   build-catalog.mjs
+  build-ipsw.mjs
   make-fixture.mjs
   package.mjs
 tweak/

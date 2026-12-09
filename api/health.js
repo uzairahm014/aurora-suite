@@ -24,6 +24,7 @@ export default async function handler(req, res) {
     signer: signer,
     capabilities: {
       catalog: true,
+      ipsw: true,
       proxy: !!base,
       signing: !!(signer && signer.reachable && signer.zsign)
     }

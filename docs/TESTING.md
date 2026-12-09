@@ -50,6 +50,9 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | `GET /api/health` | 200, `version 2.0.0`, `proxy:false`, `signing:false` |
 | `GET /api/catalog` | 200, 48 apps, `limit` honoured |
 | `GET /api/catalog?q=aurora` | 200, 1 match |
+| `GET /api/ipsw?devices=1` | 200, 28 iPhone variants (iPhone 2G … X) |
+| `GET /api/ipsw?device=iPhone10,3` | 200, iPhone X (Global), 101 builds, 1 signed |
+| `GET /api/ipsw?device=Nope` | **400**, unknown identifier refused |
 | `GET /api/certs` without a signer | 200, empty list + honest note |
 | `POST /api/sign` without a signer | **503 `SIGNER_REQUIRED`**; no fake success |
 | `GET /api/admin/certs` without credentials | **401**, fail-closed |
@@ -60,13 +63,42 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | `/downloads/aurora-ios.zip` | 200, `application/zip`, `PK` header |
 | `/downloads/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
 | `/vercel.json` | 200, functions wired |
-| Bundle hygiene | 44 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
+| Bundle hygiene | 49 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
-| Download links on the page | 8 links, all 200 |
-| Outer `downloads/SHA256SUMS.txt` | 8 files: 6 ZIPs, `DEPLOY.md`, `aurora-vercel.zip` |
+| Download links on the page | 8 source links, all 200; the built-files panel shows the IPA and EXE when they exist |
+| Outer `downloads/SHA256SUMS.txt` | 10 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, `aurora-vercel.zip` |
 | Proxy with `SIGNER_URL` set | `/api/health` reports `proxy:true`; `/api/certs` returns the signer pool |
 | Real sign through the proxy | Fixture IPA → **501 `ZSIGN_MISSING`** from the signer, passed through unchanged |
 | **Use this site's API** | Sets `signerUrl` to the site origin; rail changes to **Signer linked**; status reads `online · 2.0.0` |
+
+### IPSW library + Flash UI — browser
+
+| Check | Result |
+| --- | --- |
+| IPSW tab loads the snapshot | 28 device options, 2,079 builds, 32 signed, snapshot date shown |
+| iPhone X row list | 101 builds; newest signed build marked; SHA and Apple link per row |
+| Device switch to iPhone 2G | 18 builds, “Apple signs no build” shown |
+| Signed-only filter | 1 table row (the empty state); no fake signed entries |
+| Mobile layout | 390 px page 375 px, no sideways scroll; table fits 285 px |
+| Desktop layout | 1440 px, 4 statistic tiles, 3-column cards |
+| Flash tab without agent | “Desktop agent is not connected”; restore button disabled |
+| Unsigned build selected | Red notice, button reads “Locked — build is unsigned” |
+| Mock agent (tool + iPhone X) | “Agent connected”, idevicerestore found, UDID listed |
+| Three backup checks + signed build | Restore button enables; confirmation names the phone and build |
+| Confirmation cancel | No restore call is made |
+
+### Native builds — GitHub Actions
+
+| Check | Result |
+| --- | --- |
+| IPA workflow on `macos-15` | **Success**, run `48189361286`, 25 s |
+| IPA payload | 80 KB; `Payload/Aurora.app` plus Widgets and Keyboard `.appex`; `Mach-O 64-bit arm64` |
+| IPA signing state | No `CodeSignature`, no embedded profile — unsigned as documented |
+| IPA Info.plist | `com.aurora.client`, version 2.0.0, minimum iOS 16.2 |
+| EXE workflow | **Success**, run `48190072414`; `Aurora-Portable-2.0.0.exe`, 74,846,811 bytes |
+| EXE with bundled USB tools | Not in this artifact; final workflow run required |
+| DMG workflow | Not run |
+| Real restore on an iPhone | **Not run** — no iPhone or USB host |
 
 ### Studio API — curl
 

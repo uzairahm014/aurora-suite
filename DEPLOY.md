@@ -1,8 +1,9 @@
 # Deploy Aurora to Vercel
 
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
-the API functions, the catalog and every download file. It has no build step and
-no dev scripts.
+the API functions, the catalog and the source downloads. It has no build step
+and no dev scripts. Built binaries (IPA, EXE, DMG) stay beside the bundle, not
+inside it.
 
 ## Steps
 
@@ -18,7 +19,9 @@ no dev scripts.
    The first run asks you to log in and create the project. Accept the defaults.
    If you import a Git repository instead, set *Framework Preset* to **Other**.
    `vercel.json` already sets `framework: null`, so no build command is used.
-3. Open the deployment URL. The app, Studio, catalog and downloads work now.
+3. Open the deployment URL. The app, Studio, catalog, IPSW library and downloads
+   work now. `/api/ipsw` needs no key and falls back to the bundled snapshot if
+   ipsw.me is unreachable.
 
 ## Environment variables (optional)
 
@@ -43,6 +46,8 @@ status, manifests and the certificate pool.
 
 - Every page and all nine Studio tabs
 - Themes, wallpapers, icons, fonts, widgets, exports and the local AI generator
+- The IPSW library (2,079 builds, live signing status when ipsw.me answers)
+- The Flash page; actual USB work needs the desktop agent and a signed build
 - The app catalog and `/api/catalog`
 - Downloads and checksums
 - `/api/health`, which reports `signing: false` truthfully
@@ -64,9 +69,9 @@ shared themes. The app works without it.
 sha256sum -c SHA256SUMS.txt
 ```
 
-This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md` and
-`aurora-vercel.zip`. The copy inside the bundle lists the seven files that ship
-with it. A file cannot contain its own hash, so the bundle is hashed only from
+This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md`,
+`aurora-vercel.zip` and any built IPA/EXE/DMG beside it (10 files with the IPA
+and EXE). The copy inside the bundle lists the seven files that ship with it. A file cannot contain its own hash, so the bundle is hashed only from
 the outside.
 
 ## Limits

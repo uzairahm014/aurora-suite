@@ -58,7 +58,7 @@ No item is marked TESTED without a check that actually ran.
 | 18 | Backend: accounts, auth, theme DB, search, uploads, preferences, admin, docs | **PARTIAL** | `backend/studio` is real and curl-tested (scrypt, HMAC tokens, search, create, review, favourite, download, compatibility, rate limit). The browser optional sign-in, publish and pull were exercised end to end (signed in, published a theme, pulled 5). Still missing: an admin dashboard UI, moderation, and a payment provider. |
 | 19 | QA: navigation, search, previews, import/export, config saving, API, mobile, no console errors | **TESTED** (web + API) | See `docs/TESTING.md`. |
 | 20 | Requirement-by-requirement audit | **THIS FILE** | — |
-| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/SHA256SUMS.txt` covers 8 files including the bundle; the copy inside the bundle covers 7. |
+| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/SHA256SUMS.txt` covers 10 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE and the bundle. The copy inside the bundle covers 7. |
 | 22 | One bundle ready to deploy to Vercel | **TESTED** (local stand-in) | `downloads/aurora-vercel.zip`: app, `api/` functions, catalog and downloads. Served on one origin; 15 API/static checks plus the `SIGNER_URL` proxy path passed (fixture sign returned the signer's real 501). A real `vercel deploy` was not run (no login here). |
 | — | Compile the IPA / EXE / DMG here | **BLOCKED on this machine** | No macOS, no Xcode, no Windows packager, no signing certificate. Workflows in `.github/workflows/` produce all three on GitHub runners. |
 
@@ -90,6 +90,22 @@ No item is marked TESTED without a check that actually ran.
 | "One tap from source to home screen" oversold an empty catalogue | Copy now describes the real flow and the feed requirement. |
 | Dead state and helpers | Removed: `ephemeral`, `certId`, `clientJobId`, `iconMode`, `otaBase`, `A.ui.kv`, and others listed in the changelog. |
 
+## B. Latest prompt — firmware library, GitHub builds, flashing
+
+| Requirement | Status | Evidence / limit |
+| --- | --- | --- |
+| Push the frontend and backend to GitHub | **TESTED** | Private repo `uzairahm014/aurora-suite`, branch `main`, pushed with `gh`. |
+| Build an IPA with GitHub Actions | **TESTED** | Run `48189361286` succeeded on `macos-15`: 80 KB, arm64, widgets and keyboard bundled, no `_CodeSignature` (unsigned by design). |
+| Build a Windows EXE | **PARTIAL** | First portable EXE built (`Aurora-Portable-2.0.0.exe`, 72 MB). The final build adds idevicerestore + DLLs; launch test still needed. |
+| Build a macOS DMG | **SOURCE** | Workflow kept; not run yet. |
+| IPSW tab: every iPhone up to X, every iOS build | **TESTED** | `catalog/ipsw.json`: 28 variants, 2,079 builds, 32 signed at build time. `/api/ipsw` returned 28 devices and 101 builds for iPhone X. |
+| Signed and unsigned labels | **TESTED** | Every row shows Apple's live state; the newest signed build is marked. UI verified at 440 and 390 px. |
+| Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |
+| Install old iOS with one click without data loss | **BLOCKED** | Only Apple-signed builds install. A downgrade erases. Aurora refuses unsigned builds and does not use SHSH2 blobs. |
+| Updated deploy bundle | **TESTED** | `aurora-vercel.zip` about 813 KB, 49 entries, 17/17 local checks plus two IPSW checks. No live Vercel account used. |
+
+---
+
 ## Found and fixed this round
 
 | Issue | Fix |
@@ -97,12 +113,12 @@ No item is marked TESTED without a check that actually ran.
 | A root Vercel deploy had no `/api` routes: the API lived outside root `api/` | Moved the handlers to `api/` with `lib/` helpers, added a root `package.json` with `type: module`, and declared the functions in `vercel.json`. One tree, no facades. |
 | The deployed API was invisible to the app | Boot probes same-origin `api/health`; the rail shows **API linked**, and Settings explains `SIGNER_URL` and offers **Use this site's API**. |
 | `catalog.js` read `process.cwd()`, which Vercel does not trace | Reads the JSON through `new URL(..., import.meta.url)` so the file is bundled. Verified from the staged tree. |
-| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/aurora-vercel.zip` before staging. Bundle is 44 entries, not 45. |
+| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/aurora-vercel.zip` before staging. Bundle is 49 entries. |
 | AI tab forced a 26,000 px page at 390 px: a 4K canvas kept its bitmap width | `canvas{max-width:100%}` and `.wp-preview{width:100%;height:auto}`. Re-measured: 390 px, no overflow. |
 | Tweak cards clipped the page at 390 px in two columns | One column below 640 px (`minmax(230px,1fr)`), with `min-width:0` on the cards. |
 | Version strings disagreed: app 2.0.0, API and signer 1.4.0 | All set to 2.0.0. |
 | Downloads page offered three files and told users to deploy two projects | Five source cards, the real `aurora-vercel.zip` steps, checksum link and one-command deploy text. |
-| Deploy bundle shipped the repo README and a 5-script package.json | Deploy-only `deploy/README.md` + `deploy/package.json`: no scripts, 44 entries, nothing dead. |
+| Deploy bundle shipped the repo README and a 5-script package.json | Deploy-only `deploy/README.md` + `deploy/package.json`: no scripts, 49 entries, nothing dead. |
 | Downloads checksums were written before the bundle existed | Outer sums are written last and include `aurora-vercel.zip`; the bundled sums are verified before zipping. |
 | Three product claims were false (bundled zsign, "stores no keys", `ghcr.io` image) | Text now says nothing is bundled, pool certificates stay in the data volume, and the signer is built from source. |
 | API routes lived twice (root facades + `backend/api`) | One `api/` tree plus `lib/`; the back end archive ships both. |
@@ -110,3 +126,6 @@ No item is marked TESTED without a check that actually ran.
 | Windows said the workflow adds `zsign`; it only creates an empty folder | The agent error and the Downloads card now say you add `zsign.exe` to `resources/bin` or PATH. |
 | “One-tap install”, “admin refuses to start”, “120 fps”, “API can queue” | Corrected to one iOS confirmation per app, admin disabled without `ADMIN_PASS`, the real ~80 fps cap, and proxy-only wording. |
 | Test data and a duplicate catalog were in the tree | Removed `backend/signer/data-test` and `backend/catalog`; the packager skips `data-*`. |
+| `macos-14` resolved to an unsupported arm64 runner and cancelled the IPA job before step 1 | Workflows moved to `macos-15`; the IPA run then completed. |
+| Temporary test folders were packaged into the complete ZIP (72 MB) and then into the Vercel bundle | `temp/` is ignored by the packager, the manifest and git; the bundle is back to 813 KB. |
+| A downloads-page agent button was bound before the agent panel existed | Delegated to `paintAgent`; a mocked agent now renders, enables the checks and opens the restore confirmation. |

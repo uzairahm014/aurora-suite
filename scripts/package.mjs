@@ -19,7 +19,7 @@ const stage = path.join(dist, 'vercel');
 fs.mkdirSync(dist, { recursive: true });
 fs.mkdirSync(dl, { recursive: true });
 
-const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|test-fixtures|dist|downloads)([\\/]|$)/;
+const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads)([\\/]|$)/;
 const SKIP_FILE = /(\.DS_Store|Thumbs\.db|\.log|\.env(\.local)?)$/;
 
 function addTree(zip, base, prefix = '') {
@@ -111,7 +111,7 @@ function manifest() {
   const lines = ['Aurora 2.0 — source manifest', 'Generated: ' + new Date().toISOString(), ''];
   const walk = (dir, indent) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
-      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|test-fixtures|ui|release)$/.test(e.name))
+      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release)$/.test(e.name))
       .filter((e) => !/\.(log|DS_Store)$/.test(e.name))
       .sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
     for (const e of entries) {
@@ -146,9 +146,18 @@ console.log('complete source');
 
 /* ---------- 4. checksums that ship inside the downloads folder ---------- */
 const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'aurora-tweak-source.zip', 'aurora-backend.zip', 'aurora-complete.zip'];
+const bundleFiles = bundled.concat('DEPLOY.md');
+const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0.dmg']
+  .filter((n) => fs.existsSync(path.join(dl, n)));
+const builtInfo = {
+  generatedAt: new Date().toISOString(),
+  files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
+};
+fs.writeFileSync(path.join(dl, 'built.json'), JSON.stringify(builtInfo, null, 2) + '\n');
 fs.copyFileSync(path.join(root, 'DEPLOY.md'), path.join(dl, 'DEPLOY.md'));
-writeSums(path.join(dl, 'SHA256SUMS.txt'), bundled.concat('DEPLOY.md'));
-console.log(`  downloads/SHA256SUMS.txt for the bundle (${bundled.length + 1} files)`);
+writeSums(path.join(dl, 'SHA256SUMS.txt'), bundleFiles);
+console.log(`  downloads/SHA256SUMS.txt for the bundle (${bundleFiles.length} files)`);
+if (builtArtifacts.length) console.log('  built artifacts: ' + builtArtifacts.join(', '));
 
 /* ---------- 5. Vercel deployment bundle ---------- */
 console.log('vercel bundle');
@@ -161,9 +170,16 @@ for (const f of ['index.html', 'vercel.json', 'DEPLOY.md']) {
 }
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));
 fs.copyFileSync(path.join(root, 'deploy/package.json'), path.join(stage, 'package.json'));
-for (const d of ['assets', 'catalog', 'api', 'lib', 'downloads']) {
+for (const d of ['assets', 'catalog', 'api', 'lib']) {
   fs.cpSync(path.join(root, d), path.join(stage, d), { recursive: true });
 }
+/* Binaries stay out of the deploy bundle: it holds the source ZIPs and docs only. */
+fs.mkdirSync(path.join(stage, 'downloads'), { recursive: true });
+for (const n of bundleFiles.concat('SHA256SUMS.txt')) {
+  fs.copyFileSync(path.join(dl, n), path.join(stage, 'downloads', n));
+}
+/* The deploy bundle never carries the binaries, so its manifest stays empty. */
+fs.writeFileSync(path.join(stage, 'downloads/built.json'), JSON.stringify({ generatedAt: new Date().toISOString(), files: [] }, null, 2) + '\n');
 /* The checksums that ship inside the bundle must match the files beside them. */
 {
   const inner = fs.readFileSync(path.join(stage, 'downloads/SHA256SUMS.txt'), 'utf8').trim().split('\n');
@@ -174,6 +190,10 @@ for (const d of ['assets', 'catalog', 'api', 'lib', 'downloads']) {
   console.log(`  bundled checksums: ${inner.length} files verified`);
 }
 {
+  const built = JSON.parse(fs.readFileSync(path.join(stage, 'downloads/built.json'), 'utf8'));
+  if (built.files && built.files.length) throw new Error('The deploy bundle claims built binaries it does not ship');
+}
+{
   const z = new AdmZip();
   addStage(z, stage);
   save(z, path.join(dl, 'aurora-vercel.zip'));
@@ -181,7 +201,8 @@ for (const d of ['assets', 'catalog', 'api', 'lib', 'downloads']) {
   const names = new Set(z.getEntries().map((e) => e.entryName));
   const required = [
     'index.html', 'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',
-    'api/health.js', 'api/catalog.js', 'api/sign.js', 'lib/util.js', 'catalog/apps.json',
+    'api/health.js', 'api/catalog.js', 'api/ipsw.js', 'api/sign.js', 'lib/util.js', 'lib/ipsw.js',
+    'catalog/apps.json', 'catalog/ipsw.json',
     'downloads/aurora-ios.zip', 'downloads/aurora-signer.zip', 'downloads/aurora-backend.zip', 'downloads/SHA256SUMS.txt'
   ];
   const missing = required.filter((r) => !names.has(r));
@@ -193,9 +214,10 @@ for (const d of ['assets', 'catalog', 'api', 'lib', 'downloads']) {
 }
 fs.copyFileSync(path.join(dl, 'aurora-vercel.zip'), path.join(dist, 'aurora-frontend.zip'));
 
-/* Outer checksums: now the bundle exists and can be hashed beside the others. */
-writeSums(path.join(dl, 'SHA256SUMS.txt'), bundled.concat('DEPLOY.md', 'aurora-vercel.zip'));
-console.log(`  downloads/SHA256SUMS.txt for the folder (${bundled.length + 2} files, includes the bundle)`);
+/* Outer checksums: source, built binaries and the bundle itself. */
+const outerNames = bundleFiles.concat(builtArtifacts, 'aurora-vercel.zip');
+writeSums(path.join(dl, 'SHA256SUMS.txt'), outerNames);
+console.log(`  downloads/SHA256SUMS.txt for the folder (${outerNames.length} files, includes the bundle)`);
 
 /* ---------- 6. separate iOS + tweak source zips ---------- */
 console.log('source archives');
@@ -221,7 +243,15 @@ console.log('desktop ui');
   fs.copyFileSync(path.join(root, 'index.html'), path.join(ui, 'index.html'));
   fs.cpSync(path.join(root, 'assets'), path.join(ui, 'assets'), { recursive: true });
   fs.cpSync(path.join(root, 'catalog'), path.join(ui, 'catalog'), { recursive: true });
-  fs.cpSync(path.join(root, 'downloads'), path.join(ui, 'downloads'), { recursive: true });
+  const uiDownloads = bundleFiles.concat(builtArtifacts.filter((n) => n.endsWith('.ipa')));
+  fs.mkdirSync(path.join(ui, 'downloads'), { recursive: true });
+  for (const n of uiDownloads) fs.copyFileSync(path.join(dl, n), path.join(ui, 'downloads', n));
+  fs.writeFileSync(path.join(ui, 'downloads/built.json'), JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    files: uiDownloads.filter((n) => n.endsWith('.ipa')).map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
+  }, null, 2) + '\n');
+  fs.writeFileSync(path.join(ui, 'downloads/SHA256SUMS.txt'),
+    uiDownloads.map((n) => `${sha(path.join(dl, n))}  ${n}`).join('\n') + '\n');
   console.log('  desktop/ui ready');
 }
 
@@ -262,7 +292,7 @@ const checkFolder = (label, expected) => {
   console.log(`  downloads/SHA256SUMS.txt: ${lines.length} files, ${bad ? 'FAILED' : 'verified'}`);
   return bad;
 };
-mismatches += checkFolder('downloads', bundled.length + 2);
+mismatches += checkFolder('downloads', outerNames.length);
 
 if (mismatches) process.exitCode = 1;
 console.log('\ndone.');

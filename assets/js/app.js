@@ -10,6 +10,9 @@
     { route: 'store', label: 'Library', icon: 'store' },
     { route: 'studio', label: 'Studio', icon: 'sparkles' },
     { route: 'certs', label: 'Certificates', icon: 'cert', badge: () => A.state.certs.length },
+    { group: 'Firmware' },
+    { route: 'ipsw', label: 'IPSW library', icon: 'download' },
+    { route: 'flash', label: 'Flash iOS', icon: 'bolt' },
     { group: 'System' },
     { route: 'jailbreak', label: 'Jailbreak', icon: 'jailbreak', badgeText: 'soon' },
     { route: 'downloads', label: 'Downloads', icon: 'box' },
@@ -185,6 +188,7 @@
       if (window.auroraAgent) {
         paintChrome();
         A.toast('Desktop agent connected', 'ok');
+        if (A.current === 'flash') A.refresh();
         return true;
       }
       return false;

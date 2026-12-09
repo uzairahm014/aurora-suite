@@ -1,5 +1,7 @@
 node_modules/
 .freebuff/
+temp/
+downloads/
 downloads/*.ipa
 downloads/*.exe
 downloads/*.dmg

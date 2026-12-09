@@ -4,6 +4,7 @@ Aurora is one product with two halves:
 
 1. **Signing suite** — batch sign IPAs with your own certificate, replace icons, install over the air, watch for revocation, manage a shared certificate pool.
 2. **Studio** — themes, live wallpaper previews, icons, fonts, widgets, lock-screen design, an AI-style theme generator, a tweak library with honest compatibility, and real file exports.
+3. **Firmware** — every IPSW Apple published for iPhone 2G through iPhone X, with live signing status, plus a USB restore flow for the builds Apple still signs.
 
 The web app is plain HTML/CSS/JS with no build step. Open `index.html` or run
 `node dev-server.mjs`. The iOS app, the tweak, the Windows agent and the signing
@@ -15,8 +16,11 @@ assets/                    CSS + vanilla JS modules (classic scripts, works over
   studio-data.js           12 themes, 10 wallpaper engines, 25 tweaks, 8 widgets
   studio-engine.js         canvas renderer, icon renderer, generator, weather
   views-studio*.js         the nine Studio tabs + wiring
-api/                       Vercel functions: proxy, catalog, manifests, admin
-lib/                       shared API helpers (CORS, signer proxy)
+  views-ipsw.js            firmware library: every iPhone 2G–X, every build
+  views-flash.js           USB restore flow with signing checks and backups
+api/                       Vercel functions: proxy, catalog, IPSW index, manifests, admin
+lib/                       shared API helpers (CORS, signer proxy, IPSW data)
+catalog/ipsw.json          snapshot: 28 iPhone variants, 2,079 IPSW builds
 backend/signer/            zsign service (Docker included)
 backend/studio/            Studio API: accounts, themes, reviews, search, compat
 ios/                       SwiftUI app + WidgetKit + Live Activity + keyboard extension
@@ -40,7 +44,7 @@ npm run studio                       # Studio API on :8790
 npm run package                      # rebuild every ZIP + checksums
 ```
 
-Then open `http://127.0.0.1:4173/#/studio`.
+Then open `http://127.0.0.1:4173/#/studio`, `#/ipsw` or `#/flash`.
 
 ## Deploy to Vercel
 
@@ -69,6 +73,9 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 | Area | Reality |
 | --- | --- |
 | Batch signing, icon replacement, OTA install | **Real.** `zsign` in `backend/signer`; the UI parses your IPA locally. Install shows one iOS confirmation per app — an OS limit. |
+| IPSW library | **Real.** 2,079 builds for 28 iPhone variants up to iPhone X, from ipsw.me. Signed state is shown per build; links go to Apple's CDN. |
+| Flash iOS over USB | **Real code path, not device-tested.** `idevicerestore` runs from the desktop agent, verifies Apple signing and SHA-256 first, and refuses unsigned builds. No iPhone was available here. |
+| Downgrade without losing data | **Not supported by iOS.** An update to a signed newer build can keep data. A downgrade erases. Aurora says so before every restore. |
 | Certificate rotation and revocation | **Real.** Expiry + your revocation feed; the browser merges the signer's state and rotates. Aurora ships no certificates. |
 | Admin certificate pool | **Real.** Upload, list, block and unblock against `/api/admin/certs`. |
 | Studio themes and wallpapers | **Real canvas rendering**, 4K PNG export, image import, video poster capture, playlists. |
@@ -86,7 +93,8 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 ## Build the native deliverables
 
 All three are built by GitHub Actions, because they need macOS/Windows runners
-and an Apple signing identity.
+and an Apple signing identity. The repository is private:
+`github.com/uzairahm014/aurora-suite`.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |
@@ -115,6 +123,9 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | File | Contents |
 | --- | --- |
 | `downloads/aurora-vercel.zip` | **the deployable site + API bundle** |
+| `downloads/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
+| `downloads/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
+| `downloads/Aurora-2.0.0.dmg` | macOS agent, built when the DMG workflow passes |
 | `downloads/aurora-complete.zip` | every source file, docs and workflows |
 | `dist/aurora-complete.zip` | same complete source, kept in `dist/` |
 | `dist/aurora-frontend.zip` | same deploy bundle, kept in `dist/` |
@@ -123,7 +134,7 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | `dist/aurora-ios-source.zip` | iOS app, widgets, Live Activity, keyboard |
 | `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
 | `downloads/*.zip` | the six source ZIPs linked from the Downloads page |
-| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (8 files, incl. the bundle) |
+| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (10 files: source, built binaries, bundle) |
 | `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
 | `MANIFEST.txt` | source tree listing |
 
@@ -138,6 +149,7 @@ Checksums are calculated after packaging and then verified line by line.
 3. **No App Store IPAs.** The library is 48 open-source projects plus a feed loader you control.
 4. **iOS owns the wallpaper, icons, fonts and status bar.** Aurora exports files and Shortcuts plans for what iOS allows, and says when it cannot.
 5. **Device testing did not happen here.** There is no iPhone, macOS or jailbreak host on the build machine. `docs/TESTING.md` separates what ran from what did not.
+6. **Old iOS installs only while Apple signs them.** The IPSW library shows the real state. Aurora does not generate or reuse SHSH2 blobs and cannot make an unsigned build installable.
 
 Full requirement-by-requirement status: `docs/COMPLETION.md`.
 Compatibility: `docs/COMPATIBILITY.md`. API: `docs/API.md`.

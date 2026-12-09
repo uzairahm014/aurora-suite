@@ -3,7 +3,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const os = require('node:os');
-const { execFile } = require('node:child_process');
+const crypto = require('node:crypto');
+const { Readable, Transform } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
+const { execFile, spawn } = require('node:child_process');
 
 const isDev = !app.isPackaged;
 const RES = isDev ? path.join(__dirname, 'resources') : path.join(process.resourcesPath, 'resources');
@@ -94,6 +97,171 @@ ipcMain.handle('agent:listDevices', async () => {
     return { ok: true, devices };
   } catch (e) {
     return { ok: false, error: e.message, devices: [] };
+  }
+});
+
+/* ─────────────── IPSW restore over USB ─────────────── */
+let flashing = false;
+
+function flashSend(event, payload) {
+  try { event.sender.send('agent:flashProgress', payload); } catch (e) { /* window closed */ }
+}
+
+async function appleBuild(device, build, version, url) {
+  const r = await fetch('https://api.ipsw.me/v4/device/' + encodeURIComponent(device) + '?type=ipsw', {
+    headers: { accept: 'application/json', 'user-agent': 'Aurora-Desktop/2.0' },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!r.ok) throw new Error('Could not reach the firmware index (' + r.status + '). Signing was not confirmed, so the restore stopped.');
+  const data = await r.json();
+  const f = (data.firmwares || []).find((x) => x.buildid === build && x.version === version);
+  if (!f) throw new Error('That build is not in Apple’s index for this iPhone.');
+  if (f.signed !== true) throw new Error('Apple no longer signs iOS ' + version + ' (' + build + '). The restore would fail, so Aurora stopped.');
+  if (url && f.url !== url) throw new Error('The download URL does not match Apple’s published IPSW for this build.');
+  return f;
+}
+
+async function sha256File(file) {
+  const hash = crypto.createHash('sha256');
+  for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+async function downloadAppleIpsw(url, dest, expectedSize, onProgress) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || !/(^|\.)apple\.com$/i.test(u.hostname)) {
+    throw new Error('Only Apple-hosted IPSW URLs are allowed.');
+  }
+  const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30 * 60 * 1000) });
+  if (!res.ok) throw new Error('Apple’s download server returned ' + res.status + '.');
+  const total = Number(res.headers.get('content-length') || 0) || expectedSize || 0;
+  if (total > 12 * 1024 * 1024 * 1024) throw new Error('That file is larger than 12 GB; refusing to download.');
+  let got = 0, last = 0;
+  const counter = new Transform({
+    transform(chunk, enc, cb) {
+      got += chunk.length;
+      const now = Date.now();
+      if (now - last > 350) {
+        last = now;
+        onProgress(total ? Math.min(100, (got / total) * 100) : 0, got, total);
+      }
+      cb(null, chunk);
+    }
+  });
+  await pipeline(Readable.fromWeb(res.body), counter, fs.createWriteStream(dest));
+  onProgress(100, got, total || got);
+  if (total && got !== total) throw new Error('The download ended early (' + got + ' of ' + total + ' bytes).');
+}
+
+function runStream(cmd, args, event, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let out = '', done = false, timer = null;
+    const env = { ...process.env };
+    const ca = path.join(BIN, 'ca-bundle.crt');
+    if (fs.existsSync(ca)) { env.CURL_CA_BUNDLE = ca; env.SSL_CERT_FILE = ca; }
+    const child = spawn(cmd, args, { windowsHide: true, env });
+    const finish = (err) => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (err) reject(err); else resolve(out);
+    };
+    timer = setTimeout(() => {
+      try { child.kill(); } catch (e) {}
+      finish(new Error('The restore timed out. The phone may need a manual recovery-mode restore.'));
+    }, timeoutMs);
+    const feed = (buf) => {
+      const s = buf.toString();
+      out += s;
+      const line = s.trim().split(/\r?\n/).filter(Boolean).slice(-1)[0];
+      if (line) flashSend(event, { phase: 'Restoring', percent: 90, message: line.slice(0, 200) });
+    };
+    child.stdout.on('data', feed);
+    child.stderr.on('data', feed);
+    child.on('error', (e) => {
+      finish(e.code === 'ENOENT'
+        ? new Error('idevicerestore is not installed. Put it in resources/bin or PATH.')
+        : e);
+    });
+    child.on('close', (code) => {
+      if (code === 0) finish(null);
+      else finish(new Error((out.trim().split(/\r?\n/).slice(-8).join('\n') || 'idevicerestore exited with code ' + code).slice(0, 1200)));
+    });
+  });
+}
+
+ipcMain.handle('agent:flashTools', async () => {
+  let present = false;
+  try { present = await which('idevicerestore'); } catch (e) { present = false; }
+  let version = null;
+  if (present) {
+    try {
+      const raw = await run(bin('idevicerestore'), ['--version'], { timeout: 6000 });
+      version = (raw || '').split(/\r?\n/)[0].slice(0, 120);
+    } catch (e) { version = null; }
+  }
+  return { ok: true, idevicerestore: present, version, bin: bin('idevicerestore') };
+});
+
+ipcMain.handle('agent:flashIpsw', async (event, opts = {}) => {
+  if (flashing) return { ok: false, error: 'Another restore is already running.' };
+  flashing = true;
+  let tmp = null;
+  try {
+    if (!(await which('idevicerestore'))) {
+      return { ok: false, error: 'idevicerestore is not installed. Put it in resources/bin or add it to PATH. No restore was attempted.' };
+    }
+    const { url, sha256, version, build, device, udid } = opts;
+    const erase = opts.erase === true;
+    if (!/^iPhone\d+,\d+$/.test(String(device || ''))) return { ok: false, error: 'Unknown iPhone identifier.' };
+    if (!/^\d+(\.\d+){0,2}$/.test(String(version || ''))) return { ok: false, error: 'Unknown iOS version.' };
+    if (!/^[0-9A-Za-z]{4,20}$/.test(String(build || ''))) return { ok: false, error: 'Unknown build number.' };
+    if (!/^[0-9A-Za-z-]{8,64}$/.test(String(udid || ''))) return { ok: false, error: 'Unknown device UDID.' };
+    if (sha256 && !/^[0-9a-f]{64}$/i.test(String(sha256))) return { ok: false, error: 'Invalid SHA-256.' };
+
+    flashSend(event, { phase: 'Checking Apple signing', percent: 2, message: 'Contacting the firmware index…' });
+    const f = await appleBuild(device, build, version, url);
+    const expected = String(f.sha256sum || '').toLowerCase();
+    if (!expected) return { ok: false, error: 'The firmware index has no SHA-256 for this build. Aurora will not restore without a hash.' };
+    if (sha256 && String(sha256).toLowerCase() !== expected) return { ok: false, error: 'The page SHA-256 does not match Apple’s index. Reload the firmware list and try again.' };
+    const size = Number(f.filesize || 0);
+
+    tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'aurora-ipsw-'));
+    const stat = await fsp.statfs(tmp);
+    const free = Number(stat.bavail) * Number(stat.bsize);
+    if (size && free < size * 1.08) {
+      return { ok: false, error: 'Not enough free disk space for the IPSW. Free at least ' + Math.ceil((size * 1.08) / 1073741824) + ' GB and try again.' };
+    }
+
+    const ipsw = path.join(tmp, device + '_' + version + '_' + build + '.ipsw');
+    flashSend(event, { phase: 'Downloading IPSW', percent: 4, message: '0% · ' + Math.round(size / 1048576) + ' MB' });
+    await downloadAppleIpsw(f.url, ipsw, size, (pct, got) => {
+      flashSend(event, {
+        phase: 'Downloading IPSW',
+        percent: Math.round(4 + pct * 0.76),
+        message: Math.round(pct) + '% · ' + Math.round(got / 1048576) + ' MB'
+      });
+    });
+
+    flashSend(event, { phase: 'Verifying SHA-256', percent: 83, message: 'Hashing the download…' });
+    const actual = await sha256File(ipsw);
+    if (actual !== expected) {
+      return { ok: false, error: 'SHA-256 mismatch. The file is corrupt; it was deleted and nothing was restored.' };
+    }
+
+    flashSend(event, { phase: 'Restoring', percent: 88, message: erase ? 'Erase restore starting…' : 'Update restore starting…' });
+    const args = ['-u', udid, '-y'];
+    if (erase) args.push('-e');
+    args.push(ipsw);
+    const output = await runStream(bin('idevicerestore'), args, event, 45 * 60 * 1000);
+    flashSend(event, { phase: 'Done', percent: 100, message: 'Restore finished.' });
+    return { ok: true, output: String(output || '').slice(-4000), path: ipsw, erased: erase };
+  } catch (e) {
+    flashSend(event, { phase: 'Stopped', percent: 0, message: e.message });
+    return { ok: false, error: e.message };
+  } finally {
+    flashing = false;
+    if (tmp) fsp.rm(tmp, { recursive: true, force: true }).catch(() => {});
   }
 });
 

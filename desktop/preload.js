@@ -4,6 +4,13 @@ contextBridge.exposeInMainWorld('auroraAgent', {
   version: '2.0.0',
   platform: process.platform,
   listDevices: () => ipcRenderer.invoke('agent:listDevices'),
+  flashTools: () => ipcRenderer.invoke('agent:flashTools'),
+  flashIpsw: (opts) => ipcRenderer.invoke('agent:flashIpsw', opts),
+  onFlash: (cb) => {
+    const handler = (_e, payload) => cb(payload);
+    ipcRenderer.on('agent:flashProgress', handler);
+    return () => ipcRenderer.removeListener('agent:flashProgress', handler);
+  },
   signIpa: (opts) => ipcRenderer.invoke('agent:signIpa', opts),
   installIpa: (opts) => ipcRenderer.invoke('agent:installIpa', opts),
   pickIpa: () => ipcRenderer.invoke('agent:pickIpa'),

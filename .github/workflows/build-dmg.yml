@@ -24,7 +24,7 @@ jobs:
           cp ../index.html ui/index.html
           cp -R ../assets ui/assets
           cp -R ../catalog ui/catalog
-          cp -R ../downloads ui/downloads
+          if [ -d ../downloads ]; then cp -R ../downloads ui/downloads; else mkdir -p ui/downloads; fi
 
       - name: Install
         run: npm install

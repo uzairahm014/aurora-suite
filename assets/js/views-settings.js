@@ -161,7 +161,7 @@
       {
         icon: 'windows', title: 'Aurora for Windows', file: 'aurora-windows.zip',
         sub: 'Electron agent · portable .exe',
-        body: 'Talks to the phone over USB with libimobiledevice, can call a zsign that you place in resources/bin (nothing is bundled), and watches a folder for new certificates. The workflow produces a portable .exe on windows-latest.',
+        body: 'Talks to the phone over USB. The built portable EXE bundles idevicerestore and ideviceinstaller with their DLLs, so restores and installs need no setup beyond the Apple driver. zsign is not bundled: add it to resources/bin or sign on the server.',
         tags: ['Electron', 'Win 10+', '.exe']
       },
       {
@@ -193,9 +193,10 @@
       ${head({
         eyebrow: 'Downloads',
         title: 'Take Aurora with you.',
-        sub: 'Six source bundles, all built here. The Vercel bundle is aurora-vercel.zip in the downloads folder.',
+        sub: 'Six source bundles plus the deploy ZIP. The built IPA, EXE and DMG appear below when they are present in the downloads folder.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
+      <div id="built-host"></div>
       <div class="grid g-3">
         ${cards.map((c) => `<section class="card pad hover">
           <div class="kpi-ico" style="width:40px;height:40px;border-radius:12px;margin-bottom:14px">${A.icon(c.icon, 19)}</div>
@@ -218,22 +219,53 @@
           'vercel env add ADMIN_USER production\n' +
           'vercel env add ADMIN_PASS production') +
           '<div class="hint mt-10">The bundle holds the app, the API, the catalog and these downloads. Without <span class="mono">SIGNER_URL</span> the API answers <span class="mono">/api/health</span> and <span class="mono">/api/catalog</span>, but signing returns <span class="mono">503</span>. It never fakes a signature.</div><a class="btn btn-sm mt-10" href="downloads/DEPLOY.md" download>Open DEPLOY.md</a>' })}
-        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Each ZIP is hashed after packaging and checked again by re-hashing.</p><a class="btn btn-sm btn-block mt-10" href="downloads/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside the downloads folder.</div>` })}
+        ${card({ title: 'Verify the files', sub: 'SHA-256', body: `<p class="hint">Every file is hashed after packaging and checked again by re-hashing. Built binaries are included when they are present.</p><a class="btn btn-sm btn-block mt-10" href="downloads/SHA256SUMS.txt" download>${A.icon('download', 14)} SHA256SUMS.txt</a><div class="hint mt-10">Run <span class="mono">sha256sum -c SHA256SUMS.txt</span> inside the downloads folder.</div>` })}
       </div>
 
       <div class="grid g2 mt-18">
-        ${card({ title: 'What is actually inside', sub: 'No pre-signed binaries are shipped', body: `
+        ${card({ title: 'What is actually inside', sub: 'No signed app binary is shipped', body: `
           <p class="hint">An .ipa and an .exe must be compiled and, for iOS, signed with a certificate Apple trusts. Aurora ships the complete source plus three GitHub Actions workflows. They build an unsigned IPA, a portable EXE and a DMG on GitHub's runners.</p>
           <div class="stack mt-14" style="gap:8px">
             ${[
               ['1', 'Push the repo to GitHub'],
-              ['2', 'Actions → “Build IPA” runs on macos-latest and uploads Aurora-unsigned.ipa'],
+              ['2', 'Actions → “Build IPA” runs on macos-15 and uploads Aurora-unsigned.ipa'],
               ['3', 'Actions → “Build EXE” and “Build macOS DMG” upload Aurora-Portable-2.0.0.exe and Aurora-2.0.0.dmg'],
               ['4', 'Download the artefacts, then sign the unsigned IPA with your own cert in Aurora']
             ].map(([n, t]) => `<div class="row" style="gap:10px"><span class="badge badge-acc" style="min-width:20px;justify-content:center">${n}</span><span class="small">${t}</span></div>`).join('')}
           </div>` })}
         ${card({ title: 'Run the signer', sub: 'Build from the unzipped source', body: copyBlock(DOCKER_CMD) + '<div class="hint mt-10">Then set the signer URL in Settings to <span class="mono">http://YOUR-PC:8787</span>. For OTA installs, expose it through HTTPS (Vercel proxy or Cloudflare Tunnel). No prebuilt image is published.</div>' })}
       </div>`;
+
+    const built = [
+      { file: 'Aurora-unsigned.ipa', icon: 'apple', name: 'Aurora unsigned IPA', note: 'iOS 16.2+ · arm64 · sign it before install', badge: 'Unsigned' },
+      { file: 'Aurora-Portable-2.0.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled', badge: 'Portable' },
+      { file: 'Aurora-2.0.0.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'macOS agent · add libimobiledevice with Homebrew', badge: 'DMG' }
+    ];
+    fetch('downloads/built.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { files: [] }))
+      .catch(() => ({ files: [] }))
+      .then((manifest) => {
+      const holder = host.querySelector('#built-host');
+      if (!holder) return;
+      const byName = new Map(built.map((b) => [b.file, b]));
+      const have = (manifest.files || [])
+        .filter((f) => f && byName.has(f.file))
+        .map((f) => ({ ...byName.get(f.file), size: Number(f.size || 0) }));
+      if (!have.length) { holder.remove(); return; }
+      holder.style.marginBottom = '18px';
+      holder.innerHTML = card({
+        title: 'Built and ready',
+        sub: 'Present in this downloads folder · not signed by Apple',
+        body: `<div class="stack" style="gap:9px">${have.map((b) => `<div class="row between" style="gap:12px;flex-wrap:wrap">
+          <div class="row" style="gap:10px;min-width:0">
+            <span class="kpi-ico">${A.icon(b.icon, 16)}</span>
+            <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div></div>
+          </div>
+          <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/${b.file}" download>${A.icon('download', 13)} Download</a></div>
+        </div>`).join('')}</div>
+        <div class="hint mt-12">These files are built by GitHub Actions and copied here. A deployed Vercel bundle keeps the source ZIPs only, so this panel stays hidden when the binaries are not beside it.</div>`
+      });
+    });
   }
 
   /* ───────────────────────── docs ───────────────────────── */

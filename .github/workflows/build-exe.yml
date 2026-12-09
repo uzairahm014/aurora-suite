@@ -20,6 +20,15 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install USB restore tools (LGPL)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-idevicerestore
+            mingw-w64-ucrt-x86_64-ideviceinstaller
+
       - name: Stage web UI into the agent
         shell: pwsh
         run: |
@@ -27,8 +36,30 @@ jobs:
           Copy-Item index.html desktop/ui/
           Copy-Item -Recurse -Force assets desktop/ui/assets
           Copy-Item -Recurse -Force catalog desktop/ui/catalog
-          Copy-Item -Recurse -Force downloads desktop/ui/downloads
+          if (Test-Path downloads) { Copy-Item -Recurse -Force downloads desktop/ui/downloads }
+          else { New-Item -ItemType Directory -Force -Path desktop/ui/downloads | Out-Null }
           New-Item -ItemType Directory -Force -Path desktop/resources/bin | Out-Null
+
+          # Bundle the USB tools and their DLLs so the portable EXE works without setup.
+          $bin = 'C:\msys64\ucrt64\bin'
+          foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
+            Copy-Item "$bin\$t.exe" desktop\resources\bin\ -Force
+          }
+          $deps = & 'C:\msys64\usr\bin\bash.exe' -lc 'for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do ldd /ucrt64/bin/$t.exe; done | awk ''/ucrt64\/bin/ {print $3}'' | sort -u'
+          foreach ($d in $deps) {
+            $w = $d -replace '^/ucrt64/', 'C:\msys64\ucrt64\'
+            if (Test-Path $w) { Copy-Item $w desktop\resources\bin\ -Force }
+          }
+          foreach ($ca in @('C:\msys64\etc\ssl\certs\ca-bundle.crt','C:\msys64\ucrt64\etc\ssl\certs\ca-bundle.crt')) {
+            if (Test-Path $ca) { Copy-Item $ca desktop\resources\bin\ca-bundle.crt -Force; break }
+          }
+          Write-Host ('Bundled ' + (Get-ChildItem desktop\resources\bin -File | Measure-Object).Count + ' USB files')
+
+      - name: Check the USB tools
+        shell: pwsh
+        run: |
+          & desktop\resources\bin\idevicerestore.exe --version
+          & desktop\resources\bin\idevice_id.exe --version
 
       - name: Install dependencies
         working-directory: desktop
