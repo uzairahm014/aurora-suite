@@ -63,8 +63,8 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | Live `OPTIONS /api/health` | 204 with CORS headers |
 | Live `/assets/js/core.js` | 200, contains the same-origin API probe |
 | Live `/downloads/Aurora/aurora-ios.zip` | 200, 19,196 B, `application/zip` |
-| Live `/downloads/Aurora/aurora-windows.zip` | 200, 14,265 B, `application/zip` |
-| Live `/downloads/Aurora/DEPLOY.md` | 200, 4,249 B |
+| Live `/downloads/Aurora/aurora-windows.zip` | 200, `application/zip`, `PK` header |
+| Live `/downloads/Aurora/DEPLOY.md` | 200, holds the live URL, env vars and the release link |
 | Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, byte-identical to the build, listed in `built.json` as unsigned |
 | Live `GET /vercel.json` | **404** — Vercel does not expose the config file; the API routes prove the functions are wired |
 | Live `/api/nope` | 404 |

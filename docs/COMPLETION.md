@@ -104,7 +104,7 @@ No item is marked TESTED without a check that actually ran.
 | Signed and unsigned labels | **TESTED** | Every row shows Apple's live state; the newest signed build is marked. UI verified at 440 and 390 px. |
 | Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |
 | Install old iOS with one click without data loss | **BLOCKED** | Only Apple-signed builds install. A downgrade erases. Aurora refuses unsigned builds and does not use SHSH2 blobs. |
-| Updated deploy bundle | **TESTED** | `aurora-vercel.zip` 922,371 B, 51 entries, every local API/static check plus the IPSW checks. Deployed live at <https://aurora-suite.vercel.app>. |
+| Updated deploy bundle | **TESTED** | `aurora-vercel.zip` about 0.9 MB, 51 entries, every local API/static check plus the IPSW checks. Deployed live at <https://aurora-suite.vercel.app>. |
 
 ---
 
@@ -129,5 +129,5 @@ No item is marked TESTED without a check that actually ran.
 | “One-tap install”, “admin refuses to start”, “120 fps”, “API can queue” | Corrected to one iOS confirmation per app, admin disabled without `ADMIN_PASS`, the real ~80 fps cap, and proxy-only wording. |
 | Test data and a duplicate catalog were in the tree | Removed `backend/signer/data-test` and `backend/catalog`; the packager skips `data-*`. |
 | `macos-14` resolved to an unsupported arm64 runner and cancelled the IPA job before step 1 | Workflows moved to `macos-15`; the IPA run then completed. |
-| Temporary test folders were packaged into the complete ZIP (72 MB) and then into the Vercel bundle | `temp/` is ignored by the packager, the manifest and git; the bundle went back to 819 KB then and is 922 KB with the IPA. |
+| Temporary test folders were packaged into the complete ZIP (72 MB) and then into the Vercel bundle | `temp/` is ignored by the packager, the manifest and git; the bundle went back to 819 KB then and is about 0.9 MB with the IPA. |
 | A downloads-page agent button was bound before the agent panel existed | Delegated to `paintAgent`; a mocked agent now renders, enables the checks and opens the restore confirmation. |
