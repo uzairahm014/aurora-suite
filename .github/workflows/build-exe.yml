@@ -40,16 +40,15 @@ jobs:
         env:
           MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: |
-          $msys = Join-Path $env:RUNNER_TEMP 'setup-msys2\msys2.cmd'
-          if (-not (Test-Path $msys)) { $msys = (Get-Command msys2.cmd).Source }
-          Write-Host "MSYS2 launcher: $msys"
-          $list = & $msys -c "pacman -Ql mingw-w64-ucrt-x86_64-idevicerestore | grep 'bin/idevicerestore.exe$' | head -1"
-          Write-Host "Package file: $list"
-          $msysPath = ($list -split '\s+')[1].Trim()
-          $winPath = (& $msys -c "cygpath -w '$msysPath'").Trim()
-          $src = Split-Path $winPath
-          $root = (& $msys -c 'cygpath -w /').Trim()
-          Write-Host "Tools at $src (root $root)"
+          $exe = $null
+          foreach ($root in @($env:RUNNER_TEMP, 'C:\msys64')) {
+            if (-not (Test-Path $root)) { continue }
+            $exe = Get-ChildItem -Path $root -Recurse -Filter idevicerestore.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($exe) { break }
+          }
+          if (-not $exe) { throw 'idevicerestore.exe was not found after the MSYS2 install' }
+          $src = $exe.DirectoryName
+          Write-Host "Tools at $src"
           $dest = Join-Path $env:GITHUB_WORKSPACE 'desktop\resources\bin'
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
           foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
@@ -59,9 +58,8 @@ jobs:
           }
           # Copy the whole runtime set. It is small and avoids guessing ldd paths.
           Get-ChildItem $src -Filter *.dll | Copy-Item -Destination $dest -Force
-          $ca = Join-Path $root 'etc\ssl\certs\ca-bundle.crt'
-          if (-not (Test-Path $ca)) { $ca = Join-Path $src 'ca-bundle.crt' }
-          if (Test-Path $ca) { Copy-Item $ca $dest -Force }
+          $ca = Get-ChildItem -Path $env:RUNNER_TEMP -Recurse -Filter ca-bundle.crt -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($ca) { Copy-Item $ca.FullName $dest -Force }
           Write-Host ('Bundled ' + (Get-ChildItem $dest -File | Measure-Object).Count + ' USB files')
 
       - name: Stage web UI into the agent
