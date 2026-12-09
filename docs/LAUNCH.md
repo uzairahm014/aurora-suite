@@ -81,6 +81,9 @@ One clear post is better than repeated drops.
 
 - Deploy the site and confirm the counter is visible.
 - Confirm the downloads, `robots.txt`, `sitemap.xml` and OG image are live.
+- Confirm the four guide pages return 200 and contain visible text.
+- Submit the pages with `npm run indexnow`. Then add the sitemap in Google
+  Search Console and Bing Webmaster Tools. These accounts belong to the owner.
 - Update the GitHub repository description, homepage and topics.
 - Post the launch note on the project's own channels.
 
@@ -102,8 +105,16 @@ One clear post is better than repeated drops.
 
 - OG / social image: <https://aurora-suite.vercel.app/assets/img/aurora-social.png>
 - Live app: <https://aurora-suite.vercel.app>
+- Signing guide: <https://aurora-suite.vercel.app/ios-signing.html>
+- Media guide: <https://aurora-suite.vercel.app/transfer-media.html>
+- Flash guide: <https://aurora-suite.vercel.app/flash-ios.html>
+- Guide hub: <https://aurora-suite.vercel.app/guides.html>
 - Source: <https://github.com/uzairahm014/aurora-suite>
 - Release: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0>
+
+The app search now finds pages, guides and apps. Search terms such as “sign”,
+“certificate”, “transfer”, “video”, “flash”, “download” or “jailbreak” show a
+result before the app catalog.
 
 The app has a **Share** button in the launch strip and a share row on Overview.
 It opens WhatsApp, X, Reddit or email with the live link. It never posts by

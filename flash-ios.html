@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070c">
+<title>Flash or Restore iOS With an Apple-Signed IPSW — Aurora</title>
+<meta name="description" content="Browse Apple-signed iOS firmware, check signing status, and restore a supported iPhone over USB. Unsigned firmware and jailbreaks are refused.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/flash-ios.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Aurora">
+<meta property="og:title" content="Flash or restore iOS with an Apple-signed IPSW — Aurora">
+<meta property="og:description" content="Browse iPhone firmware, check Apple signing, and restore over USB. No unsigned bypass.">
+<meta property="og:url" content="https://aurora-suite.vercel.app/flash-ios.html">
+<meta property="og:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flash or restore iOS with an Apple-signed IPSW — Aurora">
+<meta name="twitter:description" content="Browse iPhone firmware, check Apple signing, and restore over USB. No unsigned bypass.">
+<meta name="twitter:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<link rel="stylesheet" href="assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Flash or restore iOS with an Apple-signed IPSW",
+      "url": "https://aurora-suite.vercel.app/flash-ios.html",
+      "description": "A guide to the Aurora IPSW library and USB restore flow.",
+      "isPartOf": { "@type": "WebSite", "name": "Aurora", "url": "https://aurora-suite.vercel.app/" }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Restore an iPhone with a signed IPSW",
+      "description": "Pick the right build, check Apple signing, connect the iPhone and restore with the Windows agent.",
+      "totalTime": "PT20M",
+      "step": [
+        { "@type": "HowToStep", "name": "Open the IPSW library", "text": "Find the iPhone model and choose a build. Check the Apple signing status." },
+        { "@type": "HowToStep", "name": "Back up the iPhone", "text": "Make a backup. A downgrade erases the device. An update can keep data if Apple signs the newer build." },
+        { "@type": "HowToStep", "name": "Connect the iPhone", "text": "Connect over USB and install the Apple Devices or iTunes driver." },
+        { "@type": "HowToStep", "name": "Restore", "text": "The Windows agent checks Apple signing and SHA-256, then runs idevicerestore. It refuses an unsigned build." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Can Aurora install an unsigned IPSW?", "acceptedAnswer": { "@type": "Answer", "text": "No. Apple must sign the build. Aurora checks signing and SHA-256 and refuses an unsigned build. There is no client-side bypass." } },
+        { "@type": "Question", "name": "Can I downgrade iOS without losing data?", "acceptedAnswer": { "@type": "Answer", "text": "No. A downgrade erases the iPhone. A move to a signed newer build can keep data. Make a backup first." } },
+        { "@type": "Question", "name": "Does Aurora support iPhone 11 or newer?", "acceptedAnswer": { "@type": "Answer", "text": "The bundled IPSW library covers iPhone 2G through iPhone X. Newer devices are not in that library." } },
+        { "@type": "Question", "name": "Can Aurora bypass activation or iCloud?", "acceptedAnswer": { "@type": "Answer", "text": "No. Aurora does not bypass activation, iCloud, Apple signing or firmware checks." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="ios-signing.html">Signing</a>
+    <a href="transfer-media.html">Media transfer</a>
+    <a href="flash-ios.html">Flash iOS</a>
+    <a href="guides.html">Guides</a>
+    <a class="pbtn" href="/#/flash">Open Flash iOS</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">IPSW and restore guide</p>
+    <h1>Restore iOS with <span class="grad">firmware Apple still signs.</span></h1>
+    <p class="lead">Browse the iPhone firmware library, see the live Apple signing status, and restore a signed build over USB with the Aurora Windows agent. Aurora checks the file before it touches your phone.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/#/ipsw">Browse IPSW library →</a>
+      <a class="btn" href="/#/downloads">Get the Windows EXE</a>
+      <a class="btn" href="guides.html">All guides</a>
+    </div>
+    <div class="note"><b>Read this first:</b> a downgrade erases the iPhone. Apple must sign the build. Aurora cannot install unsigned firmware and does not bypass activation or iCloud.</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>What the IPSW library shows</h2>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h3>Builds and sizes</h3><p>Every published build for iPhone 2G through iPhone X, with version, build number, size and SHA-256.</p></div>
+      <div class="card"><span class="num">2</span><h3>Apple signing status</h3><p>A live status from ipsw.me. If Apple stopped signing the build, the app says so and refuses the restore.</p></div>
+      <div class="card"><span class="num">3</span><h3>USB restore</h3><p>The Windows agent runs <code>idevicerestore</code>, checks the IPSW again, and shows progress. No silent operation.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap prose">
+    <h2>Restore steps</h2>
+    <ol>
+      <li>Open the <a href="/#/ipsw">IPSW library</a> and choose the iPhone model.</li>
+      <li>Pick a build whose signing status is <strong>Signed</strong>.</li>
+      <li>Make a backup. Read the data-loss warning before you continue.</li>
+      <li>Connect the iPhone over USB and install the Apple Devices or iTunes driver.</li>
+      <li>Open <a href="/#/flash">Flash iOS</a>, pick the build and start the restore. The agent verifies Apple signing and SHA-256 first.</li>
+    </ol>
+    <div class="note info"><b>Data:</b> an update to a signed newer build can keep data. A downgrade erases the iPhone. Aurora says this before every restore. A backup is your only safe rollback.</div>
+
+    <h2>What Aurora refuses</h2>
+    <ul>
+      <li>An unsigned IPSW. Apple rejects it; Aurora rejects it first.</li>
+      <li>An activation or iCloud bypass. Aurora does not do this.</li>
+      <li>A fake “downgrade without losing data”. A downgrade erases the device.</li>
+      <li>A jailbreak for iOS 17–27. Aurora does not provide one, and none is guaranteed on every device or version.</li>
+    </ul>
+
+    <h2>Devices in the library</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Range</th><th>Builds</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><b>iPhone 2G – iPhone X</b></td><td>2,079</td><td>28 variants. Apple signing status is shown per build.</td></tr>
+        <tr><td><b>iPhone XS and newer</b></td><td>Not bundled</td><td>The desktop agent can still use an IPSW you supply, but the bundled library stops at iPhone X.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Common searches</h2>
+    <ul class="search-terms">
+      <li>flash iPhone with IPSW</li><li>restore iPhone firmware</li><li>Apple signed IPSW</li><li>iPhone X IPSW download</li><li>idevicerestore Windows</li><li>downgrade iOS signed firmware</li><li>IPSW signing status</li><li>USB restore iPhone</li>
+    </ul>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Questions</h2>
+    <details open><summary>Can Aurora install an unsigned IPSW?</summary><p>No. Apple must sign the build. Aurora checks signing and SHA-256 and refuses an unsigned build. There is no client-side bypass.</p></details>
+    <details><summary>Can I downgrade without losing data?</summary><p>No. A downgrade erases the iPhone. A move to a signed newer build can keep data. Make a backup first.</p></details>
+    <details><summary>Does it support iPhone 11 or newer?</summary><p>The bundled library covers iPhone 2G through iPhone X. Newer devices are not in that library.</p></details>
+    <details><summary>Does it bypass activation or iCloud?</summary><p>No. Aurora does not bypass activation, iCloud, Apple signing or firmware checks.</p></details>
+  </div></section>
+
+  <div class="wrap"><div class="endcta">
+    <div><h2>Check a build first.</h2><p>Open the IPSW library and look at the Apple signing status before you download anything.</p></div>
+    <a class="btn btn-primary" href="/#/ipsw">Open IPSW library →</a>
+  </div></div>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="ios-signing.html">Signing</a><a href="transfer-media.html">Media</a><a href="flash-ios.html">Flash</a><a href="guides.html">Guides</a></span>
+</div></footer>
+</body>
+</html>

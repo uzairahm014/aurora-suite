@@ -174,7 +174,7 @@ console.log('vercel bundle');
 fs.rmSync(path.join(dl, 'aurora-vercel.zip'), { force: true });
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
-for (const f of ['index.html', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
+for (const f of ['index.html', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
   fs.copyFileSync(path.join(root, f), path.join(stage, f));
 }
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));
@@ -216,7 +216,9 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
 
   const names = new Set(z.getEntries().map((e) => e.entryName));
   const required = [
-    'index.html', 'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',
+    'index.html', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'guides.html',
+    '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt',
+    'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',
     'api/health.js', 'api/catalog.js', 'api/ipsw.js', 'api/sign.js',
     'api/premium/[action].js',
     'lib/util.js', 'lib/ipsw.js', 'lib/premium.js', 'lib/launch.js',

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06070c">
-<meta name="description" content="Aurora — free iOS signing, install, photo and video transfer, Smart Flash and firmware tools in one suite. Every feature is free while we grow.">
+<meta name="description" content="Aurora signs and installs IPAs with your own certificate, transfers iPhone photos and videos, and restores Apple-signed iOS. Free while we grow.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://aurora-suite.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aurora">
-<meta property="og:title" content="Aurora — free iOS signing and media suite">
+<meta property="og:title" content="Aurora — iOS signing, iPhone transfer and IPSW tools">
 <meta property="og:description" content="Sign and install with your own certificate, move photos and videos, and flash Apple-signed iOS. Every feature is free while we grow.">
 <meta property="og:url" content="https://aurora-suite.vercel.app/">
 <meta property="og:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
@@ -17,10 +17,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aurora — an aurora ribbon around a glowing iPhone">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Aurora — free iOS signing and media suite">
+<meta name="twitter:title" content="Aurora — iOS signing, iPhone transfer and IPSW tools">
 <meta name="twitter:description" content="Sign and install with your own certificate, move photos and videos, and flash Apple-signed iOS. Free while we grow.">
 <meta name="twitter:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
-<title>Aurora — Free iOS Signing & Media Suite</title>
+<title>Aurora — iOS Signing, iPhone Transfer & IPSW Tools</title>
 <link rel="stylesheet" href="assets/app.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ee7ff'/%3E%3Cstop offset='.5' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23ff4ecd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%230a0b12'/%3E%3Cpath d='M16 5l2.7 8.3H27l-6.9 5 2.7 8.3-6.8-5-6.8 5L12 18.3 5 13.3h8.3z' fill='url(%23g)'/%3E%3C/svg%3E">
 </head>
@@ -79,8 +79,9 @@
 
       <div class="topbar-search">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <input id="global-search" type="search" placeholder="Search apps, jobs, settings…" autocomplete="off" spellcheck="false" aria-label="Global search">
+        <input id="global-search" type="search" placeholder="Search signing, media, flash, guides…" autocomplete="off" spellcheck="false" aria-label="Global search" role="combobox" aria-autocomplete="list" aria-controls="global-search-results" aria-expanded="false">
         <kbd>⌘K</kbd>
+        <div id="global-search-results" class="global-search-results" role="listbox" aria-label="Search results" hidden></div>
       </div>
 
       <div class="topbar-actions">
@@ -113,6 +114,7 @@
         <span class="foot-links">
           <button class="linklike" data-route="settings">Settings</button>
           <button class="linklike" data-route="docs">Compatibility</button>
+          <a class="linklike" href="https://aurora-suite.vercel.app/guides.html" target="_blank" rel="noopener">Guides</a>
         </span>
       </footer>
     </div>
@@ -132,13 +134,35 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Aurora",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Windows, macOS, iOS",
-  "url": "https://aurora-suite.vercel.app/",
-  "description": "Aurora signs and installs iOS apps with the user's own certificate, transfers photos and videos, and flashes Apple-signed iOS. Every feature is free during its launch.",
-  "isAccessibleForFree": true
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Aurora",
+      "alternateName": "Aurora signing suite",
+      "url": "https://aurora-suite.vercel.app/",
+      "inLanguage": "en",
+      "description": "Free iOS signing, media transfer, firmware and customisation suite during its launch."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Aurora",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, iOS",
+      "softwareVersion": "2.0.0",
+      "url": "https://aurora-suite.vercel.app/",
+      "description": "Aurora signs and installs iOS apps with the user's own certificate, transfers photos and videos, and flashes Apple-signed iOS. Every feature is free during its launch.",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP", "description": "Free while the launch counter is below 100,000." },
+      "featureList": [
+        "Sign and install iOS apps with your own certificate",
+        "Export and import iPhone photos and videos",
+        "Browse Apple-signed IPSW builds and restore over USB",
+        "Smart Flash, media quality choice and folder export"
+      ],
+      "sameAs": ["https://github.com/uzairahm014/aurora-suite"],
+      "screenshot": "https://aurora-suite.vercel.app/assets/img/aurora-social.png"
+    }
+  ]
 }
 </script>
 <script src="assets/js/core.js"></script>

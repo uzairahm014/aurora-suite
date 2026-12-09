@@ -137,14 +137,132 @@
   /* ---------- topbar ---------- */
   function initTopbar() {
     const q = document.getElementById('global-search');
-    const run = () => {
-      const v = q.value.trim();
-      if (!v) return;
+    const panel = document.getElementById('global-search-results');
+    const standalone = location.protocol === 'file:';
+    const guide = (name) => (standalone ? 'https://aurora-suite.vercel.app/' : '/') + name;
+    const pages = [
+      { route: 'sign', title: 'Signing studio', sub: 'Sign and install an IPA', icon: 'sign', terms: 'sign signing ipa install codesign certificate sideload install app ios iphone ipad apple' },
+      { route: 'certs', title: 'Certificates', sub: 'Add a .p12 and .mobileprovision', icon: 'cert', terms: 'certificate cert p12 mobileprovision profile udid signing identity password ios iphone' },
+      { route: 'transfer', title: 'Media transfer', sub: 'Export and import photos and videos', icon: 'image', terms: 'photos videos media transfer export import quality zip folder camera roll save iphone ipad pc windows mac computer' },
+      { route: 'flash', title: 'Flash iOS', sub: 'Restore an Apple-signed IPSW', icon: 'bolt', boost: 3, terms: 'flash restore ipsw firmware signed apple usb downgrade update iphone ipad' },
+      { route: 'ipsw', title: 'IPSW library', sub: 'Firmware for iPhone 2G to iPhone X', icon: 'download', terms: 'ipsw firmware ios build download apple signed iphone ipad x' },
+      { route: 'downloads', title: 'Downloads', sub: 'Windows EXE and unsigned IPA', icon: 'box', boost: 5, terms: 'download windows exe mac dmg ipa installer portable app ios iphone' },
+      { route: 'docs', title: 'Documentation', sub: 'Setup, limits and compatibility', icon: 'code', terms: 'docs guide help setup compatibility requirements ios iphone' },
+      { route: 'studio', title: 'Studio', sub: 'Themes, icons, wallpapers and widgets', icon: 'sparkles', terms: 'theme studio wallpaper icon font widget customise design' },
+      { route: 'store', title: 'Library', sub: 'Browse open-source apps', icon: 'store', terms: 'apps library catalog open source app store' },
+      { route: 'jailbreak', title: 'Jailbreak status', sub: 'What is and is not possible', icon: 'jailbreak', terms: 'jailbreak ios 17 18 27 rootless tweak' },
+      { route: 'settings', title: 'Settings', sub: 'Signer, device and preferences', icon: 'settings', terms: 'settings signer url device preferences auto refresh' },
+      { route: 'premium', title: 'Free launch', sub: 'Live counter and the 100,000 switch', icon: 'star', terms: 'free launch 100000 premium price plan ads upgrade pay', when: () => !A.premium.isLive() },
+      { route: 'premium', title: 'Premium plan', sub: 'Price, limits and billing', icon: 'star', terms: 'premium price plan ads upgrade billing stripe licence', when: () => A.premium.isLive() },
+      { href: guide('ios-signing.html'), title: 'iOS signing guide', sub: 'Certificate, profile and USB install', icon: 'code', terms: 'guide how to sign ipa install ios certificate sideload certificate profile udid iphone' },
+      { href: guide('transfer-media.html'), title: 'iPhone media guide', sub: 'Move photos and videos in both directions', icon: 'code', terms: 'guide how to transfer photos videos iphone ipad media export import pc windows' },
+      { href: guide('flash-ios.html'), title: 'IPSW restore guide', sub: 'Apple signing, data loss and USB restore', icon: 'code', terms: 'guide how to flash restore ios ipsw firmware signed data loss iphone ipad' },
+      { href: guide('guides.html'), title: 'All Aurora guides', sub: 'Signing, media and firmware help', icon: 'code', terms: 'guide guides help read manual tutorial' }
+    ];
+    let results = [];
+
+    function hide() {
+      if (!panel) return;
+      panel.hidden = true;
+      q.setAttribute('aria-expanded', 'false');
+    }
+
+    function pageResults(v) {
+      const words = v.toLowerCase().split(/\s+/).filter(Boolean);
+      return pages
+        .filter((p) => !p.when || p.when())
+        .map((p) => {
+          const title = p.title.toLowerCase();
+          const hay = title + ' ' + p.sub.toLowerCase() + ' ' + p.terms;
+          if (!words.every((w) => hay.includes(w))) return null;
+          let score = p.boost || 0;
+          if (title.includes(v.toLowerCase())) score += 6;
+          for (const w of words) if (title.includes(w)) score += 3;
+          return Object.assign({}, p, { kind: p.href ? 'Guide' : 'Page', score });
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+    }
+
+    function appResults(v) {
+      if (!A.catalog || !Array.isArray(A.catalog.apps)) return [];
+      return A.catalog.search(v).slice(0, 4).map((app) => ({
+        app, title: app.name, sub: app.category + ' · ' + app.developer, kind: 'App', icon: 'store'
+      }));
+    }
+
+    function hit(r, i) {
+      return `<button type="button" class="gs-hit" role="option" data-gs-hit="${i}">
+        <span class="gs-ico">${A.icon(r.icon || 'search', 15)}</span>
+        <span class="gs-txt"><b>${A.esc(r.title)}</b><small>${A.esc(r.sub)}</small></span>
+        <span class="gs-kind">${r.kind}</span>
+      </button>`;
+    }
+
+    function render(v) {
+      results = pageResults(v).concat(appResults(v));
+      if (!panel) return;
+      if (!results.length) {
+        panel.innerHTML = `<div class="gs-empty">No page or app matches <b>${A.esc(v)}</b>.<br>Press Enter to search the app library.</div>`;
+      } else {
+        const pageHits = results.filter((r) => r.kind !== 'App');
+        const appHits = results.filter((r) => r.kind === 'App');
+        panel.innerHTML = (pageHits.length ? `<div class="gs-sec">Pages and guides</div>` + pageHits.map((r, i) => hit(r, i)).join('') : '') +
+          (appHits.length ? `<div class="gs-sec">Apps</div>` + appHits.map((r, i) => hit(r, pageHits.length + i)).join('') : '');
+      }
+      panel.hidden = false;
+      q.setAttribute('aria-expanded', 'true');
+    }
+
+    function go(r) {
+      if (!r) return;
+      hide();
+      if (r.route) A.go(r.route);
+      else if (r.href) window.open(r.href, '_blank', 'noopener');
+      else if (r.app) {
+        const v = q.value.trim();
+        A._store.q = v; A._store.page = 1;
+        A.go('store');
+        setTimeout(() => { const i = document.getElementById('store-q'); if (i) { i.value = v; i.focus(); } }, 80);
+      }
+    }
+
+    function storeSearch(v) {
       A._store.q = v; A._store.page = 1;
       A.go('store');
-      setTimeout(() => { const i = document.getElementById('store-q'); if (i) { i.value = v; i.focus(); } }, 60);
-    };
-    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+      setTimeout(() => { const i = document.getElementById('store-q'); if (i) { i.value = v; i.focus(); } }, 80);
+    }
+
+    function run() {
+      const v = q.value.trim();
+      if (!v) return;
+      if (!results.length) render(v);
+      if (results[0]) go(results[0]);
+      else storeSearch(v);
+    }
+
+    if (q) {
+      q.addEventListener('input', () => {
+        const v = q.value.trim();
+        if (!v) { results = []; hide(); return; }
+        render(v);
+      });
+      q.addEventListener('focus', () => { if (q.value.trim()) render(q.value.trim()); });
+      q.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); run(); }
+        if (e.key === 'Escape') hide();
+      });
+    }
+    if (panel) {
+      panel.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-gs-hit]');
+        if (!b) return;
+        go(results[Number(b.dataset.gsHit)]);
+      });
+    }
+    document.addEventListener('click', (e) => { if (!e.target.closest('.topbar-search')) hide(); });
+
     document.getElementById('btn-help').onclick = () => A.go('docs');
     document.getElementById('btn-quick-sign').onclick = () => A.pickIpa();
     document.getElementById('device-pill').onclick = () => A.linkSheet();
@@ -153,7 +271,7 @@
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); }
-      if (e.key === 'Escape') { A.closeRail(); }
+      if (e.key === 'Escape') { A.closeRail(); hide(); }
     });
   }
 

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node dev-server.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "start": "node dev-server.mjs",
     "signer": "node backend/signer/server.js",
     "studio": "node backend/studio/server.mjs",

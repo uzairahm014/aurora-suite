@@ -7,7 +7,7 @@
 | URL | <https://aurora-suite.vercel.app> |
 | Vercel project | `aurora-suite` |
 | Source | the `aurora-vercel.zip` bundle in this folder |
-| State | App, Studio, catalog, IPSW library, media transfer, downloads and API are live |
+| State | App, Studio, catalog, IPSW library, media transfer, downloads, guides and API are live |
 | Launch | **All features free until 100,000 people.** The counter is live in Vercel Blob |
 | Signing | Off — no `SIGNER_URL` is set; `/api/sign` returns 503 on purpose |
 | Admin | `ADMIN_USER` and `ADMIN_PASS` are set in Vercel; the pool needs a signer |
@@ -22,8 +22,8 @@ npx vercel deploy --prod --yes
 ```
 
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
-the API functions, the catalog, the source downloads, the unsigned IPA and the
-Windows portable EXE. It has no build step and no dev scripts. The live
+the five searchable guide pages, the IndexNow key file, the API functions, the
+catalog, the source downloads, the unsigned IPA and the Windows portable EXE. It has no build step and no dev scripts. The live
 Downloads page serves the IPA with an **Unsigned** label and the EXE with a
 **Portable** label, so a user needs no GitHub account. The deployment is about
 93 MB, under Vercel's 100 MB Hobby upload limit. The 100 MB macOS DMG stays on
@@ -50,6 +50,25 @@ the public v2.0.0 GitHub release with the six source ZIPs, `DEPLOY.md` and
 3. Open the deployment URL. The app, Studio, catalog, IPSW library and downloads
    work now. `/api/ipsw` needs no key and falls back to the bundled snapshot if
    ipsw.me is unreachable.
+
+## Search files
+
+The public pages are `/ios-signing.html`, `/transfer-media.html`,
+`/flash-ios.html` and `/guides.html`. `sitemap.xml` lists all five URLs.
+`robots.txt` allows them and blocks `/api/`. Every page has a canonical URL and
+JSON-LD. The root `index.html` has `WebSite` and `SoftwareApplication` data.
+
+The file `4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt` is the IndexNow key. It must be
+live before submission. After a deploy:
+
+```bash
+npm run indexnow
+```
+
+A `200` or `202` means the engine accepted the request. It does not mean the
+pages are indexed. Add the site to Google Search Console and Bing Webmaster
+Tools and submit `https://aurora-suite.vercel.app/sitemap.xml`. Those accounts
+belong to the owner. Full notes: `docs/SEO.md`.
 
 ## Environment variables (optional)
 
@@ -149,6 +168,7 @@ status, manifests and the certificate pool.
 
 - Every page and all nine Studio tabs
 - Media transfer (browser-side), the live launch counter and the automatic switch
+- The five searchable guide pages, sitemap, robots file and IndexNow key
 - Themes, wallpapers, icons, fonts, widgets, exports and the local AI generator
 - The IPSW library (2,079 builds, live signing status when ipsw.me answers)
 - The Flash page; actual USB work needs the desktop agent and a signed build

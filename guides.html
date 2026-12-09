@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070c">
+<title>Aurora Guides — iOS Signing, iPhone Media Transfer, IPSW Restore</title>
+<meta name="description" content="Aurora guides for signing an IPA with your own certificate, transferring photos and videos between iPhone and PC, and restoring Apple-signed iOS firmware.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/guides.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurora">
+<meta property="og:title" content="Aurora Guides — iOS signing, media transfer, IPSW restore">
+<meta property="og:description" content="Practical guides for iPhone signing, media transfer and firmware restore.">
+<meta property="og:url" content="https://aurora-suite.vercel.app/guides.html">
+<meta property="og:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aurora Guides — iOS signing, media transfer, IPSW restore">
+<meta name="twitter:description" content="Practical guides for iPhone signing, media transfer and firmware restore.">
+<meta name="twitter:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<link rel="stylesheet" href="assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "Aurora guides",
+      "url": "https://aurora-suite.vercel.app/guides.html",
+      "description": "Guides for iOS signing, iPhone media transfer and IPSW restore.",
+      "isPartOf": { "@type": "WebSite", "name": "Aurora", "url": "https://aurora-suite.vercel.app/" },
+      "hasPart": [
+        { "@type": "WebPage", "name": "Sign and install iOS apps", "url": "https://aurora-suite.vercel.app/ios-signing.html" },
+        { "@type": "WebPage", "name": "Transfer photos and videos", "url": "https://aurora-suite.vercel.app/transfer-media.html" },
+        { "@type": "WebPage", "name": "Flash or restore iOS", "url": "https://aurora-suite.vercel.app/flash-ios.html" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Aurora", "item": "https://aurora-suite.vercel.app/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://aurora-suite.vercel.app/guides.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Aurora free?", "acceptedAnswer": { "@type": "Answer", "text": "Every feature is free while the live launch counter is below 100,000. The site shows the counter. No card is needed during the launch." } },
+        { "@type": "Question", "name": "Does Aurora need an Apple ID?", "acceptedAnswer": { "@type": "Answer", "text": "No. Aurora never asks for an Apple ID email, password or two-factor code. Use your own .p12 certificate and .mobileprovision profile." } },
+        { "@type": "Question", "name": "Where do I sign an IPA?", "acceptedAnswer": { "@type": "Answer", "text": "Open Signing studio, add your certificate in Certificates, and use a connected signer or the portable Windows EXE." } },
+        { "@type": "Question", "name": "Where do I transfer photos and videos?", "acceptedAnswer": { "@type": "Answer", "text": "Open Media transfer. Use Export to take media off the iPhone, or Import to prepare media for the iPhone." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="ios-signing.html">Signing</a>
+    <a href="transfer-media.html">Media transfer</a>
+    <a href="flash-ios.html">Flash iOS</a>
+    <a href="guides.html">Guides</a>
+    <a class="pbtn" href="/#/overview">Open Aurora</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">Aurora guides</p>
+    <h1>Find the right tool. <span class="grad">Read the limits first.</span></h1>
+    <p class="lead">Three practical guides: sign and install an IPA with your own certificate, move photos and videos between iPhone and PC, and restore Apple-signed iOS firmware. Each guide says what works and what does not.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/#/overview">Open the suite →</a>
+      <a class="btn" href="ios-signing.html">Start with signing</a>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="guide-grid">
+      <a class="guide-card" href="ios-signing.html">
+        <h3>Sign and install an iOS app</h3>
+        <p>Use your own <code>.p12</code> and <code>.mobileprovision</code>. Sign with the Windows EXE or a connected signer, then install over USB.</p>
+        <span>Read the signing guide →</span>
+      </a>
+      <a class="guide-card" href="transfer-media.html">
+        <h3>Transfer photos and videos</h3>
+        <p>Export iPhone media at the quality you pick, or prepare media to import through Files. Up to 500 items during the free launch.</p>
+        <span>Read the media guide →</span>
+      </a>
+      <a class="guide-card" href="flash-ios.html">
+        <h3>Flash or restore iOS</h3>
+        <p>Browse firmware, check Apple signing, and restore a signed build over USB. Unsigned builds are refused. A downgrade erases the phone.</p>
+        <span>Read the flash guide →</span>
+      </a>
+      <a class="guide-card" href="/#/downloads">
+        <h3>Download Aurora</h3>
+        <p>Get the portable Windows EXE or the unsigned iPhone IPA. The EXE includes <code>zsign</code> and the USB tools.</p>
+        <span>Open Downloads →</span>
+      </a>
+    </div>
+  </div></section>
+
+  <section><div class="wrap prose">
+    <h2>Search for a feature</h2>
+    <p>These links go straight to the tool. Use the search box in the app to find the same pages by words such as “sign”, “certificate”, “video”, “flash” or “download”.</p>
+    <ul>
+      <li><a href="/#/sign">Signing studio</a> — drop IPAs, replace icons, sign and install.</li>
+      <li><a href="/#/certs">Certificates</a> — add your <code>.p12</code> and provisioning profile.</li>
+      <li><a href="/#/transfer">Media transfer</a> — export and import photos and videos.</li>
+      <li><a href="/#/ipsw">IPSW library</a> — firmware builds from iPhone 2G to iPhone X.</li>
+      <li><a href="/#/flash">Flash iOS</a> — restore a signed build over USB.</li>
+      <li><a href="/#/downloads">Downloads</a> — Windows EXE and unsigned IPA.</li>
+      <li><a href="/#/docs">Documentation</a> — compatibility, limits and setup.</li>
+    </ul>
+    <h2>Common searches</h2>
+    <ul class="search-terms">
+      <li>iOS signing tool</li><li>sign IPA with certificate</li><li>install IPA on iPhone</li><li>iPhone media transfer</li><li>export iPhone photos</li><li>import videos to iPhone</li><li>flash iOS firmware</li><li>Apple signed IPSW</li><li>free iOS tools</li><li>Aurora signing suite</li>
+    </ul>
+
+    <h2>What Aurora is</h2>
+    <p>Aurora is a local-first iOS suite. It has a signing studio, a media transfer tab, a firmware library, a USB restore flow and a customisation studio. The browser app runs at <a href="/">aurora-suite.vercel.app</a>. The Windows EXE adds local signing and USB install.</p>
+    <p><strong>During the free launch</strong>, every feature is free while the live counter is below 100,000. No card is needed. After the launch, the paid plan adds no ads, 500 items, all qualities, Smart Flash and queue priority. The free plan keeps 100 items and Standard quality.</p>
+    <div class="note"><b>No fake claims:</b> web signing needs a connected signer. The live site returns 503 without one. The Windows EXE signs locally. Aurora does not jailbreak iOS 17–27, bypass activation or iCloud, or install unsigned firmware.</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Questions</h2>
+    <details open><summary>Is Aurora free?</summary><p>Every feature is free while the live launch counter is below 100,000. The site shows the counter. No card is needed during the launch.</p></details>
+    <details><summary>Does Aurora need an Apple ID?</summary><p>No. Aurora never asks for an Apple ID email, password or two-factor code. Use your own <code>.p12</code> and <code>.mobileprovision</code>.</p></details>
+    <details><summary>Where do I sign an IPA?</summary><p>Open <a href="/#/sign">Signing studio</a>, add your certificate in <a href="/#/certs">Certificates</a>, and use a connected signer or the portable Windows EXE.</p></details>
+    <details><summary>Where do I transfer photos and videos?</summary><p>Open <a href="/#/transfer">Media transfer</a>. Use Export to take media off the iPhone, or Import to prepare media for the iPhone.</p></details>
+  </div></section>
+
+  <div class="wrap"><div class="endcta">
+    <div><h2>Open the suite.</h2><p>The live counter and every tool are on the main page.</p></div>
+    <a class="btn btn-primary" href="/#/overview">Open Aurora →</a>
+  </div></div>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="ios-signing.html">Signing</a><a href="transfer-media.html">Media</a><a href="flash-ios.html">Flash</a><a href="guides.html">Guides</a></span>
+</div></footer>
+</body>
+</html>

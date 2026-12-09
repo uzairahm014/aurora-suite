@@ -37,7 +37,7 @@ backend/studio/            Studio API: accounts, themes, reviews, search, compat
 ios/                       SwiftUI app + WidgetKit + Live Activity + keyboard extension
 tweak/                     Theos rootless tweak source (template, labelled)
 desktop/                   Electron USB agent (Windows EXE, macOS DMG)
-docs/                      completion, compatibility, testing, API, launch kit
+docs/                      completion, compatibility, testing, API, launch kit, SEO
 .github/workflows/         build-ipa, build-exe, build-dmg
 scripts/                   catalog build + packaging with SHA-256
 dist/, downloads/          generated ZIPs (rebuild with npm run package)
@@ -53,9 +53,28 @@ npm run dev                          # http://127.0.0.1:4173
 npm run signer                       # signing service on :8787
 npm run studio                       # Studio API on :8790
 npm run package                      # rebuild every ZIP + checksums
+npm run indexnow                     # submit the public pages after a deploy
 ```
 
 Then open `http://127.0.0.1:4173/#/studio`, `#/ipsw` or `#/flash`.
+
+## Search and guides
+
+Search engines get five static pages with visible text and structured data:
+
+- `/ios-signing.html` — sign an IPA with your own certificate and install it.
+- `/transfer-media.html` — transfer photos and videos between iPhone and PC.
+- `/flash-ios.html` — restore Apple-signed firmware over USB.
+- `/guides.html` — the guide hub and feature finder.
+- `/` — the live app with `WebSite` and `SoftwareApplication` JSON-LD.
+
+`robots.txt` and `sitemap.xml` list the pages. The IndexNow key file and
+`npm run indexnow` submit the URLs to Bing, Yandex and other IndexNow engines.
+Google and Bing Search Console still need the owner's account for a sitemap
+submission. The app search also finds pages, guides and apps by words such as
+“sign”, “certificate”, “video”, “flash” or “download”. See `docs/SEO.md`.
+
+This makes Aurora easy to crawl. No one can guarantee a top search result.
 
 ## Deploy to Vercel
 

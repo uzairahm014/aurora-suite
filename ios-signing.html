@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06070c">
+<title>Sign and Install iOS Apps With Your Own Certificate — Aurora</title>
+<meta name="description" content="How to sign an IPA with your own Apple certificate and .mobileprovision, then install it over USB. Aurora is free during launch. No Apple ID, no jailbreak and no fake signatures.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/ios-signing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Aurora">
+<meta property="og:title" content="Sign and install iOS apps with your own certificate — Aurora">
+<meta property="og:description" content="Sign an IPA with your own certificate and provisioning profile, then install it over USB. No Apple ID. Free during launch.">
+<meta property="og:url" content="https://aurora-suite.vercel.app/ios-signing.html">
+<meta property="og:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign and install iOS apps with your own certificate — Aurora">
+<meta name="twitter:description" content="A practical guide to IPA signing, provisioning profiles and USB install. No Apple ID.">
+<meta name="twitter:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<link rel="stylesheet" href="assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Sign and install iOS apps with your own certificate",
+      "url": "https://aurora-suite.vercel.app/ios-signing.html",
+      "description": "A guide to signing an IPA with a .p12 certificate and .mobileprovision profile and installing it over USB with Aurora.",
+      "isPartOf": { "@type": "WebSite", "name": "Aurora", "url": "https://aurora-suite.vercel.app/" }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Sign and install an IPA with your own certificate",
+      "description": "Add a certificate and provisioning profile, drop an IPA, sign it and install it over USB.",
+      "totalTime": "PT10M",
+      "step": [
+        { "@type": "HowToStep", "name": "Add your certificate", "text": "Open Certificates and add your .p12 and .mobileprovision. Enter the .p12 password only when you sign." },
+        { "@type": "HowToStep", "name": "Connect the iPhone", "text": "Connect the iPhone to a Windows PC and install the Apple Devices or iTunes USB driver." },
+        { "@type": "HowToStep", "name": "Drop the IPA", "text": "Open Signing studio and drop the IPA. Aurora reads the bundle ID, version and icon locally." },
+        { "@type": "HowToStep", "name": "Sign", "text": "Use a connected signer or the Windows EXE, which bundles zsign. The signer signs the app with your files." },
+        { "@type": "HowToStep", "name": "Install", "text": "Install the signed IPA over USB with ideviceinstaller, or use the OTA manifest when a signer serves one." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Does Aurora need my Apple ID?", "acceptedAnswer": { "@type": "Answer", "text": "No. Aurora never asks for an Apple ID email, password or two-factor code. A .p12 certificate is a file, not an account login." } },
+        { "@type": "Question", "name": "Can Aurora install an unsigned IPA?", "acceptedAnswer": { "@type": "Answer", "text": "No. iOS checks the signature and provisioning profile. The certificate must be valid and the profile must include the iPhone UDID or a device in your team." } },
+        { "@type": "Question", "name": "Does web signing work on the live site?", "acceptedAnswer": { "@type": "Answer", "text": "Web signing works only when a signer is connected to the site. Without a signer, the site returns 503. The portable Windows EXE can sign locally with zsign." } },
+        { "@type": "Question", "name": "Can Aurora bypass activation, iCloud or Apple signing?", "acceptedAnswer": { "@type": "Answer", "text": "No. Aurora does not bypass activation, iCloud, or Apple code signing. It does not save blobs or fake a restore." } },
+        { "@type": "Question", "name": "Is the certificate sent to the site owner?", "acceptedAnswer": { "@type": "Answer", "text": "No. The browser stores the certificate locally. A connected signer receives the files needed for the job. There is no route that sends Apple ID details to the owner." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="ios-signing.html">Signing</a>
+    <a href="transfer-media.html">Media transfer</a>
+    <a href="flash-ios.html">Flash iOS</a>
+    <a href="guides.html">Guides</a>
+    <a class="pbtn" href="/#/sign">Open Signing studio</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">iOS signing guide</p>
+    <h1>Sign and install iOS apps with <span class="grad">your own certificate.</span></h1>
+    <p class="lead">Aurora signs an IPA with your <code>.p12</code> and <code>.mobileprovision</code>, then installs it from a Windows PC over USB. You keep the certificate. Aurora never asks for your Apple ID.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/#/sign">Open Signing studio →</a>
+      <a class="btn" href="/#/downloads">Get the Windows EXE</a>
+      <a class="btn" href="guides.html">All guides</a>
+    </div>
+    <div class="note"><b>Free launch:</b> every feature is free while the live counter is below 100,000. You still need your own certificate and provisioning profile.</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>What you need</h2>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h3>A signing certificate</h3><p>A valid Apple Development or Distribution certificate exported as a password-protected <code>.p12</code> file.</p></div>
+      <div class="card"><span class="num">2</span><h3>A provisioning profile</h3><p>A <code>.mobileprovision</code> that includes the iPhone UDID or a device in your team, and matches the bundle ID.</p></div>
+      <div class="card"><span class="num">3</span><h3>A Windows PC and cable</h3><p>Install the Apple Devices or iTunes USB driver. The portable Aurora EXE includes <code>zsign</code> and <code>ideviceinstaller</code>.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap prose">
+    <h2>How to sign an IPA</h2>
+    <ol>
+      <li><strong>Add the certificate.</strong> Open <a href="/#/certs">Certificates</a> and add the <code>.p12</code> and <code>.mobileprovision</code>. Enter the <code>.p12</code> password only when you start a signing job.</li>
+      <li><strong>Connect the iPhone.</strong> Use a USB cable and trust the computer. The Windows agent can read the UDID and installed profiles.</li>
+      <li><strong>Drop the IPA.</strong> Open <a href="/#/sign">Signing studio</a> and drop the file. Aurora reads the bundle ID, version and icon on your machine.</li>
+      <li><strong>Sign.</strong> The Windows EXE signs locally with <code>zsign</code>. On the website, signing runs only when a signer is connected. The live site returns 503 when no signer is attached.</li>
+      <li><strong>Install.</strong> Install the signed IPA over USB with <code>ideviceinstaller</code>, or use the manifest when a signer provides one. iOS shows one confirmation per app.</li>
+    </ol>
+    <div class="note info"><b>Privacy:</b> the browser keeps the certificate in local storage. A connected signer receives the files for the job. No Apple ID, password or 2FA code is sent anywhere.</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Web signing or local signing?</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Path</th><th>Where it runs</th><th>What it needs</th></tr></thead>
+      <tbody>
+        <tr><td><b>Windows EXE</b></td><td>On your PC</td><td>The EXE, your <code>.p12</code>, your profile, a USB cable and the Apple USB driver. It works offline.</td></tr>
+        <tr><td><b>Website</b></td><td>On a connected signer</td><td><code>SIGNER_URL</code> set by the site owner. Without it, <code>/api/sign</code> returns 503. No fake signature is made.</td></tr>
+        <tr><td><b>Signer service</b></td><td>On your own server</td><td>The <code>aurora-signer</code> Docker service. Good for a team or a shared certificate pool.</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section><div class="wrap prose">
+    <h2>What Aurora will not do</h2>
+    <ul>
+      <li>It will not install an unsigned IPA. iOS rejects it.</li>
+      <li>It will not bypass activation, iCloud or Apple code signing.</li>
+      <li>It will not jailbreak iOS 17–27. No public jailbreak exists.</li>
+      <li>It will not ask for an Apple ID, password or two-factor code.</li>
+      <li>It will not promise that every app works on every iOS version. The app and the certificate must both be valid.</li>
+    </ul>
+    <h2>Common searches</h2>
+    <ul class="search-terms">
+      <li>sign IPA with certificate</li><li>install IPA on iPhone</li><li>sideload iOS app</li><li>iOS signing certificate</li><li>mobileprovision UDID</li><li>IPA signer for Windows</li><li>install IPA without jailbreak</li><li>Apple developer certificate</li>
+    </ul>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Questions</h2>
+    <details open><summary>Does Aurora need my Apple ID?</summary><p>No. Aurora never asks for an Apple ID email, password or two-factor code. A <code>.p12</code> is a certificate file, not an account login. Do not send your Apple ID to anyone who asks for it.</p></details>
+    <details><summary>Can it install an unsigned IPA?</summary><p>No. iOS checks the signature and the provisioning profile. The certificate must be valid and the profile must include the iPhone UDID or a device in your team.</p></details>
+    <details><summary>Why does the live site say “no signer”?</summary><p>The website can only codesign when the owner connects a signer. Until then the site returns 503. Use the portable Windows EXE to sign and install locally with the same certificate and profile.</p></details>
+    <details><summary>Can Aurora bypass activation or iCloud?</summary><p>No. Aurora does not bypass activation, iCloud, Apple signing or firmware checks. It does not save blobs or fake a restore.</p></details>
+    <details><summary>Is the certificate sent to the site owner?</summary><p>No. The browser stores it locally. A connected signer receives the files needed for the job. There is no route that sends Apple ID details to the owner.</p></details>
+  </div></section>
+
+  <div class="wrap"><div class="endcta">
+    <div><h2>Ready to sign?</h2><p>Open the suite, add your certificate and drop an IPA. The free launch is live now.</p></div>
+    <a class="btn btn-primary" href="/#/sign">Open Aurora →</a>
+  </div></div>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="ios-signing.html">Signing</a><a href="transfer-media.html">Media</a><a href="flash-ios.html">Flash</a><a href="guides.html">Guides</a></span>
+</div></footer>
+</body>
+</html>
