@@ -40,12 +40,18 @@ jobs:
         env:
           MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: |
-          $loc = $env:MSYS2_LOCATION
-          if (-not $loc) { $loc = 'C:\msys64' }
-          $src = Join-Path $loc 'ucrt64\bin'
+          $msys = Join-Path $env:RUNNER_TEMP 'setup-msys2\msys2.cmd'
+          if (-not (Test-Path $msys)) { $msys = (Get-Command msys2.cmd).Source }
+          Write-Host "MSYS2 launcher: $msys"
+          $list = & $msys -c "pacman -Ql mingw-w64-ucrt-x86_64-idevicerestore | grep 'bin/idevicerestore.exe$' | head -1"
+          Write-Host "Package file: $list"
+          $msysPath = ($list -split '\s+')[1].Trim()
+          $winPath = (& $msys -c "cygpath -w '$msysPath'").Trim()
+          $src = Split-Path $winPath
+          $root = (& $msys -c 'cygpath -w /').Trim()
+          Write-Host "Tools at $src (root $root)"
           $dest = Join-Path $env:GITHUB_WORKSPACE 'desktop\resources\bin'
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
-          Write-Host "MSYS2 at $loc"
           foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
             $exe = Join-Path $src "$t.exe"
             if (-not (Test-Path $exe)) { throw "Missing $exe" }
@@ -53,8 +59,8 @@ jobs:
           }
           # Copy the whole runtime set. It is small and avoids guessing ldd paths.
           Get-ChildItem $src -Filter *.dll | Copy-Item -Destination $dest -Force
-          $ca = Join-Path $loc 'etc\ssl\certs\ca-bundle.crt'
-          if (-not (Test-Path $ca)) { $ca = Join-Path $loc 'ucrt64\etc\ssl\certs\ca-bundle.crt' }
+          $ca = Join-Path $root 'etc\ssl\certs\ca-bundle.crt'
+          if (-not (Test-Path $ca)) { $ca = Join-Path $src 'ca-bundle.crt' }
           if (Test-Path $ca) { Copy-Item $ca $dest -Force }
           Write-Host ('Bundled ' + (Get-ChildItem $dest -File | Measure-Object).Count + ' USB files')
 
