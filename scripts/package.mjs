@@ -147,7 +147,7 @@ console.log('complete source');
 /* ---------- 4. checksums that ship inside the downloads folder ---------- */
 const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'aurora-tweak-source.zip', 'aurora-backend.zip', 'aurora-complete.zip'];
 const bundleFiles = bundled.concat('DEPLOY.md');
-const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0.dmg']
+const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0-arm64.dmg', 'Aurora-2.0.0.dmg']
   .filter((n) => fs.existsSync(path.join(dl, n)));
 const builtInfo = {
   generatedAt: new Date().toISOString(),

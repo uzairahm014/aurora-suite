@@ -229,7 +229,7 @@
             ${[
               ['1', 'Push the repo to GitHub'],
               ['2', 'Actions → “Build IPA” runs on macos-15 and uploads Aurora-unsigned.ipa'],
-              ['3', 'Actions → “Build EXE” and “Build macOS DMG” upload Aurora-Portable-2.0.0.exe and Aurora-2.0.0.dmg'],
+              ['3', 'Actions → “Build EXE” and “Build macOS DMG” upload Aurora-Portable-2.0.0.exe and Aurora-2.0.0-arm64.dmg'],
               ['4', 'Download the artefacts, then sign the unsigned IPA with your own cert in Aurora']
             ].map(([n, t]) => `<div class="row" style="gap:10px"><span class="badge badge-acc" style="min-width:20px;justify-content:center">${n}</span><span class="small">${t}</span></div>`).join('')}
           </div>` })}
@@ -239,7 +239,7 @@
     const built = [
       { file: 'Aurora-unsigned.ipa', icon: 'apple', name: 'Aurora unsigned IPA', note: 'iOS 16.2+ · arm64 · sign it before install', badge: 'Unsigned' },
       { file: 'Aurora-Portable-2.0.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled', badge: 'Portable' },
-      { file: 'Aurora-2.0.0.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'macOS agent · add libimobiledevice with Homebrew', badge: 'DMG' }
+      { file: 'Aurora-2.0.0-arm64.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent · add libimobiledevice with Homebrew', badge: 'arm64' }
     ];
     fetch('downloads/built.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { files: [] }))

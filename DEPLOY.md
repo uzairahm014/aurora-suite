@@ -70,8 +70,8 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md`,
-`aurora-vercel.zip` and any built IPA/EXE/DMG beside it (10 files with the IPA
-and EXE). The copy inside the bundle lists the seven files that ship with it. A file cannot contain its own hash, so the bundle is hashed only from
+`aurora-vercel.zip` and any built IPA/EXE/DMG beside it (11 files with the IPA,
+EXE and DMG). The copy inside the bundle lists the seven files that ship with it. A file cannot contain its own hash, so the bundle is hashed only from
 the outside.
 
 ## Limits

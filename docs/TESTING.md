@@ -63,10 +63,10 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | `/downloads/aurora-ios.zip` | 200, `application/zip`, `PK` header |
 | `/downloads/SHA256SUMS.txt` | 200, 7 hashes (6 ZIPs + DEPLOY.md) |
 | `/vercel.json` | 200, functions wired |
-| Bundle hygiene | 49 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
+| Bundle hygiene | 50 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
 | Download links on the page | 8 source links, all 200; the built-files panel shows the IPA and EXE when they exist |
-| Outer `downloads/SHA256SUMS.txt` | 10 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, `aurora-vercel.zip` |
+| Outer `downloads/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |
 | Proxy with `SIGNER_URL` set | `/api/health` reports `proxy:true`; `/api/certs` returns the signer pool |
 | Real sign through the proxy | Fixture IPA → **501 `ZSIGN_MISSING`** from the signer, passed through unchanged |
 | **Use this site's API** | Sets `signerUrl` to the site origin; rail changes to **Signer linked**; status reads `online · 2.0.0` |
@@ -95,9 +95,10 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | IPA payload | 80 KB; `Payload/Aurora.app` plus Widgets and Keyboard `.appex`; `Mach-O 64-bit arm64` |
 | IPA signing state | No `CodeSignature`, no embedded profile — unsigned as documented |
 | IPA Info.plist | `com.aurora.client`, version 2.0.0, minimum iOS 16.2 |
-| EXE workflow | **Success**, run `48190072414`; `Aurora-Portable-2.0.0.exe`, 74,846,811 bytes |
-| EXE with bundled USB tools | Not in this artifact; final workflow run required |
-| DMG workflow | Not run |
+| EXE workflow | **Success**, run `48195256463`; `Aurora-Portable-2.0.0.exe` with bundled USB tools. The `idevicerestore --version` step passed. |
+| EXE headless smoke | **Passed** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
+| EXE with bundled USB tools | Yes: `resources/bin` has the restore/install tools and their DLLs; the workflow's `--version` check passed |
+| DMG workflow | **Success**, run `48193369384`; `Aurora-2.0.0-arm64.dmg`, 97 MB, Apple DMG v4 |
 | Real restore on an iPhone | **Not run** — no iPhone or USB host |
 
 ### Studio API — curl
@@ -137,7 +138,7 @@ handlers, the way Vercel serves the bundle. No Vercel account was used.
 | Compile the iOS app | No macOS/Xcode on this machine |
 | Install on a real iPhone | No device access |
 | Compile the tweak | Theos not installed; iOS 27 has no jailbreak anyway |
-| Build the EXE / DMG / IPA | Needs Windows/macOS runners — see the GitHub workflows |
+| Build natively on this computer | No macOS/Xcode/Windows packager here; GitHub runners built the IPA, EXE and DMG |
 | A real `vercel deploy` | No Vercel login on this machine. The bundle was run on a local stand-in with the same routes. |
 | Codesign a real IPA | `zsign` not installed; signer returns 501 by design |
 | Safari/iOS keyboard runtime | Extension requires a built app on a device |

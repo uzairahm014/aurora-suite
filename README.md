@@ -125,7 +125,7 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | `downloads/aurora-vercel.zip` | **the deployable site + API bundle** |
 | `downloads/Aurora-unsigned.ipa` | arm64 app + widgets + keyboard, built on macOS; sign it before install |
 | `downloads/Aurora-Portable-2.0.0.exe` | Windows agent; bundles idevicerestore, ideviceinstaller and DLLs |
-| `downloads/Aurora-2.0.0.dmg` | macOS agent, built when the DMG workflow passes |
+| `downloads/Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |
 | `downloads/aurora-complete.zip` | every source file, docs and workflows |
 | `dist/aurora-complete.zip` | same complete source, kept in `dist/` |
 | `dist/aurora-frontend.zip` | same deploy bundle, kept in `dist/` |
@@ -134,7 +134,7 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | `dist/aurora-ios-source.zip` | iOS app, widgets, Live Activity, keyboard |
 | `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
 | `downloads/*.zip` | the six source ZIPs linked from the Downloads page |
-| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (10 files: source, built binaries, bundle) |
+| `downloads/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle) |
 | `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
 | `MANIFEST.txt` | source tree listing |
 

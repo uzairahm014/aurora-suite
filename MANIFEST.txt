@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T00:03:01.007Z
+Generated: 2026-12-09T00:33:36.960Z
 
 .github/
   workflows/
