@@ -19,6 +19,7 @@ jobs:
           node-version: '20'
 
       - name: Build source downloads for the agent UI
+        working-directory: ${{ github.workspace }}
         run: |
           npm install adm-zip --no-save --no-audit --no-fund
           node scripts/package.mjs

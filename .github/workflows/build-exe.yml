@@ -41,10 +41,10 @@ jobs:
           DEST="$GITHUB_WORKSPACE/desktop/resources/bin"
           mkdir -p "$DEST"
           for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
-            cp "$(command -v $t.exe)" "$DEST/"
+            cp "/ucrt64/bin/$t.exe" "$DEST/"
           done
           for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
-            ldd "$(command -v $t.exe)" || true
+            ldd "/ucrt64/bin/$t.exe" || true
           done | awk '/=> \// {print $3}' | sort -u | while read -r d; do cp "$d" "$DEST/"; done
           cp /etc/ssl/certs/ca-bundle.crt "$DEST/" 2>/dev/null || cp /ucrt64/etc/ssl/certs/ca-bundle.crt "$DEST/"
           echo "bundled $(ls -1 "$DEST" | wc -l) files"
