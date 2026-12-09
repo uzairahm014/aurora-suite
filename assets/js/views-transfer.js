@@ -71,8 +71,8 @@
     }
     const room = Math.max(0, limit - T.files.length);
     if (!room) {
-      if (A.premium.isPro()) A.toast('This transfer is full. Export it, then start a new one.', 'warn');
-      else A.premium.openUpgrade('The free plan moves 100 items per transfer. Premium moves 500.');
+      if (A.premium.isLive() && !A.premium.isPro()) A.premium.openUpgrade('The free plan moves 100 items per transfer. Premium moves 500.');
+      else A.toast('This transfer is full. Export it, then start a new one.', 'warn');
       return;
     }
     const add = incoming.slice(0, room);
@@ -94,7 +94,7 @@
     }
     if (incoming.length > room) {
       const extra = incoming.length - room;
-      A.toast(`${extra} item${extra === 1 ? '' : 's'} skipped — the ${A.premium.isPro() ? 'Premium' : 'free'} limit is ${limit} per transfer.`, 'warn', 7000);
+      A.toast(`${extra} item${extra === 1 ? '' : 's'} skipped — the ${A.premium.planName()} limit is ${limit} per transfer.`, 'warn', 7000);
     } else {
       A.toast(`${add.length} item${add.length === 1 ? '' : 's'} added`, 'ok');
     }
@@ -346,15 +346,16 @@
   /* ───────────────────────── page ───────────────────────── */
   function qualityCard() {
     const pro = A.premium.isPro();
+    const live = A.premium.isLive();
     const current = currentQuality();
     const list = ['original', 'high', 'standard', 'small'];
     return A.ui.card({
       title: 'Quality',
-      sub: pro ? 'Applies to photos in this batch' : 'Free plan uses Standard quality',
+      sub: !live ? 'All qualities are free during launch' : pro ? 'Applies to photos in this batch' : 'Free plan uses Standard quality',
       body: `<div class="q-list">
         ${list.map((id) => {
           const q = A.premium.QUALITIES[id];
-          const locked = !pro && q.premium;
+          const locked = live && !pro && q.premium;
           return `<button class="q-row ${current === id ? 'on' : ''} ${locked ? 'locked' : ''}" data-q="${id}">
             <span class="q-dot">${current === id ? A.icon('check', 12) : ''}</span>
             <span class="q-main"><b>${q.label}</b><span>${q.note}</span></span>
@@ -363,24 +364,25 @@
         }).join('')}
       </div>
       <div class="hint mt-10">Photo conversion removes EXIF metadata, including location. Videos are copied as the original file; browsers cannot re-encode video reliably, so Aurora does not claim to.</div>
-      ${pro ? '' : `<button class="btn btn-sm btn-ghost btn-block mt-10" data-media="upgrade">${A.icon('star', 13)} Unlock all qualities</button>`}`
+      ${live && !pro ? `<button class="btn btn-sm btn-ghost btn-block mt-10" data-media="upgrade">${A.icon('star', 13)} Unlock all qualities</button>` : ''}`
     });
   }
 
   function laneCard() {
     const pro = A.premium.isPro();
+    const live = A.premium.isLive();
     const limit = A.premium.limits().items;
     return A.ui.card({
-      title: pro ? 'Premium lane' : 'Free lane',
-      sub: pro ? 'No ads · faster batch · priority signing' : 'Ads on · one item at a time',
-      actions: pro ? A.ui.badge('ok', 'Active') : `<span class="badge badge-acc">£3/mo</span>`,
+      title: !live ? 'Launch lane' : pro ? 'Premium lane' : 'Free lane',
+      sub: !live ? 'All free · no ads · fast batch · priority signing' : pro ? 'No ads · faster batch · priority signing' : 'Ads on · one item at a time',
+      actions: !live ? A.ui.badge('ok', 'Active') : pro ? A.ui.badge('ok', 'Active') : `<span class="badge badge-acc">£3/mo</span>`,
       body: `<div class="stack" style="gap:9px">
         <div class="stat-line"><span>Items this transfer</span><b>${limit}</b></div>
         <div class="stat-line"><span>Processing</span><b>${pro ? 'up to 4 at once' : '1 at a time'}</b></div>
         <div class="stat-line"><span>Quality choice</span><b>${pro ? 'all four' : 'standard'}</b></div>
         <div class="stat-line"><span>Signing queue</span><b>${pro ? 'priority' : 'standard'}</b></div>
       </div>
-      ${pro ? `<div class="hint mt-10">The measured speed appears after every batch. It depends on this device, the files and the browser, so Aurora shows the real number instead of a promise.</div>`
+      ${pro ? `<div class="hint mt-10">${!live ? 'This is the launch lane: everything is unlocked and there is no ad. ' : ''}The measured speed appears after every batch. It depends on this device, the files and the browser, so Aurora shows the real number instead of a promise.</div>`
         : `<button class="btn btn-primary btn-block mt-12" data-media="upgrade">${A.icon('star', 14)} Get Premium — £3/month</button>`}`
     });
   }
@@ -402,6 +404,7 @@
 
   function draw(host) {
     const pro = A.premium.isPro();
+    const live = A.premium.isLive();
     const limit = A.premium.limits().items;
     const isImport = T.tab === 'import';
     const totalSize = T.files.reduce((n, f) => n + f.file.size, 0);
@@ -413,8 +416,10 @@
         title: isImport ? 'Bring videos and photos to the iPhone.' : 'Take photos and videos off the phone.',
         sub: isImport
           ? 'Pick media on this device, convert it to the quality you choose, then move the finished files to the iPhone. iOS does not let a web page write to Photos, so Aurora gives you the exact Files route.'
-          : 'Pick photos and videos, choose the quality, and save a ZIP or write straight to a folder. Free moves up to 100 items; Premium moves 500.',
-        actions: `<span class="badge ${pro ? 'badge-ok' : 'badge-muted'}">${pro ? 'Premium' : 'Free'} · ${limit} per transfer</span>`
+          : (live
+            ? 'Pick photos and videos, choose the quality, and save a ZIP or write straight to a folder. Free moves up to 100 items; Premium moves 500.'
+            : 'Every feature is free during launch. Pick photos and videos, choose any quality, and move up to 500 items in one transfer.'),
+        actions: `<span class="badge ${pro ? 'badge-ok' : 'badge-muted'}">${A.premium.planName()} · ${limit} per transfer</span>`
       })}
 
       <div class="row between wrap" style="gap:10px;margin-bottom:16px">
@@ -434,7 +439,7 @@
               <div class="dz-icon">${A.icon(isImport ? 'upload' : 'image', 24)}</div>
               <div class="dz-title">${isImport ? 'Choose photos or videos to prepare' : 'Drop photos and videos here'}</div>
               <div class="dz-hint">${T.files.length} of ${limit} selected · ${A.fmtBytes(totalSize)} · parsed on this device</div>
-              <div class="dz-tags"><span>Photos</span><span>Videos</span><span>${q.label}</span><span>${pro ? 'Fast lane' : 'Free lane'}</span></div>
+              <div class="dz-tags"><span>Photos</span><span>Videos</span><span>${q.label}</span><span>${!live ? 'Free launch' : pro ? 'Fast lane' : 'Free lane'}</span></div>
             </div>`
           })}
 
@@ -465,7 +470,7 @@
               </div>
               <div class="hint mt-10">${isImport
                 ? 'The iPhone cannot receive files straight from a web page. Send the ZIP with AirDrop or iCloud Drive, open it in Files, then Share → Save Images/Videos. That is the supported route.'
-                : 'The ZIP is built in this browser. A browser ZIP is limited to 400 MB. Premium can write straight to a folder with no ZIP copy in memory.'}</div>`
+                : `The ZIP is built in this browser. A browser ZIP is limited to 400 MB. ${live ? 'Premium can write straight to a folder with no ZIP copy in memory.' : 'You can also write straight to a folder with no ZIP copy in memory.'}`}</div>`
           })}
         </div>
 
@@ -478,7 +483,7 @@
               ${[
                 ['Choose', 'Aurora reads only the files you pick. Nothing is uploaded.'],
                 ['Convert', pro ? 'Photos are decoded, resized to a 4096 px edge if needed, and encoded at the quality you chose.' : 'Photos are encoded at 80% JPEG, with a 4096 px edge cap.'],
-                ['Package', 'Files are zipped in this tab, or written directly to a folder on Premium.'],
+                ['Package', `Files are zipped in this tab, or written directly to a folder${live ? ' on Premium' : ''}.`],
                 ['Move', 'On iPhone, the ZIP lands in Files. You choose Save Images/Videos. A website cannot do that last step for you.']
               ].map(([t, s], i) => `<div class="tl-item ${i === 3 ? 'ok' : ''}"><div class="tl-dot"></div><div class="tl-title">${i + 1} · ${t}</div><div class="tl-sub">${s}</div></div>`).join('')}
             </div>`

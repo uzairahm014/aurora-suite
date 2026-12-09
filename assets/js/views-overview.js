@@ -178,6 +178,8 @@
                   <button class="btn btn-primary" data-act="new">${A.icon('plus', 15)} New signing job</button>`
       })}
 
+      ${A.premium.launchCard()}
+
       <div class="grid g4">
         <div class="card kpi hover" data-act="sign">
           <div class="kpi-top"><div class="kpi-label">Signed builds</div><div class="kpi-ico">${A.icon('shield', 15)}</div></div>

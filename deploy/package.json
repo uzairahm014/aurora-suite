@@ -4,5 +4,8 @@
   "private": true,
   "type": "module",
   "description": "Aurora site and API. Deploy-only: see DEPLOY.md.",
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
 }

@@ -4,9 +4,10 @@
 import crypto from 'node:crypto';
 import { cors, json } from '../../lib/util.js';
 import { PRICE, bodyOf, sameOrigin, siteUrl, stripeCall, stripeKey, subscriptionState } from '../../lib/premium.js';
+import { readLaunch, registerVisit } from '../../lib/launch.js';
 
 const KEY_DAYS = 31;
-const ACTIONS = new Set(['config', 'checkout', 'verify', 'portal']);
+const ACTIONS = new Set(['config', 'checkout', 'verify', 'portal', 'launch', 'visit']);
 
 function safeEqual(a, b) {
   const x = Buffer.from(String(a), 'utf8');
@@ -22,8 +23,9 @@ function keyList() {
     .filter(Boolean);
 }
 
-function config(req, res) {
+async function config(req, res) {
   if (req.method !== 'GET') return json(res, 405, { error: 'GET only' });
+  const launch = await readLaunch();
   json(res, 200, {
     ok: true,
     price: PRICE,
@@ -37,8 +39,27 @@ function config(req, res) {
       sponsorUrl: process.env.SPONSOR_URL || ''
     },
     limits: { free: 100, premium: 500 },
+    launch,
     note: 'Card details are taken by the hosted checkout. Aurora never receives card numbers or Apple ID credentials.'
   });
+}
+
+async function launchState(req, res) {
+  if (req.method !== 'GET') return json(res, 405, { error: 'GET only' });
+  json(res, 200, { ok: true, launch: await readLaunch() });
+}
+
+async function visit(req, res) {
+  if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+  /* The browser sends Origin on a same-origin POST. Requiring it rejects
+     simple scripted hits that do not pretend to be the site. The counter is
+     still approximate: a spoofed Origin or a fresh cookie can add one. */
+  if (!req.headers.origin || !sameOrigin(req)) {
+    return json(res, 403, { error: 'This endpoint only accepts requests from the Aurora site' });
+  }
+  const out = await registerVisit(req);
+  if (out.cookie) res.setHeader('set-cookie', out.cookie);
+  json(res, 200, { ok: true, counted: !!out.counted, launch: out.launch });
 }
 
 async function checkout(req, res) {
@@ -162,7 +183,9 @@ export default async function handler(req, res) {
   const action = String((req.query && req.query.action) || '').toLowerCase();
   if (!ACTIONS.has(action)) return json(res, 404, { error: 'Unknown premium action' });
   try {
-    if (action === 'config') return config(req, res);
+    if (action === 'config') return await config(req, res);
+    if (action === 'launch') return await launchState(req, res);
+    if (action === 'visit') return await visit(req, res);
     if (action === 'checkout') return await checkout(req, res);
     if (action === 'verify') return await verify(req, res);
     if (action === 'portal') return await portal(req, res);

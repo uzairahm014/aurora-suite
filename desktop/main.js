@@ -289,12 +289,16 @@ ipcMain.handle('agent:signIpa', async (event, opts) => {
     const p12 = path.join(tmp, 'cert.p12');
     const prov = path.join(tmp, 'profile.mobileprovision');
     if (!opts.p12) return { ok: false, error: 'No certificate supplied.' };
+    if (!opts.provision) return { ok: false, error: 'A .mobileprovision profile is required. The profile must include this iPhone or your team devices.' };
     await fsp.writeFile(p12, Buffer.from(opts.p12, 'base64'));
-    if (opts.provision) await fsp.writeFile(prov, Buffer.from(opts.provision, 'base64'));
+    await fsp.writeFile(prov, Buffer.from(opts.provision, 'base64'));
 
     const outIpa = path.join(OUT, path.basename(ipaPath).replace(/\.ipa$/i, '') + '-signed.ipa');
     await fsp.mkdir(path.dirname(outIpa), { recursive: true });
-    const args = ['-k', p12, '-m', prov, '-o', outIpa, ipaPath];
+    /* zsign parses options before the positional IPA. Keep every flag first:
+       some getopt builds stop at the first non-option and would drop the
+       password, bundle id or icon. */
+    const args = ['-k', p12, '-m', prov, '-o', outIpa];
     if (opts.password) args.push('-p', opts.password);
     if (opts.bundleId) args.push('-b', opts.bundleId);
     if (opts.displayName) args.push('-n', opts.displayName);
@@ -304,6 +308,7 @@ ipcMain.handle('agent:signIpa', async (event, opts) => {
       await fsp.writeFile(iconPath, Buffer.from(opts.iconBase64, 'base64'));
       args.push('-I', iconPath);
     }
+    args.push(ipaPath);
 
     await run(bin('zsign'), args, { timeout: 8 * 60 * 1000 });
     return { ok: true, path: outIpa, manifestUrl: null };

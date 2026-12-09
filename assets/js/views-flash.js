@@ -211,12 +211,12 @@
         <div class="stack">
           ${card({
             title: 'Smart Flash iOS',
-            sub: A.premium.isPro() ? 'Premium · one guided pick for the connected iPhone' : 'Premium feature · £3/month',
+            sub: !A.premium.isLive() ? 'Free during launch · one guided pick for the connected iPhone' : A.premium.isPro() ? 'Premium · one guided pick for the connected iPhone' : 'Premium feature · £3/month',
             actions: A.premium.isPro()
               ? `<button class="btn btn-sm btn-primary" data-act="smart">${A.icon('bolt', 14)} Smart pick</button>`
               : `<button class="btn btn-sm" data-act="smart-upgrade">${A.icon('star', 13)} Unlock</button>`,
             body: `<p class="hint">Reads the model of the trusted iPhone, finds the newest iOS build Apple still signs for it, checks the published hash, and fills steps 1 and 3 for you. You still complete the backup checks. It does not save blobs, bypass activation, or fake a signature.</p>
-              ${A.premium.isPro() ? '<div class=hint><b>Faster lane:</b> Premium sign jobs go to the front of the signer queue. iOS still controls the install download speed.</div>' : '<div class=hint>Free users can still pick the phone and build by hand below. Smart Flash only removes the guesswork.</div>'}`
+              ${A.premium.isPro() ? `<div class=hint><b>${A.premium.isLive() ? 'Faster lane:' : 'Free during launch:'}</b> ${A.premium.isLive() ? 'Premium sign jobs' : 'every sign job'} goes to the front of the signer queue. iOS still controls the install download speed.</div>` : '<div class=hint>Free users can still pick the phone and build by hand below. Smart Flash only removes the guesswork.</div>'}`
           })}
 
           ${card({ title: '1 · Choose the phone and build', sub: 'The list is every IPSW Apple published for this model', body: `

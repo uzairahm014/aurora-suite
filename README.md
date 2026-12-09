@@ -1,8 +1,15 @@
 # Aurora 2.0 — iOS signing + customisation suite
 
 **Live site: <https://aurora-suite.vercel.app>** — the app, Studio, IPSW library,
-Flash page, catalog and downloads. Signing stays off until a signer is attached.
-Deployment details: `DEPLOY.md`.
+Flash page, catalog, media transfer and downloads. **Free launch:** every feature
+is unlocked until 100,000 people. A live counter is on the site. At 100,000,
+and only when a payment route exists, the paid plan switches on automatically.
+No card is needed now. Deployment details: `DEPLOY.md`.
+
+**Web signing is off on the live site until a signer is attached.** The portable
+Windows EXE bundles `zsign` and `ideviceinstaller`, so it signs and installs
+locally with the user's own `.p12` and `.mobileprovision` over USB. The web app
+still stores certificates and prepares jobs; it never fakes a signature.
 
 Aurora is one product with two halves:
 
@@ -30,7 +37,7 @@ backend/studio/            Studio API: accounts, themes, reviews, search, compat
 ios/                       SwiftUI app + WidgetKit + Live Activity + keyboard extension
 tweak/                     Theos rootless tweak source (template, labelled)
 desktop/                   Electron USB agent (Windows EXE, macOS DMG)
-docs/                      completion, compatibility, testing, API
+docs/                      completion, compatibility, testing, API, launch kit
 .github/workflows/         build-ipa, build-exe, build-dmg
 scripts/                   catalog build + packaging with SHA-256
 dist/, downloads/          generated ZIPs (rebuild with npm run package)
@@ -69,17 +76,23 @@ steps: `DEPLOY.md`.
 
 Signing flow (your own certificate): **Certificates** → add `.p12` +
 `.mobileprovision` → **Settings** → signer URL → **Signing studio** → drop IPAs
-→ *Sign all and install*.
+→ *Sign all and install*. The Windows portable EXE also bundles `zsign` and
+`ideviceinstaller`, so it can sign and install locally with the user's own files.
 
 Signing flow (users upload only an IPA): put one certificate in the signer pool
 and set `SIGNER_URL`. A linked signer with `usePool` on, or with no local vault
 certificate, signs with its own pool. The user drops an `.ipa` and presses
 **Sign**; there is no certificate upload in the browser.
 
-Premium flow: **Premium** → *Start Premium* (or enter a licence key). The £3
-monthly checkout is hosted by Stripe, so Aurora never sees a card number. When
-the owner sets no Stripe key, the page says checkout is not connected and only
-the licence-key route works.
+Free-launch flow: there is no paywall today. Media transfer allows 500 items at
+any quality, Smart Flash is unlocked, ads are off, folder export works, and the
+signing queue uses the fast lane. The **Premium** page and its price are hidden.
+
+Automatic switch: the site counts one anonymous browser per 30 days in a Vercel
+Blob store. At **100,000** the paid plan turns on by itself, but only when
+`STRIPE_SECRET_KEY` or `PREMIUM_LICENCE_KEYS` is set. Until a payment route
+exists, the site stays free and says so, so nobody is locked out with no way to
+pay. Card checkout is hosted by Stripe; Aurora never sees a card number.
 
 Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K →
 **Customise** → Icon pack ZIP → **AI Studio** → describe a look.
@@ -97,8 +110,8 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 | Certificate rotation and revocation | **Real.** Expiry + your revocation feed; the browser merges the signer's state and rotates. Aurora ships no certificates. |
 | Admin certificate pool | **Real.** Upload, list, block and unblock against `/api/admin/certs`. |
 | Studio themes and wallpapers | **Real canvas rendering**, 4K PNG export, image import, video poster capture, playlists. |
-| Media transfer | **Real.** Up to 100 photos/videos per transfer free, 500 on Premium. Photos are re-encoded at the chosen quality; videos are copied as the original file. Export as a ZIP or, on Premium, straight to a folder. iPhone import uses the supported Files → Share → Save route because iOS does not let a web page write to Photos. |
-| Premium and ads | **Real UI and server verification.** £3/month removes the labelled ads, unlocks all quality levels, 500-item batches and Smart Flash, and sends priority to the signer queue. Card checkout turns on with `STRIPE_SECRET_KEY`; without it the page says checkout is not connected. Manual keys use `PREMIUM_LICENCE_KEYS`. |
+| Media transfer | **Real.** During the free launch, 500 photos/videos per transfer at any quality. After the switch: 100 at Standard on free, 500 at any quality on Premium. Photos are re-encoded at the chosen quality; videos are copied as the original file. Export as a ZIP, or straight to a folder. iPhone import uses the supported Files → Share → Save route because iOS does not let a web page write to Photos. |
+| Free launch and ads | **Real and automatic.** One anonymous count per browser per 30 days lives in Vercel Blob. Before 100,000 every gate is open and no ad shows. At 100,000, if `STRIPE_SECRET_KEY` or `PREMIUM_LICENCE_KEYS` is set, the £3/month plan, labelled ads for free users, limits and Smart Flash gate turn on by themselves. If no payment route is set, the site stays free and says why. |
 | Icon packs | **Real PNG + ZIP export** and Shortcuts steps. iOS does not let an app replace SpringBoard icons. |
 | Widgets | Live clock, calendar, battery and Open-Meteo weather in the web preview; a WidgetKit extension ships in `ios/`. |
 | Studio API | **Real** scrypt auth, HMAC tokens, search, reviews, favourites, compatibility. Postgres schema + migrations included. |
@@ -120,7 +133,7 @@ Release **v2.0.0** holds the built binaries, the source bundles and the
 checksums: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> —
 the unsigned IPA, the portable EXE, the arm64 DMG, the six source ZIPs,
 `DEPLOY.md` and `SHA256SUMS.txt`. The live site also serves the unsigned IPA
-and the 82 MB Windows portable EXE directly, with no GitHub account.
+and the 87 MB Windows portable EXE directly, with no GitHub account.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |

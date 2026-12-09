@@ -167,7 +167,7 @@
         job.note = 'Connect a signer to codesign';
         job.stage = 'Preflight complete';
         A.save(); A.updateJobRow(job);
-        A.toast('No signer connected — open Settings to link one', 'warn');
+        A.toast('No signer on this site — use the portable Windows EXE to sign locally', 'warn', 9000);
         return;
       }
 
@@ -507,7 +507,7 @@
           </div>
           <div class="field"><label class="label">Parallel signers · ${A.premium.isPro() ? Math.min(4, s.concurrency || 1) : 1}${A.premium.isPro() ? '' : ' (free plan)'}</label>
             <input type="range" min="1" max="${A.premium.isPro() ? 4 : 1}" step="1" value="${A.premium.isPro() ? Math.min(4, s.concurrency || 1) : 1}" data-range="concurrency" ${A.premium.isPro() ? '' : 'disabled'} style="width:100%;accent-color:#7c5cff">
-            <div class="hint">${A.premium.isPro() ? 'Premium runs up to four jobs at once and asks the signer for the priority queue.' : 'The free plan runs one signing job at a time.'} <button class="linklike" data-act="premium">${A.premium.isPro() ? 'Manage plan' : 'Premium is £3/month'}</button></div></div>
+            <div class="hint">${A.premium.isPro() ? (A.premium.isLive() ? 'Premium runs up to four jobs at once and asks the signer for the priority queue.' : 'Launch mode runs up to four jobs at once and asks the signer for the priority queue.') : 'The free plan runs one signing job at a time.'} ${A.premium.isLive() ? `<button class="linklike" data-act="premium">${A.premium.isPro() ? 'Manage plan' : 'Premium is £3/month'}</button>` : ''}</div></div>
         </div>`
     });
   }
@@ -574,6 +574,7 @@
         </div>
         <div class="stack">
           ${readinessCard()}
+          ${(!A.agent() && !A.apiBase()) ? `<div class="notice notice-warn">${A.icon('alert', 15)}<div><b>This deployment has no signer.</b> You can add your certificate here, but the live site cannot codesign until a signer is connected. The portable Windows EXE bundles <span class="mono">zsign</span> and <span class="mono">ideviceinstaller</span>, so it can sign and install with your own .p12 and .mobileprovision over USB. <button class="btn btn-sm mt-10" data-act="agent">${A.icon('windows', 14)} Get the Windows EXE</button></div></div>` : ''}
           ${optionsCard()}
           ${certCard()}
           ${card({
@@ -658,6 +659,7 @@
         A.save(); A.renderSecure(); A.toast('Queue cleared', 'ok');
       } else if (act === 'certs') A.go('certs');
       else if (act === 'settings') A.go('settings');
+      else if (act === 'agent' || act === 'ipa') A.go('downloads');
       else if (act === 'premium') A.go('premium');
     };
   }

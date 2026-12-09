@@ -18,13 +18,13 @@
     { route: 'jailbreak', label: 'Jailbreak', icon: 'jailbreak', badgeText: 'soon' },
     { route: 'downloads', label: 'Downloads', icon: 'box' },
     { route: 'docs', label: 'Documentation', icon: 'code' },
-    { route: 'premium', label: 'Premium', icon: 'star', badgeText: '£3' },
+    { route: 'premium', label: 'Premium', icon: 'star', badgeText: '£3', when: () => A.premium.isLive() },
     { route: 'settings', label: 'Settings', icon: 'settings' }
   ];
 
   function paintNav() {
     const host = document.getElementById('rail-nav');
-    host.innerHTML = NAV.map((n) => {
+    host.innerHTML = NAV.filter((n) => !n.when || n.when()).map((n) => {
       if (n.group) return `<div class="nav-group">${n.group}</div>`;
       const b = n.badge ? n.badge() : 0;
       const badge = n.badgeText ? `<span class="nav-badge">${n.badgeText}</span>` : b ? `<span class="nav-badge">${b}</span>` : '';
@@ -66,11 +66,15 @@
     }
     const plan = document.getElementById('plan-pill');
     if (plan) {
+      const live = A.premium.isLive();
       const pro = A.premium && A.premium.isPro();
-      plan.classList.toggle('on', pro);
-      plan.classList.toggle('pro', pro);
-      plan.querySelector('.dp-text').textContent = pro ? 'Premium' : 'Free plan';
-      plan.title = pro ? 'Premium is active — open your plan' : 'Free plan — see Premium';
+      plan.classList.toggle('launch', !live);
+      plan.classList.toggle('on', live && pro);
+      plan.classList.toggle('pro', live && pro);
+      plan.querySelector('.dp-text').textContent = live ? (pro ? 'Premium' : 'Free plan') : A.premium.counterLabel();
+      plan.title = live
+        ? (pro ? 'Premium is active — open your plan' : 'Free plan — see Premium')
+        : 'Free launch — open the live counter';
     }
     const ver = document.getElementById('ver');
     if (ver) ver.textContent = A.version;
@@ -145,7 +149,7 @@
     document.getElementById('btn-quick-sign').onclick = () => A.pickIpa();
     document.getElementById('device-pill').onclick = () => A.linkSheet();
     const plan = document.getElementById('plan-pill');
-    if (plan) plan.onclick = () => A.go('premium');
+    if (plan) plan.onclick = () => A.premium.isLive() ? A.go('premium') : A.premium.openLaunchSheet();
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); }
@@ -213,6 +217,11 @@
     A.bus.on('job', () => paintNav());
     A.bus.on('certs', () => paintChrome());
     A.bus.on('premium', () => { paintChrome(); paintNav(); });
+    A.bus.on('launch', () => { paintChrome(); paintNav(); A.refresh(); });
+    A.bus.on('launch:data', () => {
+      paintChrome();
+      if (A.current === 'overview' || A.current === 'premium') A.refresh();
+    });
 
     if (A.agent() && A.agent().onCert) {
       A.agent().onCert((p) => {

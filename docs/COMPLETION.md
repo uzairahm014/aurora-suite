@@ -1,7 +1,7 @@
 # Aurora 2.0 — requirement completion report
 
 Target: **iPhone 13 Pro Max · iOS 27 · 120 Hz ProMotion · OLED.**
-Project date: 8 December 2026.
+Project date: 9 December 2026.
 
 Legend:
 
@@ -27,7 +27,7 @@ No item is marked TESTED without a check that actually ran.
 | Auto-refresh / revocation | **TESTED** | Signer feed (`REVOCATION_FEED_URL`) marks certs revoked; browser merges state and rotates. |
 | Admin cert upload and pool | **TESTED** | `/api/admin/certs` upload, list, block and unblock exercised with curl. |
 | Backend for Vercel | **TESTED** | `downloads/Aurora/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
-| Windows EXE | **TESTED** | Run `48215285976` built an 82,201,873-byte portable EXE with `idevicerestore`, `ideviceinstaller` and their DLLs. Headless smoke: `SMOKE_OK ... tools=true`. It is not code-signed, so SmartScreen warns. |
+| Windows EXE | **TESTED** (build) | Local `electron-builder` build produced an 87,389,865-byte portable EXE. It carries `zsign.exe`, `idevicerestore`, `ideviceinstaller` and their DLLs, plus the free-launch UI. The app was not run on a test phone; no certificate or iPhone was available. It is not code-signed, so SmartScreen warns. |
 | iOS IPA | **TESTED** (build) / install not run | Run `48214000867` built the unsigned IPA on `macos-15`: 81,641 B, arm64, widgets and keyboard bundled. Install needs an Apple certificate and an iPhone; neither was available. |
 | App library | **TESTED** | 48 curated open-source entries + feed loader. No scraped App Store binaries. |
 | Jailbreak for iOS 26/27 | **BLOCKED** | No public jailbreak. Page states this. |
@@ -59,8 +59,25 @@ No item is marked TESTED without a check that actually ran.
 | 19 | QA: navigation, search, previews, import/export, config saving, API, mobile, no console errors | **TESTED** (web + API) | See `docs/TESTING.md`. |
 | 20 | Requirement-by-requirement audit | **THIS FILE** | — |
 | 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/Aurora/SHA256SUMS.txt` covers 11 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE, the arm64 DMG and the bundle. It is committed to git and attached to release v2.0.0 with the source ZIPs. All 12 release assets were downloaded into one folder and checked: 11/11 lines `OK`. The copy inside the bundle covers 9: six ZIPs, `DEPLOY.md`, the unsigned IPA and the portable EXE. |
-| 22 | One bundle ready to deploy to Vercel | **TESTED** | `downloads/Aurora/aurora-vercel.zip`: app, `api/` functions, catalog, downloads and the unsigned IPA. Deployed live to <https://aurora-suite.vercel.app> (Vercel project `aurora-suite`). Page 200, `/api/health` version 2.0.0, `/api/catalog` 48 apps, `/api/ipsw` live from ipsw.me, IPA 200 (81,641 B) and labelled Unsigned, portable EXE 200 (82,201,873 B) and labelled Portable, `/api/sign` 503 with no signer, admin 401 without credentials and 503 with them until a signer is attached. |
+| 22 | One bundle ready to deploy to Vercel | **TESTED** | `downloads/Aurora/aurora-vercel.zip`: app, `api/` functions, catalog, downloads and the unsigned IPA. Deployed live to <https://aurora-suite.vercel.app> (Vercel project `aurora-suite`). Page 200, `/api/health` version 2.0.0, `/api/catalog` 48 apps, `/api/ipsw` live from ipsw.me, IPA 200 (81,641 B) and labelled Unsigned, portable EXE 200 (87,389,865 B) and labelled Portable, `/api/sign` 503 with no signer, admin 401 without credentials and 503 with them until a signer is attached. The 9 December redeploy adds the free-launch counter. |
 | — | Compile the IPA / EXE / DMG here | **BLOCKED on this machine** | No macOS, no Xcode, no Windows packager, no signing certificate. Workflows in `.github/workflows/` produce all three on GitHub runners. |
+
+---
+
+## C. Free launch, counter and automatic switch (9 December 2026)
+
+| Requirement | Status | Evidence / limit |
+| --- | --- | --- |
+| All features free for now | **TESTED** (local + live) | The live config returns `phase:"launch"`, `freeAccess:true`, 500-item limits, all four qualities, Smart Flash and the fast lane. The Premium nav and price are hidden; no ad is shown. |
+| Live user counter | **TESTED** (live) | Vercel Blob `launch/count.json`; the live `GET /api/premium/launch` and the counter card read the same value. A browser visit increments once and sets an `HttpOnly` 30-day cookie; a repeat with the cookie returns `counted:false`. |
+| One count per browser per 30 days | **TESTED** (live) | First Chrome-UA `POST /api/premium/visit` returned `counted:true` and a count in single digits; the second with the cookie returned `counted:false` and the same count. No account, IP or personal data is stored. |
+| Automatic switch at exactly 100,000 | **TESTED** (logic + UI) | `launchState` returns free at 99,999 and `premiumLive:true` at 100,000 only when `paymentsReady` is true. A browser test injected the 100,000 + payment-ready config: Premium nav appeared, ads appeared, the launch strip and card disappeared, transfer dropped to 100 items and the three paid qualities locked. The live counter stayed at 4 because the test mocked the config. |
+| No payment route at 100,000 | **TESTED** (logic) | The server returns `phase:"grace"`, `premiumLive:false`, `freeAccess:true`; nothing locks and the site says why. |
+| Card checkout | **BLOCKED** | `STRIPE_SECRET_KEY` is not set, so the live config has `checkout:false`. The Stripe code and licence-key route exist; a real £3 charge was not run. |
+| Ads | **PARTIAL** | The labelled ad strip and AdSense hook are built and shown at the paid phase. They are off during the free launch. No AdSense account or IDs are set, so real ad revenue does not run yet; house ads are labelled “Ad”. |
+| Media transfer at selected quality | **TESTED** (browser UI) | Export/Import tabs, 500 items at launch, all qualities. Photos are re-encoded; videos are copied as the original file. A real iPhone save was not run here. |
+| Certificate upload and install | **PARTIAL** | The web certificate vault and the portable EXE's `zsign` + `ideviceinstaller` path are built and checked. No `.p12`, provisioning profile or iPhone was available, so a real sign and install was not run. |
+| Apple ID credentials sent to the owner | **NOT IMPLEMENTED** | Refused by design. The app never asks for an Apple ID, password or 2FA code; a `.p12` is a certificate file. |
 
 ---
 
@@ -102,9 +119,9 @@ No item is marked TESTED without a check that actually ran.
 | Push the frontend and backend to GitHub | **TESTED** | Private repo `uzairahm014/aurora-suite`, branch `main`, pushed with `gh`. The back end (`api/`, `lib/`, `backend/signer`, `backend/studio`) is in the same repo. |
 | Deploy the frontend | **TESTED** | Live at <https://aurora-suite.vercel.app>. Vercel project `aurora-suite`, production deployment from `aurora-vercel.zip`. `ADMIN_USER` / `ADMIN_PASS` set; signing off until `SIGNER_URL` is set. |
 | Build an IPA with GitHub Actions | **TESTED** | Run `48214000867` succeeded on `macos-15`: 81,641 B, arm64, widgets and keyboard bundled, no `_CodeSignature` (unsigned by design). Rebuilt after the downloads move. |
-| Build a Windows EXE | **TESTED** | Run `48215285976` (from `0d80d0e`): `Aurora-Portable-2.0.0.exe`, 82,201,873 B, with the USB tools and DLLs. The workflow's `idevicerestore --version` check passed; the local smoke test passed on the downloaded file. |
+| Build a Windows EXE | **TESTED** (build) | Local `electron-builder` build: `Aurora-Portable-2.0.0.exe`, 87,389,865 B, with `zsign`, the USB tools and their DLLs, plus the free-launch UI. The app was not run on a test phone; no certificate or iPhone was available. |
 | Build a macOS DMG | **TESTED** | Run `48215290023` (from `0d80d0e`): `Aurora-2.0.0-arm64.dmg`, 100,280,756 B, Apple DMG v4. It is not notarized, so Gatekeeper warns. |
-| Durable release on GitHub | **TESTED** | Release [v2.0.0](https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0) holds all three binaries: unsigned IPA 81,641 B (fresh macOS build from tag `25c5a78`, SHA-256 `420dbbc4…`), portable EXE 82,201,873 B, arm64 DMG 100,280,756 B. It also holds the six source ZIPs, `aurora-vercel.zip`, `DEPLOY.md` and `SHA256SUMS.txt`. All 12 assets were downloaded and verified 11/11 `OK`. |
+| Durable release on GitHub | **TESTED** | Release [v2.0.0](https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0) holds the binaries: unsigned IPA 81,641 B (fresh macOS build from tag `25c5a78`, SHA-256 `420dbbc4…`), portable EXE 87,389,865 B, arm64 DMG 100,280,756 B. It also holds the source ZIPs, `aurora-vercel.zip`, `DEPLOY.md` and `SHA256SUMS.txt`. The 9 December update replaced the EXE, bundle and source assets. |
 | IPSW tab: every iPhone up to X, every iOS build | **TESTED** | `catalog/ipsw.json`: 28 variants, 2,079 builds, 32 signed at build time. `/api/ipsw` returned 28 devices and 101 builds for iPhone X. |
 | Signed and unsigned labels | **TESTED** | Every row shows Apple's live state; the newest signed build is marked. UI verified at 440 and 390 px. |
 | Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |

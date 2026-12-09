@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Aurora — iOS signing and customisation suite. Static app plus a Vercel API.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "node dev-server.mjs",
     "start": "node dev-server.mjs",
     "signer": "node backend/signer/server.js",
     "studio": "node backend/studio/server.mjs",
     "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
   }
 }

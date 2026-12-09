@@ -21,6 +21,7 @@
       { "from": "resources", "to": "resources" }
     ],
     "win": {
+      "icon": "build/icon.png",
       "target": [{ "target": "portable", "arch": ["x64"] }]
     },
     "portable": { "artifactName": "Aurora-Portable-${version}.exe" },

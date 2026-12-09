@@ -804,9 +804,40 @@ input[type=range]{accent-color:#7c5cff}
   .media-main{min-width:140px}
   .plan-pill .dp-text{max-width:58px}
 }
+/* ───────────────────────── free launch ───────────────────────── */
+.plan-pill.launch{border-color:rgba(110,231,255,.3);background:linear-gradient(100deg,rgba(110,231,255,.1),rgba(124,92,255,.13));color:#d9ecff}
+.plan-pill.launch .dot{background:#6ee7ff;box-shadow:0 0 10px rgba(110,231,255,.8)}
+.launch-strip{flex:0 0 auto;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(110,231,255,.06),rgba(124,92,255,.09) 50%,rgba(255,78,205,.06))}
+.launch-strip-inner{max-width:1440px;margin:0 auto;padding:10px 30px;display:grid;grid-template-columns:minmax(0,1fr) 190px auto;align-items:center;gap:18px}
+.launch-strip-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.launch-kicker{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a9e9ff}
+.launch-strip-copy strong{font-size:12.5px;font-weight:650;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.launch-sub{font-size:10.5px;color:var(--txt-3)}
+.launch-meter{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.launch-meter i,.launch-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6ee7ff,#7c5cff 58%,#ff4ecd);box-shadow:0 0 16px rgba(124,92,255,.45);transition:width .5s var(--ease)}
+.launch-strip-actions{display:flex;align-items:center;gap:12px}
+.launch-count{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--txt);white-space:nowrap}
+.launch-count small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-3);text-align:right}
+.launch-big{margin-top:2px}
+.launch-number{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--txt)}
+.launch-number span{font-size:13px;font-weight:550;letter-spacing:0;color:var(--txt-3);margin-left:7px}
+.launch-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px;border:1px solid rgba(255,255,255,.04)}
+.launch-share{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.launch-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){
+  .launch-strip-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:9px 16px}
+  .launch-meter{grid-column:1/-1;order:3}
+  .launch-strip-copy strong{white-space:normal}
+}
 @media(max-width:560px){
   /* Keep the plan pill and the primary action. The device readout lives on Overview. */
   .device-pill:not(.plan-pill){display:none}
   .topbar-actions{gap:6px}
   .ad-tag{flex:0 0 auto}
+  .plan-pill.launch .dp-text{max-width:96px}
+  .launch-strip-actions .btn span{display:none}
+  .launch-strip-actions .btn{padding:8px 9px}
+  .launch-count{font-size:17px}
+  .launch-sub{font-size:10px}
+  .launch-number{font-size:29px}
 }

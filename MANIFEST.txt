@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T17:12:08.905Z
+Generated: 2026-12-09T18:30:36.117Z
 
 .cloud-attachments/
   .gitignore
@@ -31,6 +31,8 @@ api/
   sign-url.js
   sign.js
 assets/
+  img/
+    aurora-social.png
   js/
     app.js
     catalog.js
@@ -80,17 +82,21 @@ deploy/
   package.json
   README.md
 desktop/
+  build/
+    icon.png
   resources/
     bin/
       README.md
       THIRD-PARTY.md
   main.js
+  package-lock.json
   package.json
   preload.js
 docs/
   API.md
   COMPATIBILITY.md
   COMPLETION.md
+  LAUNCH.md
   RELEASE.md
   TESTING.md
 ios/
@@ -109,6 +115,7 @@ ios/
   project.yml
 lib/
   ipsw.js
+  launch.js
   premium.js
   util.js
 pcanywhere/
@@ -117,6 +124,7 @@ pcanywhere/
     ARCHITECTURE.md
     CONSOLES.md
     DEPLOY.md
+    LAUNCH.md
     LIMITS.md
     SECURITY.md
     SETUP.md
@@ -125,7 +133,10 @@ pcanywhere/
     shot-connect.png
     shot-desktop.png
     shot-download.png
+    shot-home-live.png
+    shot-live-counter.png
     shot-live-download.png
+    shot-share-row.png
     TESTING.md
   host/
     helper/
@@ -136,6 +147,7 @@ pcanywhere/
       README.txt
       uninstall.ps1
     scripts/
+      build-exe.mjs
     src/
       apps.ts
       auth.ts
@@ -168,25 +180,36 @@ pcanywhere/
     build-installer.ps1
     make-icons.ps1
     package.mjs
+    ping-indexnow.mjs
   web/
     .vercel/
       project.json
       README.txt
     api/
+      _counters.ts
+      download.ts
       health.ts
       ice.ts
+      installs.ts
+      stats.ts
       version.ts
     public/
+      8f3c1d92a74b4e6b9c05d2f17a8e436b.txt
       apple-touch-icon.png
       icon-192.png
       icon-512-maskable.png
       icon-512.png
       icon.svg
       manifest.webmanifest
+      og.png
+      robots.txt
+      sitemap.xml
       sw.js
     src/
       components/
         Icon.tsx
+        LiveCounter.tsx
+        ShareRow.tsx
         Sheet.tsx
         Viewer.tsx
       lib/
@@ -213,6 +236,7 @@ pcanywhere/
     package-lock.json
     package.json
     tsconfig.json
+    tsconfig.tsbuildinfo
     vercel.json
     vite.config.ts
   .gitignore
@@ -238,9 +262,12 @@ DEPLOY.md
 dev-server.mjs
 index.html
 MANIFEST.txt
+package-lock.json
 package.json
 README.md
+robots.txt
 SHA256SUMS.txt
+sitemap.xml
 vercel.json
 
 ZIPs: dist/aurora-*.zip and downloads/Aurora/aurora-*.zip.
