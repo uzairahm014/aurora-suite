@@ -1,6 +1,9 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T02:57:49.348Z
+Generated: 2026-12-09T03:20:26.830Z
 
+.cloud-attachments/
+  .gitignore
+  78b4c5008378ca9d3afed4ac1fc7372ce415cf6c2ea6293ee25a128d7e95c7d9.webp
 .github/
   workflows/
     build-dmg.yml
@@ -83,6 +86,7 @@ docs/
   API.md
   COMPATIBILITY.md
   COMPLETION.md
+  RELEASE.md
   TESTING.md
 ios/
   Aurora/

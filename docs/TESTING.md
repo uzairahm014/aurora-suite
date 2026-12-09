@@ -29,6 +29,9 @@ device was available. Device-only checks are listed as not run.
 | Icon pack export: 12 PNGs + theme.json + README | Pass (toast confirms) |
 | Live weather from Open-Meteo | Pass — London 10 °C, Cloudy, H 10 / L 7 |
 | Mobile layout at 390×844, 428×926 and landscape 926×428 | Pass — no horizontal overflow on 9 routes and 9 Studio tabs |
+| Mobile menu: open, tap Settings, then Downloads, then Overview | Pass after fix — every tap changes page; the backdrop no longer covers the rail |
+| Mobile long page → menu → new tab | Pass — sticky topbar keeps the menu reachable; the new page opens at scroll 0 |
+| Studio tab sweep after entering from a scrolled mobile page | Pass — all 9 tabs switch, 0 console errors |
 | Desktop layout at 1440×900 | Pass — three-column cards, no overflow |
 | AI canvas at 390 px | Pass after fix — 452 px bitmap scales to 301 px, page stays 390 px |
 | Wallpaper schedule sheet opens, saves a schedule | Pass — 1 entry stored |
@@ -71,7 +74,11 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | Bundle hygiene | 51 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA is the only built file |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
 | Download links on the page | 9 links (6 source ZIPs, the unsigned IPA, `DEPLOY.md`, `SHA256SUMS.txt`), all 200. The EXE and DMG are not in the bundle and return 404 by design. |
-| Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |
+| Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip`; committed to git and attached to the release |
+| Live mobile menu at 390 px | **Pass** — Settings → Downloads → Overview each changed the route; 0 console errors |
+| Live mobile menu at the bottom of a long page | **Pass** — the topbar stays at the top, the rail opens, and the next page starts at scroll 0 |
+| Live `downloads/Aurora/SHA256SUMS.txt` | 200, `text/plain`, 8 hashes for the files in the deploy bundle |
+| Live `downloads/Aurora/aurora-ios.zip` / `Aurora-unsigned.ipa` | 200, 19,531 B / 81,641 B, byte sizes match the rebuilt bundle |
 
 Local stand-in, run before the deploy:
 

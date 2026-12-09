@@ -543,6 +543,7 @@ canvas{max-width:100%}
   .rail-scrim.show{opacity:1;pointer-events:auto}
   .only-mobile{display:grid}
   .main{height:auto;min-height:100dvh}
+  .topbar{position:sticky;top:0;z-index:100;background:rgba(6,7,12,.9);backdrop-filter:blur(18px) saturate(140%)}
   .view-scroll{overflow:visible}
   .view{padding:20px 16px}
   .topbar{padding:11px 14px;gap:10px;position:sticky;top:0}

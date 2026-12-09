@@ -1,0 +1,40 @@
+# Release assets
+
+Live site: <https://aurora-suite.vercel.app>
+
+Release: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0>
+
+The release holds every deliverable and the checksum file:
+
+| Asset | What it is |
+| --- | --- |
+| `Aurora-unsigned.ipa` | arm64 app, widgets and keyboard; sign it before install |
+| `Aurora-Portable-2.0.0.exe` | Windows agent with the USB tools |
+| `Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent |
+| `aurora-complete.zip` | every source file, docs and workflows |
+| `aurora-ios.zip` | iOS app and build workflow |
+| `aurora-windows.zip` | desktop agent and build workflows |
+| `aurora-signer.zip` | Node + zsign signer |
+| `aurora-backend.zip` | Vercel API, signer and Studio API |
+| `aurora-tweak-source.zip` | Theos tweak source |
+| `aurora-vercel.zip` | the deployable site and API bundle |
+| `DEPLOY.md` | deploy and environment steps |
+| `SHA256SUMS.txt` | SHA-256 for the 11 files above |
+
+The same `SHA256SUMS.txt` is committed in the repo at
+`downloads/Aurora/SHA256SUMS.txt` and served at
+<https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>.
+
+## Verify a download
+
+Download the assets into one folder, then run:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+Every line must end in `OK`. A file cannot contain its own hash, so
+`SHA256SUMS.txt` does not list itself.
+
+The binaries are not code-signed. Windows SmartScreen and macOS Gatekeeper will
+warn. The IPA installs only after you sign it with a certificate Apple trusts.

@@ -78,7 +78,9 @@
     const toggle = document.getElementById('nav-toggle');
     const scrim = document.createElement('div');
     scrim.className = 'rail-scrim';
-    document.body.appendChild(scrim);
+    /* The scrim must share the app's stacking context, or it paints above
+       the fixed rail and swallows every menu tap on mobile. */
+    document.querySelector('.app').appendChild(scrim);
 
     if (localStorage.getItem('aurora.rail') === 'min') document.querySelector('.app').classList.add('rail-min');
 

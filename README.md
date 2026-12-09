@@ -103,9 +103,10 @@ All three are built by GitHub Actions, because they need macOS and Windows
 runners. The IPA is unsigned, so signing needs your own Apple certificate. The
 repository is private: `github.com/uzairahm014/aurora-suite`.
 
-Release **v2.0.0** holds the built binaries:
-<https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> — the
-unsigned IPA, the portable EXE and the arm64 DMG.
+Release **v2.0.0** holds the built binaries, the source bundles and the
+checksums: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> —
+the unsigned IPA, the portable EXE, the arm64 DMG, the six source ZIPs,
+`DEPLOY.md` and `SHA256SUMS.txt`.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |
@@ -145,16 +146,20 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | `dist/aurora-ios-source.zip` | iOS app, widgets, Live Activity, keyboard |
 | `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
 | `downloads/Aurora/*.zip` | the six source ZIPs linked from the Downloads page |
-| `downloads/Aurora/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle) |
+| `downloads/Aurora/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle); committed to git and attached to the release |
 | `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
 | `MANIFEST.txt` | source tree listing |
 
 None of the prebuilt binaries is code-signed: Windows SmartScreen and macOS
 Gatekeeper will warn, and the IPA installs only after you sign it with a
 certificate Apple trusts. The DMG is Apple silicon only. All three are attached
-to the v2.0.0 GitHub release and to the workflow artifacts.
+to the v2.0.0 GitHub release and to the workflow artifacts. The release also
+carries the six source ZIPs, `DEPLOY.md` and `SHA256SUMS.txt`.
 
-Checksums are calculated after packaging and then verified line by line.
+Checksums are calculated after packaging and then verified line by line. The
+folder checksum file is committed at `downloads/Aurora/SHA256SUMS.txt` and
+attached to the release, so the source and the hashes are both on GitHub. See
+`docs/RELEASE.md` for the asset list and the verification command.
 
 ---
 

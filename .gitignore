@@ -1,7 +1,11 @@
 node_modules/
 .freebuff/
 temp/
-downloads/
+# The downloads folder ships binaries, but the checksum file stays in git.
+downloads/*
+!downloads/Aurora/
+downloads/Aurora/*
+!downloads/Aurora/SHA256SUMS.txt
 downloads/*.ipa
 downloads/*.exe
 downloads/*.dmg

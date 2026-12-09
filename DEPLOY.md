@@ -25,7 +25,8 @@ the API functions, the catalog, the source downloads and the unsigned IPA. It
 has no build step and no dev scripts. The IPA is small (about 80 KB) and the
 live Downloads page serves it with an **Unsigned** label. The EXE and DMG stay
 beside the bundle: they are 82 MB and 100 MB, too large to upload with every
-deploy. Get them from the v2.0.0 GitHub release or the workflow artifacts.
+deploy. Get them from the v2.0.0 GitHub release or the workflow artifacts. The
+release also holds the six source ZIPs, `DEPLOY.md` and `SHA256SUMS.txt`.
 
 ## Steps
 
@@ -99,6 +100,10 @@ This folder's `SHA256SUMS.txt` lists the six source ZIPs, `DEPLOY.md`,
 EXE and DMG). The copy inside the bundle lists the eight files that ship with
 it: six ZIPs, `DEPLOY.md` and the unsigned IPA. A file cannot contain its own
 hash, so the bundle is hashed only from the outside.
+
+The same checksum file is committed at
+`downloads/Aurora/SHA256SUMS.txt`, attached to release `v2.0.0`, and served live
+at <https://aurora-suite.vercel.app/downloads/Aurora/SHA256SUMS.txt>.
 
 ## Limits
 

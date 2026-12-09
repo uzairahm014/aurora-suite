@@ -58,7 +58,7 @@ No item is marked TESTED without a check that actually ran.
 | 18 | Backend: accounts, auth, theme DB, search, uploads, preferences, admin, docs | **PARTIAL** | `backend/studio` is real and curl-tested (scrypt, HMAC tokens, search, create, review, favourite, download, compatibility, rate limit). The browser optional sign-in, publish and pull were exercised end to end (signed in, published a theme, pulled 5). Still missing: an admin dashboard UI, moderation, and a payment provider. |
 | 19 | QA: navigation, search, previews, import/export, config saving, API, mobile, no console errors | **TESTED** (web + API) | See `docs/TESTING.md`. |
 | 20 | Requirement-by-requirement audit | **THIS FILE** | — |
-| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/Aurora/SHA256SUMS.txt` covers 11 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE, the arm64 DMG and the bundle. The copy inside the bundle covers 8: six ZIPs, `DEPLOY.md` and the unsigned IPA. |
+| 21 | Deliverables and SHA-256 checksums | **TESTED** | Root `SHA256SUMS.txt` covers 11 archives plus the downloads checksum file, 12/12 OK. `downloads/Aurora/SHA256SUMS.txt` covers 11 files: six source ZIPs, `DEPLOY.md`, the unsigned IPA, the portable EXE, the arm64 DMG and the bundle. It is committed to git and attached to release v2.0.0 with the source ZIPs. The copy inside the bundle covers 8: six ZIPs, `DEPLOY.md` and the unsigned IPA. |
 | 22 | One bundle ready to deploy to Vercel | **TESTED** | `downloads/Aurora/aurora-vercel.zip`: app, `api/` functions, catalog, downloads and the unsigned IPA. Deployed live to <https://aurora-suite.vercel.app> (Vercel project `aurora-suite`). Page 200, `/api/health` version 2.0.0, `/api/catalog` 48 apps, `/api/ipsw` live from ipsw.me, IPA 200 (81,641 B) and labelled Unsigned, `/api/sign` 503 with no signer, admin 401 without credentials and 503 with them until a signer is attached. |
 | — | Compile the IPA / EXE / DMG here | **BLOCKED on this machine** | No macOS, no Xcode, no Windows packager, no signing certificate. Workflows in `.github/workflows/` produce all three on GitHub runners. |
 
@@ -86,6 +86,9 @@ No item is marked TESTED without a check that actually ran.
 | EXE download links 404 inside the package | `downloads/Aurora/` staged into `desktop/ui/downloads/Aurora`. |
 | `SIGNER_TOKEN` broke the browser client | Token field in Settings, sent as `x-aurora-token`; 401 message explains it. |
 | Per-certificate "Check" did nothing | Now queries the signer, matches the fingerprint and reports revoked/blocked/healthy. |
+| Mobile menu did nothing: a tap closed it and stayed on the same page | The scrim was a child of `body` while the rail sits inside the `.app` stacking context, so the scrim painted above the rail. The scrim now shares the `.app` context; menu taps reach the links. Verified at 390×844 through Settings → Downloads → Overview. |
+| A new page opened at the old scroll position on mobile | `A.go` resets the window scroll as well as the desktop scroller. Verified: 1200 px → 0 after a nav tap. |
+| The menu was unreachable at the bottom of a long mobile page | The topbar is sticky on mobile (z-index 100, below scrim 110 and rail 120). |
 | Admin pool was local-only | Real upload/list/block against `/api/admin/certs`, with Basic auth. |
 | "One tap from source to home screen" oversold an empty catalogue | Copy now describes the real flow and the feed requirement. |
 | Dead state and helpers | Removed: `ephemeral`, `certId`, `clientJobId`, `iconMode`, `otaBase`, `A.ui.kv`, and others listed in the changelog. |
@@ -105,6 +108,7 @@ No item is marked TESTED without a check that actually ran.
 | Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |
 | Install old iOS with one click without data loss | **BLOCKED** | Only Apple-signed builds install. A downgrade erases. Aurora refuses unsigned builds and does not use SHSH2 blobs. |
 | Updated deploy bundle | **TESTED** | `aurora-vercel.zip` about 0.9 MB, 51 entries, every local API/static check plus the IPSW checks. Deployed live at <https://aurora-suite.vercel.app>. |
+| Source and checksums on GitHub | **TESTED** | The source is in the repo. The six source ZIPs, `DEPLOY.md` and `SHA256SUMS.txt` are also release assets. The checksum file is committed at `downloads/Aurora/SHA256SUMS.txt`. |
 
 ---
 

@@ -289,6 +289,7 @@
     A.render(opts);
     const sc = document.getElementById('view-scroll');
     if (sc) sc.scrollTop = 0;
+    window.scrollTo(0, 0);
     closeRail();
   };
   A.render = function () {
