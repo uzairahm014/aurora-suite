@@ -135,6 +135,10 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 | `dist/aurora-tweak-source.zip` | Theos tweak + prefs bundle |
 | `downloads/*.zip` | the six source ZIPs linked from the Downloads page |
 | `downloads/SHA256SUMS.txt` | hashes for the downloads folder (11 files: source, built binaries, bundle) |
+
+None of the prebuilt binaries is code-signed: Windows SmartScreen and macOS
+Gatekeeper will warn, and the IPA installs only after you sign it with a
+certificate Apple trusts. The DMG is Apple silicon only.
 | `SHA256SUMS.txt` | SHA-256 for every ZIP, verified by re-hashing |
 | `MANIFEST.txt` | source tree listing |
 

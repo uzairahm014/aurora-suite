@@ -27,7 +27,7 @@ No item is marked TESTED without a check that actually ran.
 | Auto-refresh / revocation | **TESTED** | Signer feed (`REVOCATION_FEED_URL`) marks certs revoked; browser merges state and rotates. |
 | Admin cert upload and pool | **TESTED** | `/api/admin/certs` upload, list, block and unblock exercised with curl. |
 | Backend for Vercel | **TESTED** | `downloads/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
-| Windows EXE | **TESTED** | Run `48195256463` built a 79 MB portable EXE with `idevicerestore`, `ideviceinstaller` and their DLLs. |
+| Windows EXE | **TESTED** | Run `48195256463` built a 79 MB portable EXE with `idevicerestore`, `ideviceinstaller` and their DLLs. It is not code-signed, so SmartScreen warns. |
 | iOS IPA | **SOURCE** | Swift sources + `build-ipa.yml`; needs a GitHub macOS runner. |
 | App library | **TESTED** | 48 curated open-source entries + feed loader. No scraped App Store binaries. |
 | Jailbreak for iOS 26/27 | **BLOCKED** | No public jailbreak. Page states this. |
@@ -97,7 +97,7 @@ No item is marked TESTED without a check that actually ran.
 | Push the frontend and backend to GitHub | **TESTED** | Private repo `uzairahm014/aurora-suite`, branch `main`, pushed with `gh`. |
 | Build an IPA with GitHub Actions | **TESTED** | Run `48189361286` succeeded on `macos-15`: 80 KB, arm64, widgets and keyboard bundled, no `_CodeSignature` (unsigned by design). |
 | Build a Windows EXE | **TESTED** | Run `48195256463`: `Aurora-Portable-2.0.0.exe`, 79 MB, with the USB tools and DLLs. The workflow's `idevicerestore --version` check passed. |
-| Build a macOS DMG | **TESTED** | Run `48193369384` succeeded: `Aurora-2.0.0-arm64.dmg`, 97 MB, Apple DMG v4. |
+| Build a macOS DMG | **TESTED** | Run `48193369384`: `Aurora-2.0.0-arm64.dmg`, 97 MB, Apple DMG v4. It is not notarized, so Gatekeeper warns. |
 | IPSW tab: every iPhone up to X, every iOS build | **TESTED** | `catalog/ipsw.json`: 28 variants, 2,079 builds, 32 signed at build time. `/api/ipsw` returned 28 devices and 101 builds for iPhone X. |
 | Signed and unsigned labels | **TESTED** | Every row shows Apple's live state; the newest signed build is marked. UI verified at 440 and 390 px. |
 | Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |
