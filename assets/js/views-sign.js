@@ -208,6 +208,7 @@
           }
           fd.append('displayName', displayName);
           fd.append('bundleId', job.bundleIdOverride || '');
+          if (A.premium.isPro()) fd.append('priority', '1');
           if (job.iconBlob) fd.append('icon', job.iconBlob, 'icon.png');
 
 
@@ -265,7 +266,8 @@
       const pending = A.state.jobs.filter((j) => j.file && ['ready', 'needs-cert', 'needs-signer', 'failed'].includes(j.status));
       if (!pending.length) { A.toast('Nothing ready to sign', 'warn'); return; }
       if (!A.certs.resolveForSigning()) { A.toast('Add a signing certificate first', 'warn'); A.go('certs'); return; }
-      const conc = Math.max(1, Math.min(4, A.settings().concurrency || 2));
+      const cap = A.premium.isPro() ? 4 : 1;
+      const conc = Math.max(1, Math.min(cap, A.settings().concurrency || 1));
       let idx = 0;
       const worker = async () => {
         while (idx < pending.length) {
@@ -448,6 +450,30 @@
   };
 
   /* ───────────────────────── page ───────────────────────── */
+  function readinessCard() {
+    const cert = A.certs.resolveForSigning();
+    const signer = !!(A.apiBase() || A.agent());
+    const pro = A.premium.isPro();
+    const rows = [
+      { ok: !!cert, title: 'Certificate', sub: cert ? cert.label : 'Upload your .p12 and .mobileprovision', act: 'certs', cta: 'Add cert' },
+      { ok: signer, title: 'Signer', sub: signer ? (A.agent() ? 'Desktop agent connected' : 'Signer URL configured') : 'Run the signer or connect the Windows agent', act: 'settings', cta: 'Connect' }
+    ];
+    return card({
+      title: 'Signing readiness',
+      sub: cert && signer ? 'Ready — drop an IPA and press Sign' : 'Two steps before a real signature',
+      actions: cert && signer ? badge('ok', 'Ready') : '',
+      body: `<div class="stack" style="gap:8px">
+        ${rows.map((r) => `<div class="row" style="gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)">
+          <span class="pv-check" style="background:${r.ok ? 'rgba(61,220,151,.15)' : 'rgba(255,255,255,.04)'};border-color:${r.ok ? 'rgba(61,220,151,.4)' : 'var(--line-2)'};color:${r.ok ? '#8df0c3' : 'var(--txt-3)'}">${A.icon(r.ok ? 'check' : 'chevron', 11)}</span>
+          <div style="flex:1;min-width:0"><div class="small strong">${r.title}</div><div class="tiny muted truncate">${A.esc(r.sub)}</div></div>
+          ${r.ok ? '' : `<button class="btn btn-sm btn-ghost" data-act="${r.act}">${r.cta}</button>`}
+        </div>`).join('')}
+      </div>
+      <div class="hint mt-10">A .p12 is a certificate file, not your Apple account. <b>Aurora never asks for your Apple ID email, password or 2FA code.</b> If a site asks for those, it is phishing.</div>
+      ${pro ? '' : `<button class="btn btn-sm btn-ghost btn-block mt-10" data-act="premium">${A.icon('star', 13)} Premium adds a faster signing lane</button>`}`
+    });
+  }
+
   function optionsCard() {
     const s = A.settings();
     const active = A.certs.resolveForSigning();
@@ -479,8 +505,9 @@
             </div>
             <div class="hint">${s.installMode === 'ota' ? 'Uses an itms-services manifest — works from the phone itself.' : 'Pushes to a cabled device through the Windows agent.'}</div>
           </div>
-          <div class="field"><label class="label">Parallel signers · ${s.concurrency}</label>
-            <input type="range" min="1" max="4" step="1" value="${s.concurrency}" data-range="concurrency" style="width:100%;accent-color:#7c5cff"></div>
+          <div class="field"><label class="label">Parallel signers · ${A.premium.isPro() ? Math.min(4, s.concurrency || 1) : 1}${A.premium.isPro() ? '' : ' (free plan)'}</label>
+            <input type="range" min="1" max="${A.premium.isPro() ? 4 : 1}" step="1" value="${A.premium.isPro() ? Math.min(4, s.concurrency || 1) : 1}" data-range="concurrency" ${A.premium.isPro() ? '' : 'disabled'} style="width:100%;accent-color:#7c5cff">
+            <div class="hint">${A.premium.isPro() ? 'Premium runs up to four jobs at once and asks the signer for the priority queue.' : 'The free plan runs one signing job at a time.'} <button class="linklike" data-act="premium">${A.premium.isPro() ? 'Manage plan' : 'Premium is £3/month'}</button></div></div>
         </div>`
     });
   }
@@ -546,6 +573,7 @@
           })}
         </div>
         <div class="stack">
+          ${readinessCard()}
           ${optionsCard()}
           ${certCard()}
           ${card({
@@ -629,6 +657,8 @@
         A.state.jobs = A.state.jobs.filter((j) => !['signed', 'installed', 'failed'].includes(j.status));
         A.save(); A.renderSecure(); A.toast('Queue cleared', 'ok');
       } else if (act === 'certs') A.go('certs');
+      else if (act === 'settings') A.go('settings');
+      else if (act === 'premium') A.go('premium');
     };
   }
 

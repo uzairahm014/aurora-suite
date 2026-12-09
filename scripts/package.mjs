@@ -19,7 +19,7 @@ const stage = path.join(dist, 'vercel');
 fs.mkdirSync(dist, { recursive: true });
 fs.mkdirSync(dl, { recursive: true });
 
-const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads)([\\/]|$)/;
+const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads|afterhour)([\\/]|$)/;
 const SKIP_FILE = /(\.DS_Store|Thumbs\.db|\.log|\.env(\.local)?)$/;
 
 function addTree(zip, base, prefix = '') {
@@ -111,7 +111,7 @@ function manifest() {
   const lines = ['Aurora 2.0 — source manifest', 'Generated: ' + new Date().toISOString(), ''];
   const walk = (dir, indent) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
-      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release)$/.test(e.name))
+      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release|afterhour)$/.test(e.name))
       .filter((e) => !/\.(log|DS_Store)$/.test(e.name))
       .sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
     for (const e of entries) {
@@ -215,7 +215,9 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
   const names = new Set(z.getEntries().map((e) => e.entryName));
   const required = [
     'index.html', 'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',
-    'api/health.js', 'api/catalog.js', 'api/ipsw.js', 'api/sign.js', 'lib/util.js', 'lib/ipsw.js',
+    'api/health.js', 'api/catalog.js', 'api/ipsw.js', 'api/sign.js',
+    'api/premium/[action].js',
+    'lib/util.js', 'lib/ipsw.js', 'lib/premium.js',
     'catalog/apps.json', 'catalog/ipsw.json',
     'downloads/Aurora/aurora-ios.zip', 'downloads/Aurora/aurora-signer.zip', 'downloads/Aurora/aurora-backend.zip', 'downloads/Aurora/SHA256SUMS.txt'
   ];

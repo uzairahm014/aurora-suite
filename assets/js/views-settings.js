@@ -161,7 +161,7 @@
       {
         icon: 'windows', title: 'Aurora for Windows', file: 'aurora-windows.zip',
         sub: 'Electron agent · portable .exe',
-        body: 'Talks to the phone over USB. The built portable EXE bundles idevicerestore and ideviceinstaller with their DLLs, so restores and installs need no setup beyond the Apple driver. zsign is not bundled: add it to resources/bin or sign on the server.',
+        body: 'Talks to the phone over USB. The built portable EXE bundles idevicerestore, ideviceinstaller and zsign with their DLLs, so you can sign with your own certificate and install without a server. Only the Apple USB driver is extra.',
         tags: ['Electron', 'Win 10+', '.exe']
       },
       {
@@ -197,8 +197,8 @@
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
       <div class="notice ${A.settings().signerUrl ? 'notice-info' : 'notice-warn'} mt-14" style="margin-bottom:16px">${A.icon(A.settings().signerUrl ? 'info' : 'alert', 15)}<div>${A.settings().signerUrl
-        ? '<b>One upload to sign.</b> Drop your <b>.ipa</b> in Signing studio. The signer pool uses its own Apple certificate, so you do not upload a certificate for each app.'
-        : '<b>Signing is off on this deployment.</b> Drop your <b>.ipa</b> after you set <span class="mono">SIGNER_URL</span> and add one certificate to the signer pool. Until then <span class="mono">/api/sign</span> returns 503; Aurora never fakes a signature.'}</div></div>
+        ? '<b>Upload your certificate, then sign.</b> Add your own <b>.p12</b> and <b>.mobileprovision</b> in Certificates, or let the signer pool sign. Drop the <b>.ipa</b> in Signing studio and press Sign.'
+        : '<b>Signing is off on this deployment.</b> Connect a signer first (<span class="mono">SIGNER_URL</span> or the Windows agent with zsign), then add <b>your own</b> certificate in Certificates. Until then <span class="mono">/api/sign</span> returns 503; Aurora never fakes a signature.'}</div></div>
       <div id="built-host"></div>
       <div class="grid g-3">
         ${cards.map((c) => `<section class="card pad hover">

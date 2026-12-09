@@ -65,6 +65,23 @@ jobs:
           if ($ca) { Copy-Item $ca.FullName $dest -Force }
           Write-Host ('Bundled ' + (Get-ChildItem $dest -File | Measure-Object).Count + ' USB files')
 
+      - name: Bundle zsign (MIT)
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/zhlynn/zsign/releases/download/v1.1.3/zsign-windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'zsign-windows-x64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne '6fb5e12a5b7179cfe7e729aa471b35ccf86474eba33d8203df119bf62bad77f7') {
+            throw "zsign SHA-256 mismatch: $hash"
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'zsign'
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          $dest = Join-Path $env:GITHUB_WORKSPACE 'desktop\resources\bin'
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item (Join-Path $dir 'zsign.exe') (Join-Path $dest 'zsign.exe') -Force
+          & (Join-Path $dest 'zsign.exe') --version
+
       - name: Stage web UI into the agent
         shell: pwsh
         run: |
@@ -75,11 +92,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path desktop/ui/downloads/Aurora | Out-Null
           if (Test-Path downloads/Aurora) { Copy-Item -Path downloads/Aurora/* -Destination desktop/ui/downloads/Aurora -Recurse -Force }
 
-      - name: Check the USB tools
+      - name: Check the USB tools and zsign
         shell: pwsh
         run: |
           & desktop\resources\bin\idevicerestore.exe --version
           & desktop\resources\bin\idevice_id.exe --version
+          & desktop\resources\bin\zsign.exe --version
 
       - name: Install dependencies
         working-directory: desktop
@@ -88,6 +106,13 @@ jobs:
       - name: Build portable EXE
         working-directory: desktop
         run: npx electron-builder --win portable --publish never
+
+      - name: Check the portable app carries zsign
+        shell: pwsh
+        run: |
+          $p = 'desktop\release\win-unpacked\resources\resources\bin\zsign.exe'
+          if (-not (Test-Path $p)) { throw 'zsign.exe is missing from the portable app resources' }
+          Write-Host "zsign bundled at $p"
 
       - name: List output
         shell: pwsh

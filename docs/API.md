@@ -57,7 +57,7 @@ from `lib/`. The same paths work when the signer runs directly.
 | GET | `/api/health` | pool size, `zsign` availability, revocation feed state |
 | GET | `/api/ipsw?devices=1` | iPhone 2G–X variants from ipsw.me (10 min cache) |
 | GET | `/api/ipsw?device=iPhone10,3` | every published build with size, SHA-256, Apple URL and `signed` flag |
-| POST | `/api/sign` | multipart: `ipa`, optional `p12`, `provision`, `password`, `displayName`, `bundleId`, `icon` |
+| POST | `/api/sign` | multipart: `ipa`, optional `p12`, `provision`, `password`, `displayName`, `bundleId`, `icon`, `priority` |
 | GET | `/api/jobs/:id` | job status, install URL |
 | GET | `/manifest/:id` (proxy `/api/manifest/:id`) | generated `manifest.plist` |
 | GET | `/api/certs` | pool metadata (no keys) |
@@ -70,8 +70,31 @@ files stay on Apple's CDN. If ipsw.me is unreachable the route serves the
 bundled `catalog/ipsw.json` snapshot with `stale:true`.
 
 Env: `PORT`, `DATA_DIR`, `PUBLIC_BASE_URL`, `SIGNER_TOKEN`, `ADMIN_USER`,
-`ADMIN_PASS`, `REVOCATION_FEED_URL`, `CERT_PASS_<id>`.
-`/api/health` never reports `zsign:true` unless `zsign` really runs.
+`ADMIN_PASS`, `REVOCATION_FEED_URL`, `CERT_PASS_<id>`, `SIGN_CONCURRENCY`
+(default 1). A `priority=1` form field puts a waiting job ahead of standard
+jobs. `/api/health` shows the queue length. `/api/health` never reports
+`zsign:true` unless `zsign` really runs.
+
+## 3. Premium (`api/premium/`)
+
+Monthly plan: £3 in GBP. The card is collected by Stripe Checkout on Stripe's
+domain; Aurora receives only a session ID, a customer ID and a subscription ID.
+No card data is stored.
+
+| Method | Path | Auth | Body | Returns |
+| --- | --- | --- | --- | --- |
+| GET | `/api/premium/config` | — | — | `{price, checkout, licenceKeys, ads, limits}` |
+| POST | `/api/premium/checkout` | same origin | `{plan:'premium'}` | `{url}` · 503 when `STRIPE_SECRET_KEY` is missing |
+| POST | `/api/premium/verify` | same origin | `{sessionId}` or `{subscriptionId}` or `{key}` | `{ok, plan, until, subscriptionId, customerId}` · 402 when inactive |
+| POST | `/api/premium/portal` | same origin | `{customerId}` | `{url}` to the Stripe billing portal |
+
+Env: `STRIPE_SECRET_KEY`, `PREMIUM_LICENCE_KEYS`, `SITE_URL`,
+`ADSENSE_CLIENT`, `ADSENSE_SLOT`, `SPONSOR_TEXT`, `SPONSOR_URL`.
+A manual licence key is valid for 31 days. Premium gating in the browser is a
+convenience layer, not DRM; the server checks every payment claim it receives.
+
+**Never send Apple credentials.** There is no endpoint that accepts an Apple ID,
+password or 2FA code, and the app does not ask for one.
 
 ## Errors
 

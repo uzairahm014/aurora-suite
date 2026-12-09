@@ -205,11 +205,20 @@
       <div class="notice notice-warn" style="margin-bottom:16px">
         ${A.icon('alert', 16)}
         <div><b>Back up before you start.</b> Use iCloud or a computer backup. An update to a signed newer iOS can keep your data. A downgrade, a clean restore, or a failed restore can erase the phone. Aurora cannot recover data that iOS wipes.<br>
-        <span class="tiny">USB restore needs the desktop agent. A browser alone cannot flash a phone.</span></div>
-      </div>
+                <span class="tiny">USB restore needs the desktop agent. A browser alone cannot flash a phone. Aurora never asks for your Apple ID or password.</span></div></div>
 
       <div class="grid g-2-1">
         <div class="stack">
+          ${card({
+            title: 'Smart Flash iOS',
+            sub: A.premium.isPro() ? 'Premium · one guided pick for the connected iPhone' : 'Premium feature · £3/month',
+            actions: A.premium.isPro()
+              ? `<button class="btn btn-sm btn-primary" data-act="smart">${A.icon('bolt', 14)} Smart pick</button>`
+              : `<button class="btn btn-sm" data-act="smart-upgrade">${A.icon('star', 13)} Unlock</button>`,
+            body: `<p class="hint">Reads the model of the trusted iPhone, finds the newest iOS build Apple still signs for it, checks the published hash, and fills steps 1 and 3 for you. You still complete the backup checks. It does not save blobs, bypass activation, or fake a signature.</p>
+              ${A.premium.isPro() ? '<div class=hint><b>Faster lane:</b> Premium sign jobs go to the front of the signer queue. iOS still controls the install download speed.</div>' : '<div class=hint>Free users can still pick the phone and build by hand below. Smart Flash only removes the guesswork.</div>'}`
+          })}
+
           ${card({ title: '1 · Choose the phone and build', sub: 'The list is every IPSW Apple published for this model', body: `
             <div class="grid g2" style="gap:12px">
               <div class="field"><label class="label" for="fl-device">iPhone</label>
@@ -280,6 +289,10 @@
     const fwSel = host.querySelector('#fl-build');
     fwSel.onchange = () => { F.build = fwSel.value; paintStatus(host); paintAction(host); };
     host.querySelector('[data-act="open-ipsw"]').onclick = () => A.go('ipsw');
+    const smart = host.querySelector('[data-act="smart"]');
+    if (smart) smart.onclick = () => smartFlash();
+    const smartUp = host.querySelector('[data-act="smart-upgrade"]');
+    if (smartUp) smartUp.onclick = () => A.premium.openUpgrade('Smart Flash picks the newest Apple-signed iOS for the connected iPhone and fills the restore.');
     host.querySelectorAll('#bk1,#bk2,#bk3,#fl-erase').forEach((el) => {
       el.onchange = () => { F.erase = host.querySelector('#fl-erase').checked; paintAction(host); };
     });
@@ -305,6 +318,42 @@
         }
       });
     }
+  }
+
+  async function smartFlash() {
+    if (!A.premium.isPro()) {
+      A.premium.openUpgrade('Smart Flash picks the newest Apple-signed iOS for the connected iPhone and fills the restore. It never bypasses Apple signing.');
+      return;
+    }
+    if (!A.agent()) {
+      A.toast('Connect the Aurora desktop agent so it can read the phone model over USB', 'warn', 7000);
+      return;
+    }
+    if (!AGENT.loaded) {
+      const host = document.getElementById('view');
+      if (host) await loadAgent(host);
+    }
+    const current = selectedAgentDevice();
+    if (!current || !current.model) {
+      A.toast('No trusted iPhone found. Connect it, unlock it, press Trust, then rescan.', 'warn', 7000);
+      return;
+    }
+    const store = A.ipswStore.device(current.model);
+    if (!store) {
+      A.toast('This model (' + current.model + ') is not in the firmware index yet.', 'warn', 7000);
+      return;
+    }
+    const signed = (store.firmwares || []).filter((f) => f.g).sort((a, b) => cmpVer(b.v, a.v));
+    const best = signed[0];
+    if (!best) {
+      A.toast('Apple signs no iOS build for this model right now. Nothing was changed.', 'bad', 7000);
+      return;
+    }
+    F.device = current.model;
+    F.build = key(best);
+    F.erase = false;
+    A.render();
+    A.toast('Smart Flash picked iOS ' + best.v + ' (' + best.b + ') — Apple still signs it. Complete the three backup checks, then restore.', 'ok', 10000);
   }
 
   async function start(host) {

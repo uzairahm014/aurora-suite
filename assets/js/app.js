@@ -8,6 +8,7 @@
     { route: 'overview', label: 'Overview', icon: 'overview' },
     { route: 'sign', label: 'Signing studio', icon: 'sign', badge: () => A.state.jobs.filter((j) => ['ready', 'signing', 'queued'].includes(j.status)).length },
     { route: 'store', label: 'Library', icon: 'store' },
+    { route: 'transfer', label: 'Media transfer', icon: 'image' },
     { route: 'studio', label: 'Studio', icon: 'sparkles' },
     { route: 'certs', label: 'Certificates', icon: 'cert', badge: () => A.state.certs.length },
     { group: 'Firmware' },
@@ -17,6 +18,7 @@
     { route: 'jailbreak', label: 'Jailbreak', icon: 'jailbreak', badgeText: 'soon' },
     { route: 'downloads', label: 'Downloads', icon: 'box' },
     { route: 'docs', label: 'Documentation', icon: 'code' },
+    { route: 'premium', label: 'Premium', icon: 'star', badgeText: '£3' },
     { route: 'settings', label: 'Settings', icon: 'settings' }
   ];
 
@@ -61,6 +63,14 @@
         : A.apiBase() ? 'Signer linked'
         : A.siteApi ? 'API linked'
         : 'Standalone';
+    }
+    const plan = document.getElementById('plan-pill');
+    if (plan) {
+      const pro = A.premium && A.premium.isPro();
+      plan.classList.toggle('on', pro);
+      plan.classList.toggle('pro', pro);
+      plan.querySelector('.dp-text').textContent = pro ? 'Premium' : 'Free plan';
+      plan.title = pro ? 'Premium is active — open your plan' : 'Free plan — see Premium';
     }
     const ver = document.getElementById('ver');
     if (ver) ver.textContent = A.version;
@@ -134,6 +144,8 @@
     document.getElementById('btn-help').onclick = () => A.go('docs');
     document.getElementById('btn-quick-sign').onclick = () => A.pickIpa();
     document.getElementById('device-pill').onclick = () => A.linkSheet();
+    const plan = document.getElementById('plan-pill');
+    if (plan) plan.onclick = () => A.go('premium');
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); }
@@ -160,6 +172,7 @@
   /* ---------- boot ---------- */
   function boot() {
     A.load();
+    A.premium.boot();
     (A.state.jobs || []).forEach((j) => {
       if (['reading', 'signing', 'uploading', 'installing'].includes(j.status)) { j.status = 'ready'; j.stage = 'Interrupted'; j.progress = 0; }
     });
@@ -199,6 +212,7 @@
 
     A.bus.on('job', () => paintNav());
     A.bus.on('certs', () => paintChrome());
+    A.bus.on('premium', () => { paintChrome(); paintNav(); });
 
     if (A.agent() && A.agent().onCert) {
       A.agent().onCert((p) => {

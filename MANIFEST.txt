@@ -1,14 +1,102 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T08:30:33.383Z
+Generated: 2026-12-09T17:02:48.925Z
 
 .cloud-attachments/
   .gitignore
   78b4c5008378ca9d3afed4ac1fc7372ce415cf6c2ea6293ee25a128d7e95c7d9.webp
+  bf694ae0968960cebdf4544797b731d3e97105a18d3bc03b3e8fe0862f114fee.txt
 .github/
   workflows/
     build-dmg.yml
     build-exe.yml
     build-ipa.yml
+afterhour/
+  db/
+    schema.sql
+  docs/
+    CONTRACTS.md
+  public/
+    brand/
+      mark.svg
+    music/
+  scripts/
+    import-wallpapers.mjs
+    make-music.mjs
+    seed.mjs
+  src/
+    app/
+      api/
+        community/
+          feed/
+            route.ts
+          me/
+            route.ts
+          posts/
+            [id]/
+            route.ts
+        manga/
+          progress/
+            route.ts
+        search/
+          route.ts
+        theme/
+          route.ts
+        wallpapers/
+          download/
+            route.ts
+          like/
+            route.ts
+          list/
+            route.ts
+          lively/
+            route.ts
+          upload/
+            route.ts
+      manga/
+        [id]/
+          page.tsx
+        read/
+          page.tsx
+        MangaFilters.tsx
+        page.tsx
+        queries.ts
+      globals.css
+      icon.svg
+      layout.tsx
+      loading.tsx
+    components/
+      wallpapers/
+        types.ts
+      MiniPlayer.tsx
+      Providers.tsx
+      SearchDialog.tsx
+      Shell.tsx
+    editor/
+      idb.ts
+      presets.ts
+      types.ts
+    game/
+      data.ts
+      state.ts
+      types.ts
+    lib/
+      ai.ts
+      auth.ts
+      brand.ts
+      community.ts
+      companion.ts
+      db.ts
+      manga.ts
+      media.ts
+      nav-icons.ts
+      types.ts
+      wallpapers.ts
+  .gitignore
+  next.config.ts
+  package-lock.json
+  package.json
+  postcss.config.mjs
+  tsconfig.json
 api/
   admin/
     certs/
@@ -21,6 +109,8 @@ api/
     [id].js
   manifest/
     [id].js
+  premium/
+    [action].js
   catalog.js
   certs.js
   health.js
@@ -33,6 +123,7 @@ assets/
     catalog.js
     core.js
     plist.js
+    premium.js
     studio-data.js
     studio-engine.js
     ui.js
@@ -47,6 +138,7 @@ assets/
     views-studio-b.js
     views-studio-wire.js
     views-studio.js
+    views-transfer.js
     zip-write.js
     zip.js
   app.css
@@ -104,14 +196,32 @@ ios/
   project.yml
 lib/
   ipsw.js
+  premium.js
   util.js
 pcanywhere/
   docs/
+    API.md
+    ARCHITECTURE.md
+    CONSOLES.md
+    DEPLOY.md
+    LIMITS.md
+    SECURITY.md
+    SETUP.md
+    shot-app-connect.png
+    shot-connect-mobile.png
+    shot-connect.png
+    shot-desktop.png
+    shot-download.png
+    shot-live-download.png
+    TESTING.md
   host/
     helper/
       InputHelper.cs
       PCAnywhere.Helper.exe
     installer/
+      install.ps1
+      README.txt
+      uninstall.ps1
     scripts/
     src/
       apps.ts
@@ -135,15 +245,65 @@ pcanywhere/
       terminal.ts
       util.ts
       webrtc.ts
+      zip.ts
     test/
+      e2e.test.mjs
     package-lock.json
     package.json
     tsconfig.json
   scripts/
+    build-installer.ps1
+    make-icons.ps1
+    package.mjs
   web/
+    .vercel/
+      project.json
+      README.txt
     api/
+      health.ts
+      ice.ts
+      version.ts
     public/
+      apple-touch-icon.png
+      icon-192.png
+      icon-512-maskable.png
+      icon-512.png
+      icon.svg
+      manifest.webmanifest
+      sw.js
     src/
+      components/
+        Icon.tsx
+        Sheet.tsx
+        Viewer.tsx
+      lib/
+        api.ts
+        format.ts
+        remote.ts
+        useHost.ts
+      views/
+        AppsView.tsx
+        ConnectView.tsx
+        DownloadPage.tsx
+        FilesView.tsx
+        GamingView.tsx
+        PairPage.tsx
+        SettingsView.tsx
+        SetupPage.tsx
+        TerminalView.tsx
+      App.tsx
+      main.tsx
+      styles.css
+    .env.local
+    .gitignore
+    index.html
+    package-lock.json
+    package.json
+    tsconfig.json
+    vercel.json
+    vite.config.ts
+  .gitignore
+  README.md
 scripts/
   build-catalog.mjs
   build-ipsw.mjs

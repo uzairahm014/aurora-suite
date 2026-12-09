@@ -16,7 +16,7 @@
   A.certUploadSheet = function (opts) {
     opts = opts || {};
     const body = A.h(`<div class="stack">
-      <div class="notice notice-warn">${A.icon('shield', 15)}<div>Only upload certificates you are authorised to use. Aurora stores them in this browser's IndexedDB — never on a server unless you explicitly send a job to your own signer.</div></div>
+      <div class="notice notice-warn">${A.icon('shield', 15)}<div>Only upload certificates you are authorised to use. Aurora stores them in this browser's IndexedDB — never on a server unless you explicitly send a job to your own signer.<br><b>Aurora never asks for your Apple ID email, password or two-factor code.</b> A .p12 is a certificate file, not your account login. If someone asks for your Apple login, it is phishing.</div></div>
       <div class="field"><label class="label">Label</label>
         <input class="input" data-label placeholder="Acme Distribution 2026"></div>
       <div class="grid g2" style="gap:12px">

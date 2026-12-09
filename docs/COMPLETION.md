@@ -131,7 +131,7 @@ No item is marked TESTED without a check that actually ran.
 | Three product claims were false (bundled zsign, "stores no keys", `ghcr.io` image) | Text now says nothing is bundled, pool certificates stay in the data volume, and the signer is built from source. |
 | API routes lived twice (root facades + `backend/api`) | One `api/` tree plus `lib/`; the back end archive ships both. |
 | `aurora-complete.zip` carried a one-build-old manifest | Manifest is generated before the complete ZIP. |
-| Windows said the workflow adds `zsign`; it only creates an empty folder | The agent error and the Downloads card now say you add `zsign.exe` to `resources/bin` or PATH. |
+| Windows said the workflow adds `zsign`; it only creates an empty folder | The EXE workflow now downloads the official zsign v1.1.3 Windows build, checks its SHA-256, bundles it, and fails the build if it is missing from the portable app. |
 | The portable EXE link returned 404 on the live site | The deploy bundle now ships `Aurora-Portable-2.0.0.exe`. The live link, the Downloads card and `built.json` agree, and the bundle checksum file covers it. |
 | Users had to upload a certificate before they could sign | A linked signer with a pool now signs with its own certificate. The user drops an `.ipa` and presses Sign; no certificate upload is needed. This needs `SIGNER_URL` and one pool certificate on the signer. |
 | “One-tap install”, “admin refuses to start”, “120 fps”, “API can queue” | Corrected to one iOS confirmation per app, admin disabled without `ADMIN_PASS`, the real ~80 fps cap, and proxy-only wording. |

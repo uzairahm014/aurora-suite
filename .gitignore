@@ -19,5 +19,6 @@ desktop/resources/bin/*.exe
 .env
 .env.local
 
-# unrelated local folder
+# unrelated local folders
 pcanywhere/
+afterhour/

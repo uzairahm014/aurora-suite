@@ -60,10 +60,45 @@ Add these in *Vercel → Project → Settings → Environment Variables*:
 | `SIGNER_TOKEN` | Sent to the signer as `x-aurora-token`. Use it when the signer sets the same value. |
 | `ADMIN_USER` | Admin name for the certificate pool routes. |
 | `ADMIN_PASS` | Admin password. Required in production; the default `1234` is local only. Set on the live project. |
+| `STRIPE_SECRET_KEY` | Turns on the £3/month hosted checkout and the billing portal. Without it the Upgrade page says card checkout is not connected. |
+| `PREMIUM_LICENCE_KEYS` | Comma-separated manual keys. Each key unlocks Premium for 31 days. Use this when you sell keys yourself. |
+| `SITE_URL` | Optional canonical site URL for Stripe return links. Defaults to the request host. |
+| `ADSENSE_CLIENT` | Optional AdSense publisher ID (`ca-pub-…`). Without it the app shows its own labelled house ads. |
+| `ADSENSE_SLOT` | AdSense ad-slot ID that goes with the client ID. |
+| `SPONSOR_TEXT` / `SPONSOR_URL` | Optional sold sponsor line for the ad strip. |
 
 After you add `SIGNER_URL`, open **Settings → Signing server** in the app and
 press **Use this site's API**. The app then sends signing requests through your
-Vercel deployment to the signer.
+Vercel deployment to the signer. Each user then uploads **their own** `.p12` and
+`.mobileprovision` in **Certificates**, or signs with the pool on the signer.
+
+## Premium, ads and media transfer
+
+The free plan shows a labelled ad strip, runs one signing job at a time, and
+moves up to 100 photos or videos per transfer at Standard (80%) quality. Aurora
+Premium is £3 per month and removes the ads, raises the batch to 500, unlocks
+Original/High/Standard/Small quality, unlocks Smart Flash for Apple-signed
+restores, and sends `priority=1` to the signer queue.
+
+Card checkout is **off until you set `STRIPE_SECRET_KEY`**. The checkout is a
+Stripe-hosted subscription at £3/month in GBP; the card data goes to Stripe, not
+to Aurora. If you do not want Stripe, sell keys yourself and set
+`PREMIUM_LICENCE_KEYS`. The Premium page, licence checks and server routes all
+work without either, but they will say that checkout is not connected.
+
+Ads use AdSense only when both `ADSENSE_CLIENT` and `ADSENSE_SLOT` are set.
+Until then the strip shows Aurora's own labelled house ads (Premium, the Windows
+agent and the source). A sold sponsor line can be set with `SPONSOR_TEXT` and
+`SPONSOR_URL`.
+
+Premium does not make iOS installs faster than Apple allows. It runs up to four
+jobs at once and gives the job priority when the signer is busy; the iOS install
+download is still controlled by iOS.
+
+**Privacy:** Aurora never asks for, stores or forwards an Apple ID email,
+password or two-factor code. A `.p12` is a certificate file, not an account
+login. There is deliberately no route that sends user credentials to the site
+owner.
 
 Vercel limits request bodies to about 4 MB. A normal IPA is much larger, so
 point big uploads at the signer directly. The proxy is for small builds, job
@@ -72,6 +107,7 @@ status, manifests and the certificate pool.
 ## What works without a signer
 
 - Every page and all nine Studio tabs
+- Media transfer (browser-side), Premium page, ads and licence keys
 - Themes, wallpapers, icons, fonts, widgets, exports and the local AI generator
 - The IPSW library (2,079 builds, live signing status when ipsw.me answers)
 - The Flash page; actual USB work needs the desktop agent and a signed build

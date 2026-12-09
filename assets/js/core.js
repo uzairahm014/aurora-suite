@@ -123,7 +123,12 @@
       usePool: false,
       displayName: '',
       concurrency: 3,
-      installMode: 'ota'
+      installMode: 'ota',
+      transferQuality: 'standard'
+    },
+    premium: {
+      tier: 'free', source: '', subscriptionId: '', customerId: '',
+      until: null, activatedAt: null, lastCheck: 0
     },
     certs: [],
     jobs: [],
@@ -146,6 +151,7 @@
       if (!s || s.v !== 1) return;
       A.state = Object.assign(A.defaults(), s);
       A.state.settings = Object.assign(A.defaults().settings, s.settings || {});
+      A.state.premium = Object.assign(A.defaults().premium, s.premium || {});
       A.state.admin = false; // never restore an unlocked console across reloads
       if (!Array.isArray(A.state.sources) || !A.state.sources.length) A.state.sources = A.defaults().sources;
     } catch (e) { console.warn('[aurora] state load failed', e); }

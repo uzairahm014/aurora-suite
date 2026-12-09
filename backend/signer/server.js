@@ -54,6 +54,38 @@ const jobs = new Map();
 const JOBS_FILE = path.join(DATA, 'jobs.json');
 let saveTimer = null;
 
+/* A small priority queue. Premium clients send priority=1; when the signer is
+   busy their job goes before standard jobs that are already waiting. */
+const pendingJobs = [];
+let activeJobs = 0;
+const MAX_ACTIVE = Math.max(1, Number(process.env.SIGN_CONCURRENCY || 1) || 1);
+
+function enqueue(job, files, secret, priority) {
+  pendingJobs.push({ job, files, secret, priority: priority ? 1 : 0, at: Date.now() });
+  pendingJobs.sort((a, b) => b.priority - a.priority || a.at - b.at);
+  update(job, {
+    stage: priority ? 'Queued — priority lane' : 'Queued',
+    queuePosition: pendingJobs.length + activeJobs
+  });
+  pumpQueue();
+}
+
+function pumpQueue() {
+  while (activeJobs < MAX_ACTIVE && pendingJobs.length) {
+    const next = pendingJobs.shift();
+    activeJobs++;
+    update(next.job, { stage: 'Starting', queuePosition: 0 });
+    Promise.resolve()
+      .then(() => processJob(next.job, next.files, next.secret))
+      .catch((e) => update(next.job, { status: 'failed', stage: 'Failed', error: e.message }))
+      .finally(() => {
+        activeJobs--;
+        for (let i = 0; i < pendingJobs.length; i++) update(pendingJobs[i].job, { queuePosition: i + 1 + activeJobs });
+        pumpQueue();
+      });
+  }
+}
+
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
@@ -79,6 +111,8 @@ function publicJob(j) {
     version: j.version,
     size: j.size,
     certLabel: j.certLabel,
+    priority: j.priority || 0,
+    queuePosition: j.queuePosition || 0,
     installUrl: j.installUrl,
     downloadUrl: j.downloadUrl,
     iconUrl: j.iconUrl,
@@ -264,6 +298,8 @@ function newJob(fields) {
     certLabel: '',
     displayName: fields.displayName || '',
     bundleIdOverride: fields.bundleId || '',
+    priority: fields.priority === '1' || fields.priority === true ? 1 : 0,
+    queuePosition: 0,
     ipaPath: fields.ipaPath,
     createdAt: Date.now(),
     updatedAt: Date.now()
@@ -286,7 +322,8 @@ app.get('/health', async (req, res) => {
     revoked: pool.filter((c) => c.revoked).length,
     revocationFeed: !!process.env.REVOCATION_FEED_URL,
     publicBaseUrl: PUBLIC,
-    signed: Array.from(jobs.values()).filter((j) => j.status === 'done').length
+    signed: Array.from(jobs.values()).filter((j) => j.status === 'done').length,
+    queue: { waiting: pendingJobs.length, active: activeJobs, maxActive: MAX_ACTIVE }
   });
 });
 
@@ -312,8 +349,8 @@ app.post('/sign', upload.fields([
   // The password is passed by reference only — it is never written to the job store.
   const secret = req.body.password || '';
   const job = newJob({ ...req.body, ipaPath: ipa.path });
-  res.status(202).json({ jobId: job.id, status: job.status });
-  setImmediate(() => processJob(job, req.files, secret));
+  res.status(202).json({ jobId: job.id, status: job.status, priority: !!job.priority });
+  enqueue(job, req.files, secret, job.priority);
 });
 
 app.post('/sign-url', upload.fields([
@@ -338,8 +375,8 @@ app.post('/sign-url', upload.fields([
   }
   const secret = req.body.password || '';
   const job = newJob({ ...req.body, ipaPath: tmp, displayName: req.body.displayName || req.body.name || '' });
-  res.status(202).json({ jobId: job.id, status: job.status });
-  setImmediate(() => processJob(job, req.files, secret));
+  res.status(202).json({ jobId: job.id, status: job.status, priority: !!job.priority });
+  enqueue(job, req.files, secret, job.priority);
 });
 
 app.get('/jobs/:id', (req, res) => {

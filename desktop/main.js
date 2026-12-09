@@ -276,7 +276,7 @@ ipcMain.handle('agent:flashIpsw', async (event, opts = {}) => {
 ipcMain.handle('agent:signIpa', async (event, opts) => {
   try {
     if (!(await which('zsign'))) {
-      return { ok: false, error: 'zsign is not available. Place zsign.exe in resources/bin or add it to PATH. The build workflow leaves that folder empty.' };
+      return { ok: false, error: 'zsign is not available. The portable build bundles it. A source run needs zsign.exe in resources/bin or on PATH.' };
     }
     const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'aurora-'));
     let ipaPath = opts.ipaPath && fs.existsSync(opts.ipaPath) ? opts.ipaPath : null;

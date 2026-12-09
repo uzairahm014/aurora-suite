@@ -76,6 +76,11 @@ and set `SIGNER_URL`. A linked signer with `usePool` on, or with no local vault
 certificate, signs with its own pool. The user drops an `.ipa` and presses
 **Sign**; there is no certificate upload in the browser.
 
+Premium flow: **Premium** → *Start Premium* (or enter a licence key). The £3
+monthly checkout is hosted by Stripe, so Aurora never sees a card number. When
+the owner sets no Stripe key, the page says checkout is not connected and only
+the licence-key route works.
+
 Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K →
 **Customise** → Icon pack ZIP → **AI Studio** → describe a look.
 
@@ -92,6 +97,8 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 | Certificate rotation and revocation | **Real.** Expiry + your revocation feed; the browser merges the signer's state and rotates. Aurora ships no certificates. |
 | Admin certificate pool | **Real.** Upload, list, block and unblock against `/api/admin/certs`. |
 | Studio themes and wallpapers | **Real canvas rendering**, 4K PNG export, image import, video poster capture, playlists. |
+| Media transfer | **Real.** Up to 100 photos/videos per transfer free, 500 on Premium. Photos are re-encoded at the chosen quality; videos are copied as the original file. Export as a ZIP or, on Premium, straight to a folder. iPhone import uses the supported Files → Share → Save route because iOS does not let a web page write to Photos. |
+| Premium and ads | **Real UI and server verification.** £3/month removes the labelled ads, unlocks all quality levels, 500-item batches and Smart Flash, and sends priority to the signer queue. Card checkout turns on with `STRIPE_SECRET_KEY`; without it the page says checkout is not connected. Manual keys use `PREMIUM_LICENCE_KEYS`. |
 | Icon packs | **Real PNG + ZIP export** and Shortcuts steps. iOS does not let an app replace SpringBoard icons. |
 | Widgets | Live clock, calendar, battery and Open-Meteo weather in the web preview; a WidgetKit extension ships in `ios/`. |
 | Studio API | **Real** scrypt auth, HMAC tokens, search, reviews, favourites, compatibility. Postgres schema + migrations included. |
