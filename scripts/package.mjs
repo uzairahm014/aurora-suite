@@ -147,6 +147,9 @@ console.log('complete source');
 /* ---------- 4. checksums that ship inside the downloads folder ---------- */
 const bundled = ['aurora-ios.zip', 'aurora-windows.zip', 'aurora-signer.zip', 'aurora-tweak-source.zip', 'aurora-backend.zip', 'aurora-complete.zip'];
 const bundleFiles = bundled.concat('DEPLOY.md');
+/* A clean checkout has no downloads/Aurora/DEPLOY.md: downloads is gitignored.
+   Put it in place before hashing or the package step fails on CI. */
+fs.copyFileSync(path.join(root, 'DEPLOY.md'), path.join(dl, 'DEPLOY.md'));
 const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0-arm64.dmg', 'Aurora-2.0.0.dmg']
   .filter((n) => fs.existsSync(path.join(dl, n)));
 /* The live site serves the IPA and the Windows portable EXE, so a user can
@@ -161,7 +164,6 @@ const builtInfo = {
   files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
 };
 fs.writeFileSync(path.join(dl, 'built.json'), JSON.stringify(builtInfo, null, 2) + '\n');
-fs.copyFileSync(path.join(root, 'DEPLOY.md'), path.join(dl, 'DEPLOY.md'));
 writeSums(path.join(dl, 'SHA256SUMS.txt'), bundleFiles);
 console.log(`  downloads/Aurora/SHA256SUMS.txt for the bundle (${bundleFiles.length} files)`);
 if (builtArtifacts.length) console.log('  built artifacts: ' + builtArtifacts.join(', '));

@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T17:02:48.925Z
+Generated: 2026-12-09T17:08:08.282Z
 
 .cloud-attachments/
   .gitignore
@@ -10,93 +10,6 @@ Generated: 2026-12-09T17:02:48.925Z
     build-dmg.yml
     build-exe.yml
     build-ipa.yml
-afterhour/
-  db/
-    schema.sql
-  docs/
-    CONTRACTS.md
-  public/
-    brand/
-      mark.svg
-    music/
-  scripts/
-    import-wallpapers.mjs
-    make-music.mjs
-    seed.mjs
-  src/
-    app/
-      api/
-        community/
-          feed/
-            route.ts
-          me/
-            route.ts
-          posts/
-            [id]/
-            route.ts
-        manga/
-          progress/
-            route.ts
-        search/
-          route.ts
-        theme/
-          route.ts
-        wallpapers/
-          download/
-            route.ts
-          like/
-            route.ts
-          list/
-            route.ts
-          lively/
-            route.ts
-          upload/
-            route.ts
-      manga/
-        [id]/
-          page.tsx
-        read/
-          page.tsx
-        MangaFilters.tsx
-        page.tsx
-        queries.ts
-      globals.css
-      icon.svg
-      layout.tsx
-      loading.tsx
-    components/
-      wallpapers/
-        types.ts
-      MiniPlayer.tsx
-      Providers.tsx
-      SearchDialog.tsx
-      Shell.tsx
-    editor/
-      idb.ts
-      presets.ts
-      types.ts
-    game/
-      data.ts
-      state.ts
-      types.ts
-    lib/
-      ai.ts
-      auth.ts
-      brand.ts
-      community.ts
-      companion.ts
-      db.ts
-      manga.ts
-      media.ts
-      nav-icons.ts
-      types.ts
-      wallpapers.ts
-  .gitignore
-  next.config.ts
-  package-lock.json
-  package.json
-  postcss.config.mjs
-  tsconfig.json
 api/
   admin/
     certs/
