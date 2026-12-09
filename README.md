@@ -99,9 +99,13 @@ Studio flow: **Studio → Themes** → Apply → **Wallpapers** → Export 4K �
 
 ## Build the native deliverables
 
-All three are built by GitHub Actions, because they need macOS/Windows runners
-and an Apple signing identity. The repository is private:
-`github.com/uzairahm014/aurora-suite`.
+All three are built by GitHub Actions, because they need macOS and Windows
+runners. The IPA is unsigned, so signing needs your own Apple certificate. The
+repository is private: `github.com/uzairahm014/aurora-suite`.
+
+Release **v2.0.0** holds the built binaries:
+<https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> — the
+unsigned IPA, the portable EXE and the arm64 DMG.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |
@@ -147,7 +151,8 @@ cd tweak && make package                               # needs Theos, iOS 15–1
 
 None of the prebuilt binaries is code-signed: Windows SmartScreen and macOS
 Gatekeeper will warn, and the IPA installs only after you sign it with a
-certificate Apple trusts. The DMG is Apple silicon only.
+certificate Apple trusts. The DMG is Apple silicon only. All three are attached
+to the v2.0.0 GitHub release and to the workflow artifacts.
 
 Checksums are calculated after packaging and then verified line by line.
 

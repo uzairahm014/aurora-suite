@@ -1,8 +1,8 @@
 # Testing report
 
-Machine: Windows 11, Node 26, Chromium (Freebuff browser). Date: 8 December 2026.
-No iPhone, no macOS, no jailbroken device was available. Device-only checks are
-listed as not run.
+Machine: Windows 11, Node 26, Chromium (Freebuff browser). Build checks: 8 December
+2026. Live deploy checks: 9 December 2026. No iPhone, no macOS, no jailbroken
+device was available. Device-only checks are listed as not run.
 
 ## What ran
 
@@ -47,40 +47,36 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 
 | Check | Result |
 | --- | --- |
-| `GET /api/health` | 200, `version 2.0.0`, `proxy:false`, `signing:false` |
-| `GET /api/catalog` | 200, 48 apps, `limit` honoured |
-| `GET /api/catalog?q=aurora` | 200, 1 match |
-| `GET /api/ipsw?devices=1` | 200, 28 iPhone variants (iPhone 2G … X) |
-| `GET /api/ipsw?device=iPhone10,3` | 200, iPhone X (Global), 101 builds, 1 signed |
-| `GET /api/ipsw?device=Nope` | **400**, unknown identifier refused |
-| `GET /api/certs` without a signer | 200, empty list + honest note |
-| `POST /api/sign` without a signer | **503 `SIGNER_REQUIRED`**; no fake success |
-| `GET /api/admin/certs` without credentials | **401**, fail-closed |
-| `GET /api/jobs/:id` without a signer | 503, not a fake job |
-| `OPTIONS /api/health` | 204 with CORS headers |
-| `GET /` | 200, app markup complete |
-| `/assets/js/core.js` | 200, contains the same-origin API probe |
-| `/downloads/Aurora/aurora-ios.zip` | 200, `application/zip`, `PK` header |
-| `/downloads/Aurora/SHA256SUMS.txt` | 200, 8 hashes (6 ZIPs + DEPLOY.md + unsigned IPA) |
-| `/vercel.json` | 200, functions wired |
+| Check | Result |
+| --- | --- |
 | Live `GET /` | 200, 6,902 B, `text/html` |
 | Live `GET /api/health` | 200, `version 2.0.0`, `signing:false` |
-| Live `GET /api/catalog?limit=2` | 200, 48 apps |
+| Live `GET /api/catalog?limit=2` | 200, 48 apps, limit honoured |
 | Live `GET /api/catalog?q=delta` | 200, 1 match |
 | Live `GET /api/ipsw?devices=1` | 200, 28 iPhone variants from ipsw.me |
 | Live `GET /api/ipsw?device=iPhone10,3` | 200, iPhone X (Global), build 16.7.16 |
+| Live `GET /api/ipsw?device=Nope` | **400**, unknown identifier refused |
 | Live `POST /api/sign` | **503**, no fake signature |
 | Live `GET /api/admin/certs` without credentials | **401** |
 | Live `GET /api/admin/certs` with the set credentials | **503 `SIGNER_REQUIRED`**, auth passed |
 | Live `GET /api/certs` | 200, empty pool + honest note |
-| Live `/downloads/Aurora/aurora-windows.zip` | 200, 14,093 B, `application/zip` |
-| Live `/downloads/Aurora/DEPLOY.md` | 200, 4,035 B |
-| Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, listed in `built.json` as unsigned |
+| Live `OPTIONS /api/health` | 204 with CORS headers |
+| Live `/assets/js/core.js` | 200, contains the same-origin API probe |
+| Live `/downloads/Aurora/aurora-ios.zip` | 200, 19,196 B, `application/zip` |
+| Live `/downloads/Aurora/aurora-windows.zip` | 200, 14,265 B, `application/zip` |
+| Live `/downloads/Aurora/DEPLOY.md` | 200, 4,249 B |
+| Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, byte-identical to the build, listed in `built.json` as unsigned |
+| Live `GET /vercel.json` | **404** — Vercel does not expose the config file; the API routes prove the functions are wired |
 | Live `/api/nope` | 404 |
 | Bundle hygiene | 51 entries, deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA is the only built file |
 | App detects the API | Rail shows **API linked**; Settings shows **Aurora API · no signer** |
-| Download links on the page | 8 source links, all 200; the built-files panel shows the IPA and EXE when they exist |
+| Download links on the page | 9 links (6 source ZIPs, the unsigned IPA, `DEPLOY.md`, `SHA256SUMS.txt`), all 200. The EXE and DMG are not in the bundle and return 404 by design. |
 | Outer `downloads/Aurora/SHA256SUMS.txt` | 11 files: 6 ZIPs, `DEPLOY.md`, unsigned IPA, portable EXE, arm64 DMG, `aurora-vercel.zip` |
+
+Local stand-in, run before the deploy:
+
+| Check | Result |
+| --- | --- |
 | Proxy with `SIGNER_URL` set | `/api/health` reports `proxy:true`; `/api/certs` returns the signer pool |
 | Real sign through the proxy | Fixture IPA → **501 `ZSIGN_MISSING`** from the signer, passed through unchanged |
 | **Use this site's API** | Sets `signerUrl` to the site origin; rail changes to **Signer linked**; status reads `online · 2.0.0` |
@@ -113,6 +109,7 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | EXE headless smoke | **Passed on the new artifact** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
 | EXE with bundled USB tools | Yes: `resources/bin` has the restore/install tools and their DLLs; the workflow's `--version` check passed |
 | DMG workflow | **Success**, run `48215290023`, 41 s, built from `0d80d0e`; `Aurora-2.0.0-arm64.dmg`, 100,280,756 B, Apple DMG v4 with a `koly` trailer |
+| GitHub release `v2.0.0` | **Passed** — three assets: IPA 81,641 B, EXE 82,201,873 B, DMG 100,280,756 B. The release IPA passes `unzip -t`; it is a fresh build from tag `25c5a78`, so its SHA-256 differs from the local build and its payload matches. |
 | Real restore on an iPhone | **Not run** — no iPhone or USB host |
 
 ### Studio API — curl

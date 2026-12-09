@@ -24,8 +24,8 @@ npx vercel deploy --prod --yes
 the API functions, the catalog, the source downloads and the unsigned IPA. It
 has no build step and no dev scripts. The IPA is small (about 80 KB) and the
 live Downloads page serves it with an **Unsigned** label. The EXE and DMG stay
-beside the bundle: they are far over the deploy size budget and come from the
-GitHub Actions artifacts.
+beside the bundle: they are 82 MB and 100 MB, too large to upload with every
+deploy. Get them from the v2.0.0 GitHub release or the workflow artifacts.
 
 ## Steps
 

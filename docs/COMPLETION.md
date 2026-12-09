@@ -28,7 +28,7 @@ No item is marked TESTED without a check that actually ran.
 | Admin cert upload and pool | **TESTED** | `/api/admin/certs` upload, list, block and unblock exercised with curl. |
 | Backend for Vercel | **TESTED** | `downloads/Aurora/aurora-backend.zip`; every route exercised on a local Vercel stand-in. |
 | Windows EXE | **TESTED** | Run `48215285976` built an 82,201,873-byte portable EXE with `idevicerestore`, `ideviceinstaller` and their DLLs. Headless smoke: `SMOKE_OK ... tools=true`. It is not code-signed, so SmartScreen warns. |
-| iOS IPA | **SOURCE** | Swift sources + `build-ipa.yml`; needs a GitHub macOS runner. |
+| iOS IPA | **TESTED** (build) / install not run | Run `48214000867` built the unsigned IPA on `macos-15`: 81,641 B, arm64, widgets and keyboard bundled. Install needs an Apple certificate and an iPhone; neither was available. |
 | App library | **TESTED** | 48 curated open-source entries + feed loader. No scraped App Store binaries. |
 | Jailbreak for iOS 26/27 | **BLOCKED** | No public jailbreak. Page states this. |
 
@@ -99,11 +99,12 @@ No item is marked TESTED without a check that actually ran.
 | Build an IPA with GitHub Actions | **TESTED** | Run `48214000867` succeeded on `macos-15`: 81,641 B, arm64, widgets and keyboard bundled, no `_CodeSignature` (unsigned by design). Rebuilt after the downloads move. |
 | Build a Windows EXE | **TESTED** | Run `48215285976` (from `0d80d0e`): `Aurora-Portable-2.0.0.exe`, 82,201,873 B, with the USB tools and DLLs. The workflow's `idevicerestore --version` check passed; the local smoke test passed on the downloaded file. |
 | Build a macOS DMG | **TESTED** | Run `48215290023` (from `0d80d0e`): `Aurora-2.0.0-arm64.dmg`, 100,280,756 B, Apple DMG v4. It is not notarized, so Gatekeeper warns. |
+| Durable release on GitHub | **TESTED** | Release [v2.0.0](https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0) holds all three binaries: unsigned IPA 81,641 B (fresh macOS build from tag `25c5a78`), portable EXE 82,201,873 B, arm64 DMG 100,280,756 B. |
 | IPSW tab: every iPhone up to X, every iOS build | **TESTED** | `catalog/ipsw.json`: 28 variants, 2,079 builds, 32 signed at build time. `/api/ipsw` returned 28 devices and 101 builds for iPhone X. |
 | Signed and unsigned labels | **TESTED** | Every row shows Apple's live state; the newest signed build is marked. UI verified at 440 and 390 px. |
 | Flash tab and older iOS | **PARTIAL** | The page, backup checks, signing check and agent IPC exist. No iPhone was connected, so no restore ran. Unsigned builds are locked. |
 | Install old iOS with one click without data loss | **BLOCKED** | Only Apple-signed builds install. A downgrade erases. Aurora refuses unsigned builds and does not use SHSH2 blobs. |
-| Updated deploy bundle | **TESTED** | `aurora-vercel.zip` about 819 KB, 50 entries, every local API/static check plus the IPSW checks. No live Vercel account used. |
+| Updated deploy bundle | **TESTED** | `aurora-vercel.zip` 922,371 B, 51 entries, every local API/static check plus the IPSW checks. Deployed live at <https://aurora-suite.vercel.app>. |
 
 ---
 
@@ -114,12 +115,12 @@ No item is marked TESTED without a check that actually ran.
 | A root Vercel deploy had no `/api` routes: the API lived outside root `api/` | Moved the handlers to `api/` with `lib/` helpers, added a root `package.json` with `type: module`, and declared the functions in `vercel.json`. One tree, no facades. |
 | The deployed API was invisible to the app | Boot probes same-origin `api/health`; the rail shows **API linked**, and Settings explains `SIGNER_URL` and offers **Use this site's API**. |
 | `catalog.js` read `process.cwd()`, which Vercel does not trace | Reads the JSON through `new URL(..., import.meta.url)` so the file is bundled. Verified from the staged tree. |
-| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/Aurora/aurora-vercel.zip` before staging. Bundle is 50 entries. |
+| Rebuilding nested the previous deploy ZIP inside the new one | The builder deletes `downloads/Aurora/aurora-vercel.zip` before staging. The bundle was 50 entries then; it is 51 now that the IPA ships. |
 | AI tab forced a 26,000 px page at 390 px: a 4K canvas kept its bitmap width | `canvas{max-width:100%}` and `.wp-preview{width:100%;height:auto}`. Re-measured: 390 px, no overflow. |
 | Tweak cards clipped the page at 390 px in two columns | One column below 640 px (`minmax(230px,1fr)`), with `min-width:0` on the cards. |
 | Version strings disagreed: app 2.0.0, API and signer 1.4.0 | All set to 2.0.0. |
 | Downloads page offered three files and told users to deploy two projects | Five source cards, the real `aurora-vercel.zip` steps, checksum link and one-command deploy text. |
-| Deploy bundle shipped the repo README and a 5-script package.json | Deploy-only `deploy/README.md` + `deploy/package.json`: no scripts, 50 entries, nothing dead. |
+| Deploy bundle shipped the repo README and a 5-script package.json | Deploy-only `deploy/README.md` + `deploy/package.json`: no scripts, nothing dead. |
 | Downloads checksums were written before the bundle existed | Outer sums are written last and include `aurora-vercel.zip`; the bundled sums are verified before zipping. |
 | Three product claims were false (bundled zsign, "stores no keys", `ghcr.io` image) | Text now says nothing is bundled, pool certificates stay in the data volume, and the signer is built from source. |
 | API routes lived twice (root facades + `backend/api`) | One `api/` tree plus `lib/`; the back end archive ships both. |
@@ -128,5 +129,5 @@ No item is marked TESTED without a check that actually ran.
 | “One-tap install”, “admin refuses to start”, “120 fps”, “API can queue” | Corrected to one iOS confirmation per app, admin disabled without `ADMIN_PASS`, the real ~80 fps cap, and proxy-only wording. |
 | Test data and a duplicate catalog were in the tree | Removed `backend/signer/data-test` and `backend/catalog`; the packager skips `data-*`. |
 | `macos-14` resolved to an unsupported arm64 runner and cancelled the IPA job before step 1 | Workflows moved to `macos-15`; the IPA run then completed. |
-| Temporary test folders were packaged into the complete ZIP (72 MB) and then into the Vercel bundle | `temp/` is ignored by the packager, the manifest and git; the bundle is back to 819 KB. |
+| Temporary test folders were packaged into the complete ZIP (72 MB) and then into the Vercel bundle | `temp/` is ignored by the packager, the manifest and git; the bundle went back to 819 KB then and is 922 KB with the IPA. |
 | A downloads-page agent button was bound before the agent panel existed | Delegated to `paintAgent`; a mocked agent now renders, enables the checks and opens the restore confirmation. |
