@@ -44,7 +44,9 @@ function createWindow() {
 app.whenReady().then(async () => {
   if (process.argv.includes('--smoke-test')) {
     const tools = await which('idevicerestore').catch(() => false);
-    console.log(`SMOKE_OK electron=${process.versions.electron} node=${process.versions.node} tools=${tools}`);
+    const line = `SMOKE_${tools ? 'OK' : 'FAIL'} electron=${process.versions.electron} node=${process.versions.node} tools=${tools}`;
+    fs.writeFileSync(path.join(app.getPath('temp'), 'aurora-smoke.log'), line + '\n');
+    console.log(line);
     app.exit(tools ? 0 : 1);
     return;
   }
