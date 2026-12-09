@@ -210,7 +210,7 @@
       ${head({
         eyebrow: 'iPhone 100',
         title: '100 iPhone fixes, one minute each.',
-        sub: 'Every item is a real setting or workflow, with the exact menu path. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
+        sub: 'Every item is a real setting or workflow, with the current menu path, checked against Apple support. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
         actions: `<button class="btn btn-ghost" data-tk-reset>${A.icon('refresh', 15)} Reset progress</button>
                   <button class="btn btn-primary" data-tk-print>${A.icon('download', 15)} Open printable page</button>`
       })}
@@ -218,7 +218,7 @@
         <div class="card"><div class="card-body">${progressHtml()}</div></div>
         <div class="card"><div class="card-body tk-count-card">
           <div class="tk-count-big">${D.tools.length}</div>
-          <div><b>practical items</b><span>10 groups of 10 · iOS 17–27</span></div>
+          <div><b>practical items</b><span>10 groups of 10 · checked 9 Dec 2026</span></div>
         </div></div>
       </div>
       ${card({
@@ -241,7 +241,7 @@
             </div>
           </div>
           <div class="tk-grid" id="tk-list">${listHtml()}</div>
-          <div class="tk-end">${A.icon('info', 14)} Menu names can vary by model and iOS version. Items that need a specific model say so. Aurora never asks for an Apple ID password.</div>
+          <div class="tk-end">${A.icon('info', 14)} Paths match iOS 27. On iOS 26 and earlier, some settings sit in Display & Brightness or under Settings → Photos. Items that need a specific model say so. Aurora never asks for an Apple ID password.</div>
         </div>
       </section>
       <div class="notice notice-info mt-18">

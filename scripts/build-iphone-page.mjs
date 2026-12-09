@@ -23,7 +23,7 @@ for (const c of categories) {
 const BASE = 'https://aurora-suite.vercel.app';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const title = '100 iPhone Tips, Fixes and Tools — Aurora';
-const desc = '100 practical iPhone fixes: battery, storage, Wi-Fi, privacy, camera, backup and signing. Exact menu paths for iOS 17 to 27. Free, no account.';
+const desc = '100 practical iPhone fixes: battery, storage, Wi-Fi, privacy, camera, backup and signing. Current iOS 27 menu paths, checked against Apple support. Free, no account.';
 let n = 0;
 const sections = categories.map((c) => {
   const items = tools.filter((t) => t.cat === c.id);
@@ -75,7 +75,7 @@ const jsonld = {
       '@type': 'FAQPage',
       mainEntity: [
         { '@type': 'Question', name: 'Are these iPhone tips free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. The guide and the Aurora app are free while the live launch counter is below 100,000. No Apple ID is needed.' } },
-        { '@type': 'Question', name: 'Do these steps work on every iPhone?', acceptedAnswer: { '@type': 'Answer', text: 'They cover iOS 17 to iOS 27 on supported models, but menu names can vary by model and version. A few items name the model or version they need. If a menu is missing, your iPhone does not have that feature.' } },
+        { '@type': 'Question', name: 'Do these steps work on every iPhone?', acceptedAnswer: { '@type': 'Answer', text: 'The paths match iOS 27 and were checked against Apple support pages on 9 December 2026. On iOS 26 and earlier, some settings sit in Display & Brightness or under Settings > Photos. A few items name the model or version they need. If a menu is missing, your iPhone does not have that feature.' } },
         { '@type': 'Question', name: 'Does Aurora upload my photos?', acceptedAnswer: { '@type': 'Answer', text: 'No. Media transfer and the iPhone 100 calculators run in the browser. Files leave the machine only when you send a build to a signer you configured.' } }
       ]
     }
@@ -127,12 +127,12 @@ ${JSON.stringify(jsonld, null, 2)}
   <section class="hero"><div class="wrap">
     <p class="kicker">iPhone 100</p>
     <h1>100 useful things <span class="grad">your iPhone can do.</span></h1>
-    <p class="lead">Battery, storage, Wi-Fi, privacy, camera, backup and app signing. Each item is a real setting or workflow with the exact menu path — about one minute each. All 100 are free to read.</p>
+    <p class="lead">Battery, storage, Wi-Fi, privacy, camera, backup and app signing. Each item is a real setting or workflow with the current menu path, checked against Apple support — about one minute each. All 100 are free to read.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="/#/toolkit">Open the tick-off list →</a>
       <a class="btn" href="/#/transfer">Move photos and videos</a>
     </div>
-    <div class="note info"><b>Read this first:</b> menu names can vary by model and iOS version. Items that need a specific model say so. If a menu is missing, your iPhone does not have that feature. Aurora never asks for an Apple ID password.</div>
+    <div class="note info"><b>Read this first:</b> paths match iOS 27. On iOS 26 and earlier, some settings sit in Display & Brightness or under Settings → Photos. Items that need a specific model say so. If a menu is missing, your iPhone does not have that feature. Aurora never asks for an Apple ID password.</div>
     <ul class="tip-jump">
       ${categories.map((c) => `<li><a href="#${c.id}">${esc(c.label)}</a></li>`).join('')}
     </ul>

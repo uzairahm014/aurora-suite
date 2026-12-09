@@ -28,8 +28,8 @@
     {
       id: 'charge-limit', cat: 'battery', title: 'Set a charge limit',
       why: 'A lower top charge slows chemical ageing if the phone sits on a charger all day.',
-      steps: ['On iPhone 15 or later, open Settings → Battery → Charging.', 'Drag the slider to 80–95%. At 100%, Optimised Battery Charging is available.'],
-      tags: 'charge limit 80 90 95 battery health charging slider', note: 'iPhone 14 and earlier have no charge-limit slider. Use Optimised Battery Charging instead.'
+      steps: ['On iPhone 15 or later, open Settings → Battery → Charging.', 'Choose a limit such as 90%. At 100%, Optimised Battery Charging can work.'],
+      tags: 'charge limit 80 90 95 battery health charging slider', note: 'iPhone 14 and earlier have no charge limit. The phone may still charge to 100% now and then to keep the percentage accurate.'
     },
     {
       id: 'optimised-charging', cat: 'battery', title: 'Turn on Optimised Battery Charging',
@@ -40,13 +40,13 @@
     {
       id: 'battery-usage', cat: 'battery', title: 'Find the app that drains the battery',
       why: 'Battery settings show which app used power in the last 24 hours and the last 10 days.',
-      steps: ['Open Settings → Battery.', 'Scroll to Battery Usage by App and tap an app to see screen and background time.'],
+      steps: ['Open Settings → Battery.', 'Scroll to App and System Activity, or tap View All Battery Usage and pick a day. Tap an app to see screen and background time.'],
       tags: 'battery drain usage apps background'
     },
     {
       id: 'low-power', cat: 'battery', title: 'Use Low Power Mode',
       why: 'It pauses background work and lowers the screen refresh rate to stretch the last few hours.',
-      steps: ['Open Settings → Battery and turn on Low Power Mode.', 'Or add it to Control Centre and turn it on in one tap.'],
+      steps: ['Open Settings → Battery. On iPhone 15 or later, tap Power Mode first.', 'Turn on Low Power Mode, or add it to Control Centre for one tap.'],
       tags: 'low power mode battery save emergency'
     },
     {
@@ -64,7 +64,7 @@
     {
       id: 'dark-mode', cat: 'battery', title: 'Use Dark Mode on an OLED iPhone',
       why: 'Black pixels are off on OLED. Dark Mode can use less power at the same brightness.',
-      steps: ['Open Settings → Display & Brightness.', 'Choose Dark, then turn on Automatic if you want it at night only.'],
+      steps: ['Open Settings → Appearance.', 'Choose Dark, or Automatic → Options for a schedule. On iOS 26 and earlier, use Display & Brightness.'],
       tags: 'dark mode oled battery display black'
     },
     {
@@ -96,13 +96,13 @@
     {
       id: 'delete-large-videos', cat: 'storage', title: 'Review large personal videos',
       why: 'One long 4K video can take more space than dozens of apps.',
-      steps: ['Open Settings → General → iPhone Storage → Photos.', 'Tap Review Personal Videos and delete what you have already backed up.'],
-      tags: 'large videos storage photos 4k delete space'
+      steps: ['Open Settings → General → iPhone Storage, then tap Photos.', 'If Review Personal Videos appears, open it and delete clips you have already backed up. Otherwise open Photos and delete long videos there.'],
+      tags: 'large videos storage photos 4k delete space', note: 'Empty Recently Deleted after you delete a video to free the space.'
     },
     {
       id: 'clear-safari', cat: 'storage', title: 'Clear Safari data',
       why: 'Cached pages and site data build up over months and are safe to remove.',
-      steps: ['Open Settings → Safari → Clear History and Website Data.', 'Choose Clear History and Data.'],
+      steps: ['Open Settings → Apps → Safari → Clear History and Website Data.', 'Choose the time range, then tap Clear History.'],
       tags: 'safari cache clear history storage website data', note: 'This signs you out of websites and clears history. Save any open tabs you need first.'
     },
     {
@@ -132,13 +132,13 @@
     {
       id: 'clear-messages', cat: 'storage', title: 'Clear large message attachments',
       why: 'Photos and videos in group chats can hide several gigabytes.',
-      steps: ['Open Settings → General → iPhone Storage → Messages.', 'Tap Review Large Attachments and delete what you no longer need.'],
+      steps: ['Open Messages, open a conversation, then tap the contact or group icon.', 'Tap Photos, then Edit → Select. Choose the attachments and tap Delete. To remove old messages automatically, use Settings → Apps → Messages → Keep Messages.'],
       tags: 'messages attachments storage photos videos clear'
     },
     {
       id: 'delete-voicemail', cat: 'storage', title: 'Delete old voicemails',
       why: 'Saved voicemails stay on the phone until you remove them.',
-      steps: ['Open the Phone app → Voicemail.', 'Tap Edit, select old messages, then Delete.'],
+      steps: ['Open Phone. In the Classic layout tap Voicemail; in the Unified layout tap Calls → Filter → Voicemails.', 'Open a message, then tap Delete. Use Deleted Messages to recover one.'],
       tags: 'voicemail delete storage phone'
     },
 
@@ -158,49 +158,49 @@
     {
       id: 'optimise-photos', cat: 'photos', title: 'Keep full photos in iCloud only',
       why: 'Optimise iPhone Storage keeps small previews on the phone and downloads the original when needed.',
-      steps: ['Open Settings → Photos.', 'Turn on iCloud Photos, then choose Optimise iPhone Storage.'],
+      steps: ['Open Settings → [your name] → iCloud → Photos, then turn on Sync this iPhone.', 'On iOS 27 or later, tap iPhone Storage, then turn on Optimize iPhone Storage. On iOS 26 and earlier, choose Optimize Storage on the same screen.'],
       tags: 'icloud photos optimise storage originals space'
     },
     {
       id: 'find-duplicates', cat: 'photos', title: 'Merge duplicate photos',
       why: 'The Photos app finds identical shots and lets you keep one copy.',
-      steps: ['Open Photos → Utilities → Duplicates.', 'Tap Merge, or select the sets and choose Merge.'],
+      steps: ['Open Photos → Collections, then swipe up to Utilities.', 'Tap Duplicates, then Merge. Select several sets to merge them together.'],
       tags: 'duplicates photos merge clean library', note: 'Duplicates needs iOS 16 or later.'
     },
     {
       id: 'hide-photo', cat: 'photos', title: 'Hide a photo from the main library',
       why: 'Hidden photos leave the timeline and normal albums without deleting the file.',
-      steps: ['Open the photo, then tap Share.', 'Choose Hide, then confirm.'],
+      steps: ['Open Photos and touch and hold the photo.', 'Tap Hide, then confirm. Find it later under Collections → Utilities → Hidden.'],
       tags: 'hide photo private album library'
     },
     {
       id: 'lock-hidden', cat: 'photos', title: 'Lock the Hidden album',
       why: 'Without this, anyone holding the unlocked phone can open the Hidden album.',
-      steps: ['Open Settings → Photos.', 'Turn on Use Face ID for the Hidden and Recently Deleted albums.'],
+      steps: ['Open Settings → Apps → Photos.', 'Turn on Use Face ID. This locks the Hidden and Recently Deleted albums.'],
       tags: 'hidden album lock face id private photos'
     },
     {
       id: 'copy-edits', cat: 'photos', title: 'Copy an edit to other photos',
       why: 'Match the look of a whole set without editing each photo by hand.',
-      steps: ['Open an edited photo → More (…) → Copy Edits.', 'Open another photo → More (…) → Paste Edits.'],
+      steps: ['Open an edited photo, tap More (…) → Copy Edits, then tap Copy.', 'Select photos in the library, tap More (…) → Paste Edits.'],
       tags: 'copy edits photo filter batch look'
     },
     {
       id: 'trim-video', cat: 'photos', title: 'Trim a video without an app',
       why: 'The Photos editor cuts the start and end and saves a new clip.',
-      steps: ['Open the video → Edit.', 'Drag the yellow handles, then tap Done → Save as New Clip.'],
+      steps: ['Open the video → Edit, then drag the ends of the timeline.', 'Tap Done → Save Video as New Clip. Save Video replaces the original instead.'],
       tags: 'trim video cut clip editor photos'
     },
     {
       id: 'memory-movie', cat: 'photos', title: 'Make a Memory movie',
       why: 'Photos builds a short film with music from a place, person or event.',
-      steps: ['Open Photos → Albums → Memories.', 'Open a memory and tap Play, or tap More to edit it.'],
+      steps: ['Open Photos → Collections, then tap Memories.', 'Open a memory and tap Play. Tap More to edit or share it.'],
       tags: 'memory movie slideshow photos music video'
     },
     {
       id: 'heic-jpeg', cat: 'photos', title: 'Send JPEG instead of HEIC',
       why: 'Windows PCs and some websites cannot open HEIC. Automatic transfer converts it for you.',
-      steps: ['Open Settings → Photos.', 'Scroll to Transfer to Mac or PC and choose Automatic.'],
+      steps: ['Open Settings → Apps → Photos.', 'Scroll to Transfer to Mac or PC and choose Automatic. Keep Originals stops the conversion.'],
       tags: 'heic jpeg convert windows compatibility photos transfer'
     },
 
@@ -250,7 +250,7 @@
     {
       id: 'passkeys', cat: 'privacy', title: 'Sign in with a passkey',
       why: 'A passkey replaces the password with Face ID and cannot be phished.',
-      steps: ['On a site that offers passkeys, tap Sign in with a passkey.', 'Confirm with Face ID and save it in Settings → Passwords.'],
+      steps: ['On a site that offers passkeys, tap Sign in with a passkey.', 'Confirm with Face ID. Find and manage it in the Passwords app under Passkeys.'],
       tags: 'passkey password face id sign in security'
     },
     {
@@ -262,7 +262,7 @@
     {
       id: 'password-checkup', cat: 'privacy', title: 'Fix leaked passwords',
       why: 'iPhone checks saved logins against known data leaks and flags reused passwords.',
-      steps: ['Open Settings → Passwords.', 'Tap Security Recommendations and change every flagged password.'],
+      steps: ['Open the Passwords app, then tap Security.', 'Open each flagged account and change the password on the site or in the app.'],
       tags: 'passwords leaked security recommendations change'
     },
 
@@ -276,7 +276,7 @@
     {
       id: 'wifi-password', cat: 'network', title: 'See a saved Wi-Fi password',
       why: 'You can read and copy the password for a network the phone already joined.',
-      steps: ['Open Settings → Wi-Fi.', 'Tap the info button next to the network, then tap Password and use Face ID.'],
+      steps: ['Open the Passwords app, then tap Wi-Fi.', 'Tap the network, tap the Password field, then use Face ID. Tap Copy Password to copy it.'],
       tags: 'wifi password show saved network reveal'
     },
     {
@@ -288,7 +288,7 @@
     {
       id: 'low-data', cat: 'network', title: 'Use Low Data Mode',
       why: 'It pauses background downloads and automatic updates on a metered connection.',
-      steps: ['Open Settings → Cellular → your SIM → Data Mode.', 'Choose Low Data Mode. For Wi-Fi, open the network info and turn it on there.'],
+      steps: ['Open Settings → Cellular → Cellular Data Options.', 'Tap Data Mode → Low Data Mode. For Wi-Fi, open the network info and turn on Low Data Mode there.'],
       tags: 'low data mode cellular roaming save data'
     },
     {
@@ -298,10 +298,10 @@
       tags: 'cellular data apps usage limit mobile'
     },
     {
-      id: 'wifi-assist', cat: 'network', title: 'Turn off Wi-Fi Assist',
-      why: 'Wi-Fi Assist switches to mobile data when Wi-Fi is weak, which can use data without warning.',
-      steps: ['Open Settings → Cellular.', 'Scroll to the bottom and turn off Wi-Fi Assist.'],
-      tags: 'wifi assist mobile data weak signal'
+      id: 'wifi-assist', cat: 'network', title: 'Stop Wi-Fi using mobile data',
+      why: 'Connectivity Assist switches to mobile data when Wi-Fi is weak, which can use data without warning.',
+      steps: ['Open Settings → Wi-Fi and scroll down.', 'Turn off Connectivity Assist. On iOS 26 and earlier, turn off Wi-Fi Assist at the bottom of Settings → Cellular.'],
+      tags: 'wifi assist connectivity assist mobile data weak signal'
     },
     {
       id: 'private-wifi', cat: 'network', title: 'Use a private Wi-Fi address',
@@ -312,7 +312,7 @@
     {
       id: '5g-auto', cat: 'network', title: 'Set 5G to Auto',
       why: '5G Auto drops to LTE when 5G adds no speed, which saves battery.',
-      steps: ['Open Settings → Cellular → your SIM → Voice & Data.', 'Choose 5G Auto.'],
+      steps: ['Open Settings → Cellular → Cellular Data Options.', 'Tap Voice & Data, then choose 5G Auto.'],
       tags: '5g auto lte battery cellular data'
     },
     {
@@ -350,7 +350,7 @@
     {
       id: 'proraw', cat: 'camera', title: 'Shoot Apple ProRAW',
       why: 'ProRAW keeps more data for editing in apps such as Photos or Lightroom.',
-      steps: ['Open Settings → Camera → Formats.', 'Turn on Apple ProRAW, then tap RAW in Camera.'],
+      steps: ['Open Settings → Camera → Formats, then turn on ProRAW & Resolution Control (or Resolution Control on some models).', 'Open Camera, tap the Camera Controls button, then Format and choose RAW.'],
       tags: 'proraw raw camera editing pro iphone', note: 'ProRAW is only on Pro models and each photo is much larger.'
     },
     {
@@ -394,7 +394,7 @@
     {
       id: 'larger-text', cat: 'access', title: 'Make text larger',
       why: 'You can enlarge text without changing the display zoom or breaking layouts.',
-      steps: ['Open Settings → Display & Brightness → Text Size.', 'Drag the slider, or turn on Larger Accessibility Sizes.'],
+      steps: ['Open Settings → Appearance → Text Size.', 'Drag the slider. For more sizes, open Accessibility → Display & Text Size → Larger Text.'],
       tags: 'text size larger font read accessibility'
     },
     {
@@ -418,7 +418,7 @@
     {
       id: 'sound-recognition', cat: 'access', title: 'Get alerts for sounds',
       why: 'The phone can vibrate and show an alert for a doorbell, alarm, baby or smoke alarm.',
-      steps: ['Open Settings → Accessibility → Sound Recognition.', 'Turn it on and choose the sounds you need.'],
+      steps: ['Open Settings → Accessibility → Sound & Name Recognition.', 'Tap Sound Recognition, turn it on, then choose Sounds.'],
       tags: 'sound recognition deaf alert doorbell alarm accessibility'
     },
     {
@@ -486,7 +486,7 @@
     {
       id: 'share-folder', cat: 'backup', title: 'Share a folder from Files',
       why: 'You can send a whole folder without a third-party app.',
-      steps: ['Open Files and touch and hold the folder.', 'Tap Share, then choose AirDrop, Messages or Mail.'],
+      steps: ['Open Files and touch and hold the folder.', 'Tap Share → Send a Copy, then choose AirDrop, Messages or Mail.'],
       tags: 'files folder share airdrop send'
     },
     {
@@ -498,13 +498,13 @@
     {
       id: 'recover-photos', cat: 'backup', title: 'Recover deleted photos',
       why: 'Deleted photos stay in Recently Deleted for about 30 days.',
-      steps: ['Open Photos → Albums → Recently Deleted.', 'Select the photos, then tap Recover.'],
+      steps: ['Open Photos → Collections, then swipe up to Utilities.', 'Tap Recently Deleted → View Album, then unlock with Face ID. Select the photos, tap More, then Recover.'],
       tags: 'recover deleted photos recently deleted restore'
     },
     {
       id: 'icloud-storage', cat: 'backup', title: 'Check what uses iCloud storage',
       why: 'Backups, photos and mail can each fill the free 5 GB.',
-      steps: ['Open Settings → [your name] → iCloud → Manage Account Storage.', 'Open the largest category and remove what you do not need.'],
+      steps: ['Open Settings → [your name] → iCloud → Storage (or Manage Account Storage).', 'Open the largest category and remove what you do not need.'],
       tags: 'icloud storage full 5gb manage backup photos'
     },
     {
@@ -534,10 +534,10 @@
       tags: 'standby charger clock nightstand widget', note: 'StandBy needs iOS 17 or later.'
     },
     {
-      id: 'spotlight-convert', cat: 'everyday', title: 'Convert units in Spotlight',
-      why: 'Search does maths and unit conversion before you open an app.',
-      steps: ['Swipe down on the Home Screen to open Search.', 'Type a sum or a conversion, such as 12 kg to lb.'],
-      tags: 'spotlight search convert units maths calculator'
+      id: 'spotlight-convert', cat: 'everyday', title: 'Convert units in Calculator',
+      why: 'Calculator converts length, weight, temperature, currency and more without a web search.',
+      steps: ['Open Calculator, tap the Change Mode button, then choose Convert.', 'Pick the units, then enter a value. Tap the Swap Units button to reverse it.'],
+      tags: 'calculator convert units currency temperature weight'
     },
     {
       id: 'keyboard-trackpad', cat: 'everyday', title: 'Move the cursor with the keyboard',
@@ -560,13 +560,13 @@
     {
       id: 'copy-video-text', cat: 'everyday', title: 'Copy text from a paused video',
       why: 'Live Text works on video frames, so a recipe or code can be copied.',
-      steps: ['Pause the video on the text.', 'Tap the text, select it, then tap Copy.'],
+      steps: ['Pause the video on the text.', 'Tap the Detect Text button, select the words, then tap Copy.'],
       tags: 'copy text video live text pause frame'
     },
     {
       id: 'math-notes', cat: 'everyday', title: 'Solve maths in Notes',
       why: 'Math Notes evaluates typed equations and graphs them.',
-      steps: ['Open Calculator, tap the calculator icon, then Math Notes.', 'Type an equation with = and edit a value to update the answer.'],
+      steps: ['Open Calculator, tap the Change Mode button, then choose Math Notes.', 'Type an equation with = and edit a value to update the answer.'],
       tags: 'math notes calculator graph equation', note: 'Math Notes needs iOS 18 or later.'
     },
     {
@@ -634,7 +634,7 @@
     {
       id: 'install-troubleshoot', cat: 'apps', title: 'Fix an app that will not install',
       why: 'Most install failures come from an expired certificate or an untrusted enterprise profile.',
-      steps: ['Check the certificate expiry in Certificates, then re-sign the app.', 'For an enterprise build, open Settings → General → VPN & Device Management and trust the developer.'],
+      steps: ['Check the certificate expiry in Certificates, then re-sign the app.', 'For an enterprise build, open Settings → General → VPN & Device Management, tap the developer, then tap Allow & Restart.'],
       tags: 'install failed untrusted enterprise profile certificate fix', route: 'docs'
     }
   ];

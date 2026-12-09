@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T20:17:40.144Z
+Generated: 2026-12-09T20:52:01.079Z
 
 .cloud-attachments/
   .gitignore
@@ -92,6 +92,7 @@ desktop/
     bin/
       README.md
       THIRD-PARTY.md
+  check-asar-toolkit.mjs
   main.js
   package-lock.json
   package.json
@@ -177,6 +178,7 @@ pcanywhere/
       panel.ts
       qr.ts
       rtp.ts
+      screen.ts
       server.ts
       setup.ts
       stream.ts
@@ -237,6 +239,7 @@ pcanywhere/
       check-counters.mjs
     src/
       components/
+        AccessOff.tsx
         Icon.tsx
         LiveCounter.tsx
         ShareRow.tsx
