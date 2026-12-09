@@ -110,12 +110,12 @@
     },
 
     ensureCert(job) {
-      const cert = A.certs.active();
-      /* A linked signer with its own pool means the user uploads only an IPA. */
-      if (A.settings().usePool || (!cert && A.apiBase())) {
-        if (!A.apiBase()) { A.toast('The signer pool needs a signing server', 'warn'); return null; }
-        return { id: '__pool__', label: 'Signer pool (auto)' };
+      if (A.settings().usePool && !A.apiBase()) {
+        A.toast('The signer pool needs a signing server', 'warn');
+        return null;
       }
+      /* A linked signer with its own pool means the user uploads only an IPA. */
+      const cert = A.certs.resolveForSigning();
       if (!cert) {
         job.status = 'needs-cert'; job.note = 'Add a signing certificate';
         A.updateJobRow(job);
@@ -176,7 +176,7 @@
       const displayName = job.displayName || A.settings().displayName || '';
 
       try {
-        if (agent && agent.signIpa) {
+        if (agent && agent.signIpa && cert.id !== '__pool__') {
           const rec = await A.vault.get(cert.id);
           if (!rec || !rec.p12) throw new Error('Certificate key material is not in the vault — re-upload the .p12');
           const password = await A.queue.secretFor(cert);
@@ -264,8 +264,7 @@
     async signAll() {
       const pending = A.state.jobs.filter((j) => j.file && ['ready', 'needs-cert', 'needs-signer', 'failed'].includes(j.status));
       if (!pending.length) { A.toast('Nothing ready to sign', 'warn'); return; }
-      const poolReady = !!A.apiBase() && (A.settings().usePool || !A.state.certs.length);
-      if (!A.certs.active() && !poolReady) { A.toast('Add a signing certificate first', 'warn'); A.go('certs'); return; }
+      if (!A.certs.resolveForSigning()) { A.toast('Add a signing certificate first', 'warn'); A.go('certs'); return; }
       const conc = Math.max(1, Math.min(4, A.settings().concurrency || 2));
       let idx = 0;
       const worker = async () => {
@@ -451,7 +450,7 @@
   /* ───────────────────────── page ───────────────────────── */
   function optionsCard() {
     const s = A.settings();
-    const active = A.certs.active();
+    const active = A.certs.resolveForSigning();
     const poolOpt = A.apiBase()
       ? `<option value="__pool__" ${s.usePool ? 'selected' : ''}>Signer pool — server picks the freshest${A._remoteCerts && A._remoteCerts.length ? ' (' + A._remoteCerts.filter((c) => c.usable !== false).length + ' usable)' : ''}</option>`
       : '';
@@ -469,7 +468,7 @@
               ${certOpts}
               ${poolOpt}
             </select>
-            <div class="hint">${active ? `Using <b>${A.esc(active.label)}</b> · expires ${A.fmtDate(active.expiresAt)}` : 'Add a certificate to enable signing.'}</div>
+            <div class="hint">${active ? `Using <b>${A.esc(active.label)}</b> · expires ${A.fmtDate(active.expiresAt)}` : (A.apiBase() ? 'The signer pool will sign; press Sign on a job.' : 'Add a certificate to enable signing.')}</div>
           </div>
           <div class="field"><label class="label">Display name override</label>
             <input class="input" data-opt="displayName" value="${A.esc(s.displayName || '')}" placeholder="Leave blank to keep bundle name"></div>
@@ -487,10 +486,10 @@
   }
 
   function certCard() {
-    const c = A.certs.active();
+    const c = A.certs.resolveForSigning();
     return card({
       title: 'Certificate',
-      sub: c ? 'Loaded from the vault' : 'Nothing loaded',
+      sub: c ? (c.pooled ? 'From the signer pool' : 'Loaded from the vault') : 'Nothing loaded',
       actions: `<button class="btn btn-sm btn-ghost" data-act="certs">${A.icon('key', 14)} Vault</button>`,
       body: c ? `
         <div class="cert" style="padding:12px">

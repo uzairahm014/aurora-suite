@@ -196,7 +196,9 @@
         sub: 'Six source bundles, the unsigned IPA and the Windows portable EXE. The macOS DMG is on the v2.0.0 release.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
-      <div class="notice notice-info mt-14" style="margin-bottom:16px">${A.icon('info', 15)}<div><b>One upload to sign.</b> Drop your <b>.ipa</b> in Signing studio. When the signer pool is on, the signer uses its own Apple certificate, so you do not upload a certificate for each app.</div></div>
+      <div class="notice ${A.settings().signerUrl ? 'notice-info' : 'notice-warn'} mt-14" style="margin-bottom:16px">${A.icon(A.settings().signerUrl ? 'info' : 'alert', 15)}<div>${A.settings().signerUrl
+        ? '<b>One upload to sign.</b> Drop your <b>.ipa</b> in Signing studio. The signer pool uses its own Apple certificate, so you do not upload a certificate for each app.'
+        : '<b>Signing is off on this deployment.</b> Drop your <b>.ipa</b> after you set <span class="mono">SIGNER_URL</span> and add one certificate to the signer pool. Until then <span class="mono">/api/sign</span> returns 503; Aurora never fakes a signature.'}</div></div>
       <div id="built-host"></div>
       <div class="grid g-3">
         ${cards.map((c) => `<section class="card pad hover">

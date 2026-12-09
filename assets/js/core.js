@@ -384,14 +384,22 @@
     },
     active() {
       const s = A.settings();
-      if (s.usePool && A.apiBase()) {
-        return { id: '__pool__', label: 'Signer pool (auto)', teamId: 'signer', expiresAt: null, hasFiles: false, pooled: true };
-      }
+      if (s.usePool && A.apiBase()) return A.certs.pool();
       if (s.activeCertId) {
         const c = A.certs.byId(s.activeCertId);
         if (A.certs.healthy(c)) return c;
       }
       return A.certs.sorted().find((c) => A.certs.healthy(c)) || null;
+    },
+    pool() {
+      return { id: '__pool__', label: 'Signer pool (auto)', teamId: 'signer', expiresAt: null, hasFiles: false, pooled: true };
+    },
+    /* One rule for every sign entry point: the vault cert, the selected pool,
+       or the pool when a signer is linked and no local cert exists. */
+    resolveForSigning() {
+      const cert = A.certs.active();
+      if (cert) return cert;
+      return A.apiBase() ? A.certs.pool() : null;
     },
     add(meta) {
       const c = Object.assign({

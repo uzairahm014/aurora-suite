@@ -29,7 +29,8 @@ covers only the files in the deploy bundle. The bundle serves the unsigned IPA
 and the portable EXE directly; the 100 MB DMG is release-only.
 
 The repository is public, so every release asset downloads without a GitHub
-account. The release files are the same bytes as the live downloads.
+account. Each file that appears in both places has the same bytes; the DMG is
+release-only.
 
 On 9 December 2026 all 12 assets were downloaded from the release into one
 folder and checked: 11/11 lines returned `OK`. The live IPA and the release IPA

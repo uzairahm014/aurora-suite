@@ -152,7 +152,6 @@ const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aur
 /* The live site serves the IPA and the Windows portable EXE, so a user can
    download both without a GitHub account. The 100 MB DMG stays out: it would
    push the deploy over the 100 MB Hobby upload limit. */
-const deployIpa = builtArtifacts.find((n) => n.endsWith('.ipa')) || null;
 const deployBuilt = builtArtifacts.filter((n) => n.endsWith('.ipa') || /-Portable-.*\.exe$/i.test(n));
 const deployFiles = bundleFiles.concat(deployBuilt);
 const deployBytes = deployFiles.reduce((n, f) => n + fs.statSync(path.join(dl, f)).size, 0);
@@ -181,7 +180,7 @@ fs.copyFileSync(path.join(root, 'deploy/package.json'), path.join(stage, 'packag
 for (const d of ['assets', 'catalog', 'api', 'lib']) {
   fs.cpSync(path.join(root, d), path.join(stage, d), { recursive: true });
 }
-/* Binaries stay out of the deploy bundle: it holds the source ZIPs and docs only. */
+/* The deploy bundle carries the source ZIPs, docs and the built files the site serves. */
 fs.mkdirSync(path.join(stage, 'downloads', 'Aurora'), { recursive: true });
 for (const n of deployFiles) {
   fs.copyFileSync(path.join(dl, n), path.join(stage, 'downloads', 'Aurora', n));

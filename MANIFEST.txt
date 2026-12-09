@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T08:19:11.022Z
+Generated: 2026-12-09T08:30:33.383Z
 
 .cloud-attachments/
   .gitignore
@@ -109,10 +109,34 @@ pcanywhere/
   docs/
   host/
     helper/
+      InputHelper.cs
+      PCAnywhere.Helper.exe
     installer/
     scripts/
     src/
+      apps.ts
+      auth.ts
+      certs.ts
+      config.ts
+      consoles.ts
+      ffmpeg.ts
+      files.ts
+      helper.ts
+      index.ts
+      logger.ts
+      network.ts
+      panel.ts
+      qr.ts
+      rtp.ts
+      server.ts
+      setup.ts
+      stream.ts
+      system.ts
+      terminal.ts
+      util.ts
+      webrtc.ts
     test/
+    package-lock.json
     package.json
     tsconfig.json
   scripts/
