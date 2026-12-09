@@ -36,13 +36,6 @@ jobs:
             mingw-w64-ucrt-x86_64-idevicerestore
             mingw-w64-ucrt-x86_64-ideviceinstaller
 
-      - name: Debug MSYS2 layout
-        shell: pwsh
-        run: |
-          $msys = Join-Path $env:RUNNER_TEMP 'setup-msys2\msys2.cmd'
-          Get-Content $msys -TotalCount 30
-          & $msys -c "echo ROOT=`$(cygpath -w /); echo PREFIX=`$MINGW_PREFIX; echo PATH=`$PATH; pacman -Q mingw-w64-ucrt-x86_64-idevicerestore; ls -la /ucrt64/bin 2>&1 | head -20; ls -la /ucrt64/bin/idevicerestore.exe 2>&1; ls -la /mingw64/bin/idevicerestore.exe 2>&1"
-
       - name: Bundle the USB tools and DLLs
         shell: pwsh
         env:
@@ -51,7 +44,7 @@ jobs:
           $exe = $null
           foreach ($root in @($env:RUNNER_TEMP, 'C:\msys64')) {
             if (-not (Test-Path $root)) { continue }
-            $exe = Get-ChildItem -Path $root -Recurse -Filter idevicerestore.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            $exe = Get-ChildItem -Path $root -Recurse -Filter '*idevicerestore.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($exe) { break }
           }
           if (-not $exe) { throw 'idevicerestore.exe was not found after the MSYS2 install' }
@@ -59,10 +52,12 @@ jobs:
           Write-Host "Tools at $src"
           $dest = Join-Path $env:GITHUB_WORKSPACE 'desktop\resources\bin'
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          # MSYS2 prefixes these binaries with the target triplet.
           foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
-            $exe = Join-Path $src "$t.exe"
-            if (-not (Test-Path $exe)) { throw "Missing $exe" }
-            Copy-Item $exe $dest -Force
+            $found = Get-ChildItem $src -Filter "*$t.exe" | Sort-Object Name | Select-Object -First 1
+            if (-not $found) { throw "Missing $t.exe in $src" }
+            Copy-Item $found.FullName (Join-Path $dest "$t.exe") -Force
+            Write-Host "$t.exe <- $($found.Name)"
           }
           # Copy the whole runtime set. It is small and avoids guessing ldd paths.
           Get-ChildItem $src -Filter *.dll | Copy-Item -Destination $dest -Force
