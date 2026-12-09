@@ -35,6 +35,13 @@ jobs:
             mingw-w64-ucrt-x86_64-idevicerestore
             mingw-w64-ucrt-x86_64-ideviceinstaller
 
+      - name: Debug MSYS2 layout
+        shell: pwsh
+        run: |
+          $msys = Join-Path $env:RUNNER_TEMP 'setup-msys2\msys2.cmd'
+          Get-Content $msys -TotalCount 30
+          & $msys -c "echo ROOT=`$(cygpath -w /); echo PREFIX=`$MINGW_PREFIX; echo PATH=`$PATH; pacman -Q mingw-w64-ucrt-x86_64-idevicerestore; ls -la /ucrt64/bin 2>&1 | head -20; ls -la /ucrt64/bin/idevicerestore.exe 2>&1; ls -la /mingw64/bin/idevicerestore.exe 2>&1"
+
       - name: Bundle the USB tools and DLLs
         shell: pwsh
         env:
