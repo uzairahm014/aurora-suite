@@ -41,7 +41,13 @@ function createWindow() {
   if (isDev) win.webContents.openDevTools({ mode: 'detach' });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  if (process.argv.includes('--smoke-test')) {
+    const tools = await which('idevicerestore').catch(() => false);
+    console.log(`SMOKE_OK electron=${process.versions.electron} node=${process.versions.node} tools=${tools}`);
+    app.exit(tools ? 0 : 1);
+    return;
+  }
   createWindow();
   startCertWatch();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

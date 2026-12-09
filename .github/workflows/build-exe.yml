@@ -26,6 +26,7 @@ jobs:
           node scripts/package.mjs
 
       - name: Install USB restore tools (LGPL)
+        id: msys2
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -35,19 +36,27 @@ jobs:
             mingw-w64-ucrt-x86_64-ideviceinstaller
 
       - name: Bundle the USB tools and DLLs
-        shell: msys2 {0}
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: |
-          set -e
-          DEST="$GITHUB_WORKSPACE/desktop/resources/bin"
-          mkdir -p "$DEST"
-          for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
-            cp "/ucrt64/bin/$t.exe" "$DEST/"
-          done
-          for t in idevicerestore ideviceinstaller idevice_id ideviceinfo; do
-            ldd "/ucrt64/bin/$t.exe" || true
-          done | awk '/=> \// {print $3}' | sort -u | while read -r d; do cp "$d" "$DEST/"; done
-          cp /etc/ssl/certs/ca-bundle.crt "$DEST/" 2>/dev/null || cp /ucrt64/etc/ssl/certs/ca-bundle.crt "$DEST/"
-          echo "bundled $(ls -1 "$DEST" | wc -l) files"
+          $loc = $env:MSYS2_LOCATION
+          if (-not $loc) { $loc = 'C:\msys64' }
+          $src = Join-Path $loc 'ucrt64\bin'
+          $dest = Join-Path $env:GITHUB_WORKSPACE 'desktop\resources\bin'
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Write-Host "MSYS2 at $loc"
+          foreach ($t in 'idevicerestore','ideviceinstaller','idevice_id','ideviceinfo') {
+            $exe = Join-Path $src "$t.exe"
+            if (-not (Test-Path $exe)) { throw "Missing $exe" }
+            Copy-Item $exe $dest -Force
+          }
+          # Copy the whole runtime set. It is small and avoids guessing ldd paths.
+          Get-ChildItem $src -Filter *.dll | Copy-Item -Destination $dest -Force
+          $ca = Join-Path $loc 'etc\ssl\certs\ca-bundle.crt'
+          if (-not (Test-Path $ca)) { $ca = Join-Path $loc 'ucrt64\etc\ssl\certs\ca-bundle.crt' }
+          if (Test-Path $ca) { Copy-Item $ca $dest -Force }
+          Write-Host ('Bundled ' + (Get-ChildItem $dest -File | Measure-Object).Count + ' USB files')
 
       - name: Stage web UI into the agent
         shell: pwsh
