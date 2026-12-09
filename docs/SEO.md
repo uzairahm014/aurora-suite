@@ -1,6 +1,6 @@
 # Search visibility
 
-Aurora has five public pages:
+Aurora has six public pages:
 
 | Page | Main search intent |
 | --- | --- |
@@ -8,6 +8,7 @@ Aurora has five public pages:
 | `/ios-signing.html` | sign IPA, install IPA, certificate, mobileprovision, UDID |
 | `/transfer-media.html` | transfer photos from iPhone, import videos, media quality |
 | `/flash-ios.html` | flash iPhone, restore IPSW, Apple-signed firmware |
+| `/iphone-tools.html` | iPhone tips, battery health, free storage, Wi-Fi help, iPhone 100 |
 | `/guides.html` | Aurora guides and feature finder |
 
 Each page has a unique title, description, canonical URL, Open Graph tags,
@@ -19,9 +20,11 @@ the canonical `.html` URLs return 200 directly instead of redirecting.
 ## Files
 
 - `robots.txt` allows the public pages and blocks `/api/`.
-- `sitemap.xml` lists all five pages.
+- `sitemap.xml` lists all six pages.
 - `4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt` is the IndexNow key file.
-- `scripts/indexnow.mjs` submits the five URLs after a deploy.
+- `scripts/indexnow.mjs` submits the six URLs after a deploy.
+- `assets/js/iphone-data.js` is the one list behind the static page and the app.
+- `scripts/build-iphone-page.mjs` rebuilds `iphone-tools.html`; run `npm run build:iphone`.
 - `assets/pages.css` styles the static pages.
 - `index.html` has the live app, `WebSite` and `SoftwareApplication` JSON-LD.
 
@@ -29,7 +32,7 @@ the canonical `.html` URLs return 200 directly instead of redirecting.
 
 1. Check that the pages return 200:
    ```bash
-   for p in / /ios-signing.html /transfer-media.html /flash-ios.html /guides.html /sitemap.xml /robots.txt; do
+   for p in / /ios-signing.html /transfer-media.html /flash-ios.html /iphone-tools.html /guides.html /sitemap.xml /robots.txt; do
      curl -s -o /dev/null -w "$p %{http_code}\n" "https://aurora-suite.vercel.app$p"
    done
    ```

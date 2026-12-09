@@ -174,6 +174,7 @@
   };
   A.reset = function () {
     localStorage.removeItem(KEY);
+    localStorage.removeItem('aurora.iphone100.v1');
     A.state = A.defaults();
     A.save();
   };

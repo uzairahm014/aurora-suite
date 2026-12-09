@@ -9,11 +9,12 @@
   },
   "scripts": {
     "dev": "node dev-server.mjs",
+    "build:iphone": "node scripts/build-iphone-page.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "start": "node dev-server.mjs",
     "signer": "node backend/signer/server.js",
     "studio": "node backend/studio/server.mjs",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/build-iphone-page.mjs && node scripts/package.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0"

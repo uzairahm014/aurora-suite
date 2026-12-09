@@ -10,7 +10,7 @@ const BASE = 'https://' + HOST;
 const key = fs.readFileSync(path.join(process.cwd(), KEY_FILE), 'utf8').trim();
 if (!/^[a-f0-9]{32}$/.test(key)) throw new Error('IndexNow key file is missing or invalid: ' + KEY_FILE);
 
-const urls = ['/', '/ios-signing.html', '/transfer-media.html', '/flash-ios.html', '/guides.html']
+const urls = ['/', '/ios-signing.html', '/transfer-media.html', '/flash-ios.html', '/iphone-tools.html', '/guides.html']
   .map((p) => BASE + p);
 
 const body = {

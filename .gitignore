@@ -13,6 +13,8 @@ backend/signer/data-test/
 desktop/ui/
 desktop/release/
 desktop/resources/bin/*.exe
+desktop/resources/bin/*.dll
+desktop/resources/bin/*.crt
 *.log
 .DS_Store
 .vercel

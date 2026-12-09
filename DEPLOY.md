@@ -7,7 +7,7 @@
 | URL | <https://aurora-suite.vercel.app> |
 | Vercel project | `aurora-suite` |
 | Source | the `aurora-vercel.zip` bundle in this folder |
-| State | App, Studio, catalog, IPSW library, media transfer, downloads, guides and API are live |
+| State | App, Studio, catalog, IPSW library, media transfer, iPhone 100, downloads, guides and API are live |
 | Launch | **All features free until 100,000 people.** The counter is live in Vercel Blob |
 | Signing | Off — no `SIGNER_URL` is set; `/api/sign` returns 503 on purpose |
 | Admin | `ADMIN_USER` and `ADMIN_PASS` are set in Vercel; the pool needs a signer |
@@ -22,11 +22,11 @@ npx vercel deploy --prod --yes
 ```
 
 `aurora-vercel.zip` is the complete deployment bundle. It holds the web app,
-the five searchable guide pages, the IndexNow key file, the API functions, the
+the six searchable pages, the IndexNow key file, the API functions, the
 catalog, the source downloads, the unsigned IPA and the Windows portable EXE. It has no build step and no dev scripts. The live
 Downloads page serves the IPA with an **Unsigned** label and the EXE with a
 **Portable** label, so a user needs no GitHub account. The deployment is about
-93 MB, under Vercel's 100 MB Hobby upload limit. The 100 MB macOS DMG stays on
+under Vercel's 100 MB Hobby upload limit. The 100 MB macOS DMG stays on
 the public v2.0.0 GitHub release with the six source ZIPs, `DEPLOY.md` and
 `SHA256SUMS.txt`.
 
@@ -54,7 +54,8 @@ the public v2.0.0 GitHub release with the six source ZIPs, `DEPLOY.md` and
 ## Search files
 
 The public pages are `/ios-signing.html`, `/transfer-media.html`,
-`/flash-ios.html` and `/guides.html`. `sitemap.xml` lists all five URLs.
+`/flash-ios.html`, `/iphone-tools.html` and `/guides.html`. `sitemap.xml` lists
+all six URLs including the app root.
 `robots.txt` allows them and blocks `/api/`. Every page has a canonical URL and
 JSON-LD. The root `index.html` has `WebSite` and `SoftwareApplication` data.
 

@@ -52,6 +52,7 @@ DEPLOY.md                  Vercel steps, env vars and limits
 npm run dev                          # http://127.0.0.1:4173
 npm run signer                       # signing service on :8787
 npm run studio                       # Studio API on :8790
+npm run build:iphone                 # rebuild iphone-tools.html from the list data
 npm run package                      # rebuild every ZIP + checksums
 npm run indexnow                     # submit the public pages after a deploy
 ```
@@ -60,11 +61,12 @@ Then open `http://127.0.0.1:4173/#/studio`, `#/ipsw` or `#/flash`.
 
 ## Search and guides
 
-Search engines get five static pages with visible text and structured data:
+Search engines get six static pages with visible text and structured data:
 
 - `/ios-signing.html` — sign an IPA with your own certificate and install it.
 - `/transfer-media.html` — transfer photos and videos between iPhone and PC.
 - `/flash-ios.html` — restore Apple-signed firmware over USB.
+- `/iphone-tools.html` — 100 practical iPhone fixes with exact menu paths.
 - `/guides.html` — the guide hub and feature finder.
 - `/` — the live app with `WebSite` and `SoftwareApplication` JSON-LD.
 
@@ -72,7 +74,11 @@ Search engines get five static pages with visible text and structured data:
 `npm run indexnow` submit the URLs to Bing, Yandex and other IndexNow engines.
 Google and Bing Search Console still need the owner's account for a sitemap
 submission. The app search also finds pages, guides and apps by words such as
-“sign”, “certificate”, “video”, “flash” or “download”. See `docs/SEO.md`.
+“sign”, “certificate”, “video”, “flash”, “battery” or “download”. See `docs/SEO.md`.
+
+The in-app **iPhone 100** page has the same 100 items, a search box, 10 filters,
+four working calculators, saved progress and links to the matching Aurora tool.
+`npm run build:iphone` rebuilds the static page from `assets/js/iphone-data.js`.
 
 This makes Aurora easy to crawl. No one can guarantee a top search result.
 
