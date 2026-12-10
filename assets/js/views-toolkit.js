@@ -1,4 +1,5 @@
-/* Aurora — iPhone 100: 100 practical fixes, four live calculators and saved progress. */
+/* Aurora — iPhone 250: 250 practical fixes, four live calculators and saved progress.
+   The localStorage key keeps "iphone100" so ticks saved before the 50 new items still load. */
 (function () {
   'use strict';
   const A = window.A;
@@ -12,7 +13,8 @@
     flash: 'Open Flash iOS', docs: 'Read the docs'
   };
 
-  const T = { q: '', cat: 'all', done: {}, calc: {} };
+  const PAGE_SIZE = 24;
+  const T = { q: '', cat: 'all', done: {}, calc: {}, limit: PAGE_SIZE };
   let hostRef = null;
 
   function loadDone() {
@@ -159,16 +161,29 @@
   }
 
   function listHtml() {
-    const rows = D.tools.map((t, i) => ({ t, i })).filter(({ t }) => matches(t));
+    const all = D.tools.map((t, i) => ({ t, i })).filter(({ t }) => matches(t));
+    const filtered = T.q !== '' || T.cat !== 'all';
+    const rows = filtered ? all : all.slice(0, T.limit);
     if (!rows.length) {
       return `<div class="empty" style="grid-column:1/-1">
         <div class="empty-ico">${A.icon('search', 22)}</div>
         <strong>No match</strong>
         <span>Try “battery”, “wifi”, “photos”, “backup” or “sign”.</span>
-        <button class="btn btn-sm mt-10" data-tk-clear>Show all 100</button>
+        <button class="btn btn-sm mt-10" data-tk-clear>Show all ${D.tools.length}</button>
       </div>`;
     }
-    return rows.map(({ t, i }) => toolCard(t, i)).join('');
+    const more = rows.length < all.length
+      ? `<div class="tk-more"><button class="btn" data-tk-more>Show ${Math.min(PAGE_SIZE, all.length - rows.length)} more</button><span>${rows.length} of ${all.length} shown</span></div>`
+      : '';
+    return rows.map(({ t, i }) => toolCard(t, i)).join('') + more;
+  }
+
+  function countText() {
+    const total = D.tools.filter(matches).length;
+    const visible = (T.q || T.cat !== 'all') ? total : Math.min(T.limit, total);
+    return visible === D.tools.length ? 'All ' + D.tools.length + ' items'
+      : visible === total ? total + ' of ' + D.tools.length + ' shown'
+      : visible + ' of ' + total + ' shown';
   }
 
   function refreshList() {
@@ -176,10 +191,7 @@
     const list = hostRef.querySelector('#tk-list');
     const count = hostRef.querySelector('#tk-count');
     if (list) list.innerHTML = listHtml();
-    if (count) {
-      const shown = D.tools.filter(matches).length;
-      count.textContent = shown === D.tools.length ? 'All ' + D.tools.length + ' items' : shown + ' of ' + D.tools.length + ' shown';
-    }
+    if (count) count.textContent = countText();
   }
 
   function refreshAll() {
@@ -198,7 +210,7 @@
     return `<div class="tk-progress">
       ${ring(pct, n + '/' + D.tools.length, 64)}
       <div class="tk-progress-body">
-        <b>${n === 0 ? 'Start with one fix' : n === D.tools.length ? 'All 100 done' : n + ' of 100 done'}</b>
+        <b>${n === 0 ? 'Start with one fix' : n === D.tools.length ? 'All ' + D.tools.length + ' done' : n + ' of ' + D.tools.length + ' done'}</b>
         <span>Progress is saved in this browser only. No account.</span>
         <div class="tk-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
       </div>
@@ -208,8 +220,8 @@
   function viewHtml() {
     return `
       ${head({
-        eyebrow: 'iPhone 100',
-        title: '100 iPhone fixes, one minute each.',
+        eyebrow: 'iPhone 250',
+        title: '250 iPhone fixes, one minute each.',
         sub: 'Every item is a real setting or workflow, with the current menu path, checked against Apple support. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
         actions: `<button class="btn btn-ghost" data-tk-reset>${A.icon('refresh', 15)} Reset progress</button>
                   <button class="btn btn-primary" data-tk-print>${A.icon('download', 15)} Open printable page</button>`
@@ -218,7 +230,7 @@
         <div class="card"><div class="card-body">${progressHtml()}</div></div>
         <div class="card"><div class="card-body tk-count-card">
           <div class="tk-count-big">${D.tools.length}</div>
-          <div><b>practical items</b><span>10 groups of 10 · checked 9 Dec 2026</span></div>
+          <div><b>practical items</b><span>10 groups of 25 · checked 10 Dec 2026</span></div>
         </div></div>
       </div>
       ${card({
@@ -228,12 +240,12 @@
       <section class="card mt-18">
         <div class="card-head"><div>
           <div class="card-title">The list</div>
-          <div class="card-sub" id="tk-count" aria-live="polite">All ${D.tools.length} items</div>
+          <div class="card-sub" id="tk-count" aria-live="polite">${countText()}</div>
         </div></div>
         <div class="card-body">
           <div class="tk-toolbar">
             <div class="searchbox">${A.icon('search', 16)}
-              <input class="input" id="tk-q" type="search" placeholder="Search battery, wifi, photos, backup, sign…" autocomplete="off" value="${A.esc(T.q)}" aria-label="Search the 100 iPhone items">
+              <input class="input" id="tk-q" type="search" placeholder="Search battery, wifi, photos, backup, sign…" autocomplete="off" value="${A.esc(T.q)}" aria-label="Search the 250 iPhone items">
             </div>
             <div class="tk-chips" role="group" aria-label="Filter by category">
               <button class="chip ${T.cat === 'all' ? 'active' : ''}" data-tk-cat="all" aria-pressed="${T.cat === 'all'}">All</button>
@@ -283,6 +295,11 @@
         refreshList();
         return;
       }
+      if (e.target.closest('[data-tk-more]')) {
+        T.limit += PAGE_SIZE;
+        refreshList();
+        return;
+      }
       const go = e.target.closest('[data-tk-go]');
       if (go) { A.go(go.dataset.tkGo); return; }
       const cp = e.target.closest('[data-tk-copy]');
@@ -313,7 +330,7 @@
       }
       if (e.target.closest('[data-tk-reset]')) {
         if (!Object.keys(T.done).length) { A.toast('Progress is already empty', 'info'); return; }
-        A.confirm({ title: 'Reset the 100 list?', body: 'Every tick will be cleared. The items themselves stay.', ok: 'Reset progress', danger: true })
+        A.confirm({ title: 'Reset the ' + D.tools.length + ' list?', body: 'Every tick will be cleared. The items themselves stay.', ok: 'Reset progress', danger: true })
           .then((ok) => { if (!ok) return; T.done = {}; saveDone(); refreshAll(); A.toast('Progress cleared', 'ok'); });
         return;
       }
@@ -342,5 +359,5 @@
     bind();
   };
 
-  A.register('toolkit', { title: 'iPhone 100', render: A.renderToolkit });
+  A.register('toolkit', { title: 'iPhone 250', render: A.renderToolkit });
 })();

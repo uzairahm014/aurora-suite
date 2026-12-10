@@ -108,7 +108,7 @@ One clear post is better than repeated drops.
 - Signing guide: <https://aurora-suite.vercel.app/ios-signing.html>
 - Media guide: <https://aurora-suite.vercel.app/transfer-media.html>
 - Flash guide: <https://aurora-suite.vercel.app/flash-ios.html>
-- iPhone 100: <https://aurora-suite.vercel.app/iphone-tools.html>
+- iPhone 250: <https://aurora-suite.vercel.app/iphone-tools.html>
 - Guide hub: <https://aurora-suite.vercel.app/guides.html>
 - Source: <https://github.com/uzairahm014/aurora-suite>
 - Release: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0>

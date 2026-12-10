@@ -7,7 +7,7 @@
 | URL | <https://aurora-suite.vercel.app> |
 | Vercel project | `aurora-suite` |
 | Source | the `aurora-vercel.zip` bundle in this folder |
-| State | App, Studio, catalog, IPSW library, media transfer, iPhone 100, downloads, guides and API are live |
+| State | App, Studio, catalog, IPSW library, media transfer, iPhone 250, downloads, guides and API are live |
 | Launch | **All features free until 100,000 people.** The counter is live in Vercel Blob |
 | Signing | Off — no `SIGNER_URL` is set; `/api/sign` returns 503 on purpose |
 | Admin | `ADMIN_USER` and `ADMIN_PASS` are set in Vercel; the pool needs a signer |

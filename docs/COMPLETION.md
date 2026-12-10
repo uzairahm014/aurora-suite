@@ -1,7 +1,7 @@
 # Aurora 2.0 — requirement completion report
 
 Target: **iPhone 13 Pro Max · iOS 27 · 120 Hz ProMotion · OLED.**
-Project date: 9 December 2026.
+Project date: 10 December 2026.
 
 Legend:
 
@@ -73,8 +73,8 @@ No item is marked TESTED without a check that actually ran.
 | One count per browser per 30 days | **TESTED** (live) | First Chrome-UA `POST /api/premium/visit` returned `counted:true` and a count in single digits; the second with the cookie returned `counted:false` and the same count. No account, IP or personal data is stored. |
 | Automatic switch at exactly 100,000 | **TESTED** (logic + UI) | `launchState` returns free at 99,999 and `premiumLive:true` at 100,000 only when `paymentsReady` is true. A browser test injected the 100,000 + payment-ready config: Premium nav appeared, ads appeared, the launch strip and card disappeared, transfer dropped to 100 items and the three paid qualities locked. The live counter stayed at 4 because the test mocked the config. |
 | No payment route at 100,000 | **TESTED** (logic) | The server returns `phase:"grace"`, `premiumLive:false`, `freeAccess:true`; nothing locks and the site says why. |
-| iPhone 100 tools | **TESTED** (local browser) | 100 items in 10 groups, 10 per group. The static page holds all 100 as real HTML. Headless Chrome checked the 10 filters, the “wifi” search, four live calculators, the done tick, saved progress, the reset dialog and a route into Media transfer, with no runtime errors. A real iPhone was not used. |
-| Search discovery | **TESTED** (local + live) | Five static guide pages plus the hub return 200 with no redirect and correct canonical URLs. `sitemap.xml` lists all six public URLs; `robots.txt` allows them and blocks `/api/`. Every page has JSON-LD. The IndexNow key is live and the latest submission returned HTTP 200 (accepted, not yet indexed). The app search finds pages, guides, the iPhone 100 list and apps by “sign”, “certificate”, “transfer”, “video”, “flash”, “battery”, “windows”, “download” and “jailbreak”. A top ranking is not guaranteed. |
+| iPhone 250 tools | **TESTED** (local browser) | 250 items in 10 groups, 25 per group. The static page holds all 250 as real HTML. Headless Chrome checked the 10 filters, the “wifi” search, four live calculators, the done tick, saved progress, the reset dialog and a route into Media transfer, with no runtime errors. A real iPhone was not used. |
+| Search discovery | **TESTED** (local + live) | Five static guide pages plus the hub return 200 with no redirect and correct canonical URLs. `sitemap.xml` lists all six public URLs; `robots.txt` allows them and blocks `/api/`. Every page has JSON-LD. The IndexNow key is live and the latest submission returned HTTP 200 (accepted, not yet indexed). The app search finds pages, guides, the iPhone 250 list and apps by “sign”, “certificate”, “transfer”, “video”, “flash”, “battery”, “windows”, “download” and “jailbreak”. A top ranking is not guaranteed. |
 | Card checkout | **BLOCKED** | `STRIPE_SECRET_KEY` is not set, so the live config has `checkout:false`. The Stripe code and licence-key route exist; a real £3 charge was not run. |
 | Ads | **PARTIAL** | The labelled ad strip and AdSense hook are built and shown at the paid phase. They are off during the free launch. No AdSense account or IDs are set, so real ad revenue does not run yet; house ads are labelled “Ad”. |
 | Media transfer at selected quality | **TESTED** (browser UI) | Export/Import tabs, 500 items at launch, all qualities. Photos are re-encoded; videos are copied as the original file. A real iPhone save was not run here. |

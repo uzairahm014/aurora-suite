@@ -66,7 +66,7 @@ Search engines get six static pages with visible text and structured data:
 - `/ios-signing.html` — sign an IPA with your own certificate and install it.
 - `/transfer-media.html` — transfer photos and videos between iPhone and PC.
 - `/flash-ios.html` — restore Apple-signed firmware over USB.
-- `/iphone-tools.html` — 100 practical iPhone fixes with exact menu paths.
+- `/iphone-tools.html` — 250 practical iPhone fixes with exact menu paths.
 - `/guides.html` — the guide hub and feature finder.
 - `/` — the live app with `WebSite` and `SoftwareApplication` JSON-LD.
 
@@ -76,7 +76,7 @@ Google and Bing Search Console still need the owner's account for a sitemap
 submission. The app search also finds pages, guides and apps by words such as
 “sign”, “certificate”, “video”, “flash”, “battery” or “download”. See `docs/SEO.md`.
 
-The in-app **iPhone 100** page has the same 100 items, a search box, 10 filters,
+The in-app **iPhone 250** page has the same 250 items, a search box, 10 filters,
 four working calculators, saved progress and links to the matching Aurora tool.
 `npm run build:iphone` rebuilds the static page from `assets/js/iphone-data.js`.
 

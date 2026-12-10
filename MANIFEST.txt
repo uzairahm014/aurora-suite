@@ -1,9 +1,11 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-09T21:03:23.140Z
+Generated: 2026-12-10T23:26:44.921Z
 
 .cloud-attachments/
   .gitignore
   78b4c5008378ca9d3afed4ac1fc7372ce415cf6c2ea6293ee25a128d7e95c7d9.webp
+  7dbdab5d1955083dd3af4f07bbfe8183ca96545c42e10fded2e27c7b0ac28da6.txt
+  bf4e3e974b58166a3a60ab0c8a39c48e3148e3dbb36e0dbd17406b12c025bec0.webp
   bf694ae0968960cebdf4544797b731d3e97105a18d3bc03b3e8fe0862f114fee.txt
 .github/
   workflows/
@@ -149,6 +151,9 @@ pcanywhere/
     shot-home-live.png
     shot-live-counter.png
     shot-live-download.png
+    shot-phone-keys.png
+    shot-phone-live.png
+    shot-phone-tools.png
     shot-share-row.png
     TESTING.md
   host/
@@ -175,6 +180,7 @@ pcanywhere/
       logger.ts
       network.ts
       panel.ts
+      pc.ts
       qr.ts
       rtp.ts
       screen.ts
@@ -241,6 +247,7 @@ pcanywhere/
         AccessOff.tsx
         Icon.tsx
         LiveCounter.tsx
+        PcTools.tsx
         ShareRow.tsx
         Sheet.tsx
         Viewer.tsx

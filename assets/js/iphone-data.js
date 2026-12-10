@@ -1,4 +1,4 @@
-/* Aurora — 100 practical iPhone tools and fixes.
+/* Aurora — 250 practical iPhone tools and fixes.
    One source for the in-app toolkit and the static iphone-tools.html page.
    Menu names vary by model and iOS version. Model-specific items say so. */
 (function () {
@@ -79,6 +79,106 @@
       steps: ['Take off a thick case and keep the phone out of direct sun.', 'Stop charging if the phone feels hot, and never charge it under a pillow.'],
       tags: 'heat charging battery case sun temperature'
     },
+    {
+      id: 'battery-percentage', cat: 'battery', title: 'Show the battery percentage',
+      why: 'The number in the status bar shows the exact charge instead of a rough icon.',
+      steps: ['Open Settings → Battery.', 'Turn on Battery Percentage. On Face ID models the number sits inside the battery icon.'],
+      tags: 'battery percentage status bar number show'
+    },
+    {
+      id: 'charge-now', cat: 'battery', title: 'Charge to full before a trip',
+      why: 'Optimised Battery Charging can hold at 80%. You can override it for one charge without turning it off.',
+      steps: ['Leave the phone on the charger until the Lock Screen shows the charging notice.', 'Touch and hold that notice, then tap Charge Now. Settings → Battery also shows Resume Charging while charging is on hold.'],
+      tags: 'charge now full trip optimised battery charging override 80',
+      note: 'The option appears only while charging is on hold.'
+    },
+    {
+      id: 'clean-energy', cat: 'battery', title: 'Use Clean Energy Charging',
+      why: 'In the U.S., the phone waits for cleaner electricity before it charges, which can lower its carbon use.',
+      steps: ['On iPhone 15 or later: Settings → Battery → Charging. On iPhone 14 or earlier: Settings → Battery → Battery Health & Charging.', 'Check that Clean Energy Charging is on. If charging is on hold, tap Resume Charging in Settings → Battery.'],
+      tags: 'clean energy charging carbon us environment battery',
+      note: 'Clean Energy Charging is available only in the United States and is on by default. It needs Location Services and System Customization.'
+    },
+    {
+      id: 'low-power-automation', cat: 'battery', title: 'Turn on Low Power Mode at 20%',
+      why: 'An automation switches it on before the battery gets low, without you noticing the phone.',
+      steps: ['Open Shortcuts → Automation → + (or New Automation).', 'Choose Battery Level → Is Below 20% → Run Immediately, then add the Set Low Power Mode action and turn it on.'],
+      tags: 'low power automation shortcuts 20 percent battery save',
+      note: 'Shortcuts asks for permission the first time the automation runs.'
+    },
+    {
+      id: 'batteries-widget', cat: 'battery', title: 'See the battery level of your accessories',
+      why: 'One widget shows the charge left on the iPhone, Apple Watch and AirPods, so nothing dies without warning.',
+      steps: ['Touch and hold an empty part of the Home Screen until the icons move.', 'Tap Edit → Add Widget, choose Batteries, then tap Add Widget.'],
+      tags: 'batteries widget airpods watch battery level home screen',
+      note: 'Accessories appear only when they are paired and nearby.'
+    },
+    {
+      id: 'auto-lock', cat: 'battery', title: 'Lock the screen sooner',
+      why: 'A shorter Auto-Lock turns the screen off before it wastes power in your hand or pocket.',
+      steps: ['Open Settings → Display & Brightness → Auto-Lock.', 'Choose 30 Seconds or 1 Minute.'],
+      tags: 'auto lock screen timeout battery 30 seconds'
+    },
+    {
+      id: 'auto-brightness', cat: 'battery', title: 'Keep Auto-Brightness on',
+      why: 'The phone dims the screen in dark rooms and brightens it in sun, which saves power.',
+      steps: ['Open Settings → Accessibility → Display & Text Size.', 'Turn on Auto-Brightness.'],
+      tags: 'auto brightness screen battery display sensor'
+    },
+    {
+      id: 'photos-autoplay', cat: 'battery', title: 'Stop videos auto-playing in Photos',
+      why: 'Videos that start by themselves use power and data while you scroll.',
+      steps: ['Open Settings → Apps → Photos.', 'Turn off Auto-Play Videos and Live Photos. On iOS 17 and earlier, use Settings → Photos.'],
+      tags: 'photos autoplay videos battery data scroll'
+    },
+    {
+      id: 'limit-frame-rate', cat: 'battery', title: 'Limit the screen to 60 Hz',
+      why: 'ProMotion can run at 120 Hz. Limiting it to 60 Hz makes the battery last longer on Pro models.',
+      steps: ['Open Settings → Accessibility → Motion.', 'Turn on Limit Frame Rate.'],
+      tags: 'promotion 120hz 60hz frame rate battery pro',
+      note: 'This setting appears only on iPhone models with a 120 Hz display.'
+    },
+    {
+      id: 'always-on-off', cat: 'battery', title: 'Turn off Always On Display',
+      why: 'A dimmed Lock Screen still lights the display all day. Turning it off saves battery on supported models.',
+      steps: ['Open Settings → Display & Brightness.', 'Tap Always On Display, then turn off Always On Display.'],
+      tags: 'always on display battery lock screen dim',
+      note: 'Always On Display is on iPhone 14 Pro and later Pro models, iPhone 17, iPhone Air and iPhone Duo. iPhone Air starts with it off.'
+    },
+
+    {
+      id: 'adaptive-power', cat: 'battery', title: 'Let iOS adapt the power use',
+      why: 'Adaptive Power makes small changes to background work when the phone expects a long day.',
+      steps: ['Open Settings → Battery.', 'Tap Power Mode, then turn on Adaptive Power. Turn on Low Power Mode instead for a fixed saving.'],
+      tags: 'adaptive power mode battery automatic save',
+      note: 'Adaptive Power needs iOS 26 or later and an iPhone 15 Pro or later. It does not replace Low Power Mode.'
+    },
+    {
+      id: 'siri-listening', cat: 'battery', title: 'Stop the phone listening for Siri',
+      why: 'A phone that waits for “Hey Siri” keeps a microphone process awake all day.',
+      steps: ['Open Settings → Apple Intelligence & Siri.', 'Turn off Listen for “Hey Siri” and Press Side Button for Siri.'],
+      tags: 'hey siri listening microphone battery off',
+      note: 'On iOS 26 and earlier, the screen is Settings → Siri & Search.'
+    },
+    {
+      id: 'handoff-off', cat: 'battery', title: 'Turn off Handoff',
+      why: 'Handoff keeps Bluetooth and Wi-Fi awake to pass work between devices you may not own.',
+      steps: ['Open Settings → General → AirPlay & Continuity.', 'Turn off Handoff.'],
+      tags: 'handoff continuity battery bluetooth transfer between devices',
+      note: 'Turn it back on to copy on one Apple device and paste on another.'
+    },
+    {
+      id: 'keyboard-haptics', cat: 'battery', title: 'Turn off keyboard vibration',
+      why: 'A small motor fires for every key. Heavy typing uses more power than you expect.',
+      steps: ['Open Settings → Sounds & Haptics.', 'Tap Keyboard Feedback, then turn off Haptic.'],
+      tags: 'keyboard haptic vibration typing battery off'
+    },
+    {
+      id: 'tap-to-wake', cat: 'battery', title: 'Turn off Tap to Wake',
+      why: 'The screen lights every time something touches it in a pocket or bag.',
+      steps: ['Open Settings → Accessibility → Touch.', 'Turn off Tap to Wake.'],
+      tags: 'tap to wake screen pocket battery accidental'
+    },
 
     /* ── Storage & speed ──────────────────────────────────────── */
     {
@@ -140,6 +240,100 @@
       why: 'Saved voicemails stay on the phone until you remove them.',
       steps: ['Open Phone. In the Classic layout tap Voicemail; in the Unified layout tap Calls → Filter → Voicemails.', 'Open a message, then tap Delete. Use Deleted Messages to recover one.'],
       tags: 'voicemail delete storage phone'
+    },
+    {
+      id: 'delete-screenshots', cat: 'storage', title: 'Clear old screenshots',
+      why: 'Screenshots pile up in their own album and often take a gigabyte or more.',
+      steps: ['Open Photos → Collections, swipe up to Media Types, then tap Screenshots.', 'Tap Select, choose the old ones, then tap Delete. Empty Recently Deleted to free the space.'],
+      tags: 'screenshots storage delete photos clear space'
+    },
+    {
+      id: 'delete-update-file', cat: 'storage', title: 'Remove a downloaded iOS update',
+      why: 'An update you did not install still sits on the phone and can take several gigabytes.',
+      steps: ['Open Settings → General → iPhone Storage.', 'Find the iOS update, tap it, then tap Delete Update. Install it later from Software Update.'],
+      tags: 'ios update storage delete file space software update'
+    },
+    {
+      id: 'reset-keyboard-dict', cat: 'storage', title: 'Reset the keyboard dictionary',
+      why: 'The phone learns wrong words. A reset clears them when autocorrect keeps making the same mistake.',
+      steps: ['Open Settings → General → Transfer or Reset iPhone → Reset.', 'Tap Reset Keyboard Dictionary. Learned words are removed; text replacements and the keyboard layout stay.'],
+      tags: 'keyboard autocorrect dictionary reset typing wrong words'
+    },
+    {
+      id: 'clear-files-downloads', cat: 'storage', title: 'Empty Downloads in Files',
+      why: 'Files keeps every download until you delete it, including installers and big PDFs.',
+      steps: ['Open Files → Browse → On My iPhone (or iCloud Drive) → Downloads.', 'Tap Select, choose the files, then tap Delete. Check Recently Deleted in Files too.'],
+      tags: 'files downloads storage delete pdf zip installer'
+    },
+    {
+      id: 'reduce-transparency', cat: 'storage', title: 'Reduce transparency for speed',
+      why: 'Blur effects cost graphics power. Turning them off makes menus and Control Centre feel quicker on older phones.',
+      steps: ['Open Settings → Accessibility → Display & Text Size.', 'Turn on Reduce Transparency.'],
+      tags: 'reduce transparency speed blur older iphone performance'
+    },
+    {
+      id: 'offload-auto', cat: 'storage', title: 'Offload unused apps automatically',
+      why: 'The phone removes apps you have not opened for a while, but keeps their data.',
+      steps: ['Open Settings → Apps → App Store.', 'Turn on Offload Unused Apps. Reinstall an app from the App Library when you need it.'],
+      tags: 'offload unused apps automatic storage app store'
+    },
+    {
+      id: 'force-quit-app', cat: 'storage', title: 'Force-quit a frozen app',
+      why: 'Closing a stuck app and opening it again fixes many freezes without a restart.',
+      steps: ['Swipe up from the bottom of the screen and pause in the middle.', 'Swipe the app card up and away, then open the app again.'],
+      tags: 'force quit close frozen app restart swipe'
+    },
+    {
+      id: 'update-apps', cat: 'storage', title: 'Update all apps at once',
+      why: 'Updates carry security fixes and often fix crashes and old caches.',
+      steps: ['Open the App Store, then tap your profile picture.', 'Tap Update All, or turn on App Updates for automatic installs.'],
+      tags: 'update apps app store security update all automatic'
+    },
+    {
+      id: 'delete-voice-memos', cat: 'storage', title: 'Delete old voice recordings',
+      why: 'Voice Memos keeps every recording and a second copy in Recently Deleted.',
+      steps: ['Open Voice Memos and tap a recording, then tap Delete.', 'Open Recently Deleted, tap Edit, select the recordings, then tap Delete All.'],
+      tags: 'voice memos recordings storage delete recently deleted'
+    },
+    {
+      id: 'record-1080p', cat: 'storage', title: 'Record video at 1080p',
+      why: '4K files are much larger. 1080p is sharp enough for messages and most screens, and saves storage.',
+      steps: ['Open Settings → Camera → Record Video.', 'Choose 1080p HD at 30 fps.'],
+      tags: '1080p video storage 4k camera record size'
+    },
+
+    {
+      id: 'music-downloads', cat: 'storage', title: 'Remove downloaded music',
+      why: 'Offline albums stay on the phone even after you stop listening to them.',
+      steps: ['In Music, touch and hold an album or song, then tap Remove Download.', 'To clear every download at once, open Settings → Apps → Music → Downloaded Music, tap Edit, then tap Delete next to All Songs.'],
+      tags: 'music downloads storage offline albums delete apple music',
+      note: 'Remove Download keeps the music in your library. You can download it again.'
+    },
+    {
+      id: 'podcast-downloads', cat: 'storage', title: 'Clear old podcast episodes',
+      why: 'The Podcasts app keeps every downloaded episode until you remove it.',
+      steps: ['Open Podcasts → Library → Downloaded, then tap a show.', 'Touch and hold an old episode, then tap Remove Download. To clear all downloads, tap More (…), then tap Remove All Downloads.'],
+      tags: 'podcasts downloads storage episodes clear',
+      note: 'In Settings → Apps → Podcasts you can turn off automatic downloads or turn on Remove Played Downloads.'
+    },
+    {
+      id: 'notes-attachments', cat: 'storage', title: 'Find large attachments in Notes',
+      why: 'Scanned pages and photos inside notes can take more space than the notes themselves.',
+      steps: ['Open Settings → General → iPhone Storage → Notes.', 'Tap Review Large Attachments, then delete the files you no longer need.'],
+      tags: 'notes attachments storage scans photos large delete'
+    },
+    {
+      id: 'system-data', cat: 'storage', title: 'Check the System Data size',
+      why: 'System Data holds caches and logs. A large figure can explain a full phone with few apps.',
+      steps: ['Open Settings → General → iPhone Storage and scroll to System Data.', 'Read the size. Restart the phone to clear temporary files, then check again.'],
+      tags: 'system data storage cache logs space full',
+      note: 'System Data shrinks on its own over time. Do not erase the phone only to clear it.'
+    },
+    {
+      id: 'files-biggest', cat: 'storage', title: 'Sort Files by size',
+      why: 'The biggest installer or video is easy to find when the folder is sorted by size.',
+      steps: ['Open Files and open a folder, such as Downloads.', 'Tap More (…), then choose Size. Tap Size again to switch between largest and smallest first.'],
+      tags: 'files sort size biggest folder storage delete'
     },
 
     /* ── Photos & video ───────────────────────────────────────── */
@@ -203,6 +397,103 @@
       steps: ['Open Settings → Apps → Photos.', 'Scroll to Transfer to Mac or PC and choose Automatic. Keep Originals stops the conversion.'],
       tags: 'heic jpeg convert windows compatibility photos transfer'
     },
+    {
+      id: 'shared-album', cat: 'photos', title: 'Make a shared album',
+      why: 'Everyone adds photos to one album, so you stop sending the same pictures in group chats.',
+      steps: ['Open Settings → [your name] → iCloud → Photos, turn on Sync this iPhone, then turn on Shared Albums.', 'Open Photos → Collections → Shared Albums, tap Add, name the album, add photos, then tap Done.'],
+      tags: 'shared album family trip invite photos icloud',
+      note: 'Shared albums need iCloud. On iOS 27, people can join from the web too. On iOS 26, open Photos → Collections → Shared Albums. On iOS 17 and earlier, use Photos → Albums → New Shared Album.'
+    },
+    {
+      id: 'live-key-photo', cat: 'photos', title: 'Pick a better frame for a Live Photo',
+      why: 'The still frame is not always the best one. You can choose another frame without losing the motion.',
+      steps: ['Open the Live Photo → Edit → the Live Photo button.', 'Move the white frame, tap Make Key Photo, then tap Done.'],
+      tags: 'live photo key frame edit best shot',
+      note: 'On iPhone 15 and later, changing the key photo removes a portrait effect from the photo.'
+    },
+    {
+      id: 'live-photo-off', cat: 'photos', title: 'Turn off Live Photos to save space',
+      why: 'Each Live Photo stores a short video with the picture, which uses about twice the space.',
+      steps: ['Open Settings → Camera → Preserve Settings, then turn on Live Photo.', 'Open Camera, tap the Live Photos button so it is off, and the choice stays off next time.'],
+      tags: 'live photos off storage space camera preserve settings'
+    },
+    {
+      id: 'burst-photo', cat: 'photos', title: 'Take a burst and keep the best shot',
+      why: 'A burst catches a moving child or pet, and you choose the sharpest frame later.',
+      steps: ['In Camera Photo mode, drag the shutter button left to take the burst, then lift your finger.', 'Tap the burst thumbnail, tap Burst (number), tap the circle on each photo you want, then tap Done.'],
+      tags: 'burst photo action moving child pet best shot'
+    },
+    {
+      id: 'remove-photo-location', cat: 'photos', title: 'Remove a photo location before sharing',
+      why: 'A photo can carry the exact place it was taken. You can send it without that data.',
+      steps: ['Open the photo → Share, then tap Options at the top.', 'Turn off Location, then share the photo.'],
+      tags: 'photo location share privacy gps metadata',
+      note: 'This changes the copy you share, not the photo in your library.'
+    },
+    {
+      id: 'photo-caption', cat: 'photos', title: 'Add a caption to a photo',
+      why: 'A caption is searchable, so a receipt, pet or place is easy to find later.',
+      steps: ['Open the photo and swipe up.', 'Tap Add a Caption, type a few words, then tap Done.'],
+      tags: 'caption photo search find note'
+    },
+    {
+      id: 'new-album', cat: 'photos', title: 'Make an album',
+      why: 'An album keeps a trip or project together without copying the photos.',
+      steps: ['Open Photos → Collections → Albums, then tap Add.', 'Tap New Album, name it, choose the photos, then tap Create.'],
+      tags: 'album create organise photos trip project'
+    },
+    {
+      id: 'crop-straighten', cat: 'photos', title: 'Crop and straighten a photo',
+      why: 'A straight horizon and a tighter crop make a phone photo look deliberate.',
+      steps: ['Open the photo → Edit → Crop.', 'Drag the corners, then drag the dial to straighten. Tap Done.'],
+      tags: 'crop straighten horizon edit photo rotate'
+    },
+    {
+      id: 'live-photo-effect', cat: 'photos', title: 'Add a Live Photo effect',
+      why: 'Loop, Bounce and Long Exposure turn a short clip into a different picture without another app.',
+      steps: ['Open a Live Photo → Edit → the Live Photo button.', 'Choose Loop, Bounce or Long Exposure, then tap Done.'],
+      tags: 'live photo loop bounce long exposure effect',
+      note: 'Long Exposure works best on moving water or traffic. It needs a steady phone.'
+    },
+    {
+      id: 'revert-edits', cat: 'photos', title: 'Undo every edit on a photo',
+      why: 'You can return to the original file after a bad crop, filter or adjustment.',
+      steps: ['Open the edited photo → Edit.', 'Tap Revert, then tap Revert to Original.'],
+      tags: 'revert undo edits original photo reset'
+    },
+
+    {
+      id: 'lift-subject', cat: 'photos', title: 'Lift a subject out of a photo',
+      why: 'You can copy a person or object with a clean cut-out and paste it into a message.',
+      steps: ['Open the photo and touch and hold the subject until a glow appears.', 'Tap Copy, then paste it into Messages, Notes or another app.'],
+      tags: 'lift subject cut out sticker copy photo remove background',
+      note: 'The cut-out works best on a clear subject against a simple background.'
+    },
+    {
+      id: 'visual-lookup', cat: 'photos', title: 'Identify a plant, pet or place',
+      why: 'Visual Look Up reads the photo and suggests what the object is, with links to learn more.',
+      steps: ['Open the photo and tap the info button (i).', 'Tap Look Up on the subject, then read the result.'],
+      tags: 'visual look up identify plant dog landmark photo info',
+      note: 'Look Up needs iOS 15 or later and works best on a clear subject.'
+    },
+    {
+      id: 'photos-to-pdf', cat: 'photos', title: 'Turn photos into a PDF',
+      why: 'A PDF keeps several pages in one file that any office or printer can open.',
+      steps: ['Select the photos in Photos, tap Share, then tap Print.', 'On the print preview, pinch outward on a page to make a PDF, then tap Share or Save to Files.'],
+      tags: 'pdf photos print scan documents share files'
+    },
+    {
+      id: 'photo-details', cat: 'photos', title: 'See where and when a photo was taken',
+      why: 'The photo info shows the date, place, camera and lens, which helps sort an old library.',
+      steps: ['Open the photo and swipe up.', 'Read the date, time and place. Tap the map to see the spot.'],
+      tags: 'photo info date location camera lens exif details'
+    },
+    {
+      id: 'set-wallpaper', cat: 'photos', title: 'Set a photo as wallpaper',
+      why: 'A wallpaper set from Photos keeps the full frame and lets you blur the clock area.',
+      steps: ['Open Settings → Wallpaper → Add New Wallpaper.', 'Choose Photos, pick the picture, adjust the crop, then tap Add.'],
+      tags: 'wallpaper photo lock screen home screen set'
+    },
 
     /* ── Privacy & security ───────────────────────────────────── */
     {
@@ -264,6 +555,104 @@
       why: 'iPhone checks saved logins against known data leaks and flags reused passwords.',
       steps: ['Open the Passwords app, then tap Security.', 'Open each flagged account and change the password on the site or in the app.'],
       tags: 'passwords leaked security recommendations change'
+    },
+    {
+      id: 'lock-app', cat: 'privacy', title: 'Lock one app with Face ID',
+      why: 'A locked app asks for Face ID every time it opens, so a handed-over phone stays private.',
+      steps: ['On the Home Screen, touch and hold the app until the menu opens.', 'Tap Require Face ID, then tap Require Face ID again and authenticate.'],
+      tags: 'lock app face id passcode private hand phone',
+      note: 'You cannot lock some built-in apps, such as Settings and Camera.'
+    },
+    {
+      id: 'hide-app', cat: 'privacy', title: 'Hide an app completely',
+      why: 'A hidden app leaves the Home Screen, App Library and search, and sits in a locked folder.',
+      steps: ['Touch and hold the app → Require Face ID → Hide and Require Face ID, then authenticate.', 'Tap Hide App. To open it later, go to App Library → Hidden and authenticate.'],
+      tags: 'hide app private folder app library',
+      note: 'Only apps you downloaded can be hidden. Built-in apps such as Settings cannot be hidden.'
+    },
+    {
+      id: 'two-factor', cat: 'privacy', title: 'Turn on two-factor authentication',
+      why: 'A stolen password alone cannot open the account when a second code is required.',
+      steps: ['Open Settings → [your name] → Sign-In & Security → Two-Factor Authentication.', 'Tap Turn On, then confirm with a trusted phone number and a code.'],
+      tags: 'two factor 2fa apple account security login'
+    },
+    {
+      id: 'review-devices', cat: 'privacy', title: 'Remove old devices from the account',
+      why: 'An old phone or PC still signed in can receive codes and read your data.',
+      steps: ['Open Settings → [your name] and scroll to the device list.', 'Tap a device you no longer use, then tap Remove from Account.'],
+      tags: 'devices account remove sign out security old phone'
+    },
+    {
+      id: 'erase-before-sell', cat: 'privacy', title: 'Erase the phone before you sell it',
+      why: 'A full erase removes your data and turns off Activation Lock, so the buyer can set it up.',
+      steps: ['Back up first, then open Settings → General → Transfer or Reset iPhone.', 'Tap Erase All Content and Settings and confirm with your passcode.'],
+      tags: 'erase sell reset activation lock wipe trade in',
+      note: 'Do not erase a phone you cannot unlock, and keep the Apple Account password until the erase finishes.'
+    },
+    {
+      id: 'notification-previews', cat: 'privacy', title: 'Hide message text on the Lock Screen',
+      why: 'A preview can show a code or private message to anyone near the phone.',
+      steps: ['Open Settings → Notifications → Show Previews.', 'Choose When Unlocked. Choose Never to hide all previews.'],
+      tags: 'notification previews lock screen privacy messages hide'
+    },
+    {
+      id: 'alphanumeric-passcode', cat: 'privacy', title: 'Use a longer passcode',
+      why: 'A custom alphanumeric code is much harder to guess than six digits.',
+      steps: ['Open Settings → Face ID & Passcode → Change Passcode.', 'Tap Passcode Options, choose Custom Alphanumeric Code, then set it.'],
+      tags: 'passcode alphanumeric custom security unlock',
+      note: 'Remember the new code. A forgotten passcode can only be fixed with an erase.'
+    },
+    {
+      id: 'fraud-warning', cat: 'privacy', title: 'Keep the Safari fraud warning on',
+      why: 'Safari warns you before it opens a known phishing or malware site.',
+      steps: ['Open Settings → Apps → Safari.', 'Turn on Fraudulent Website Warning.'],
+      tags: 'safari phishing fraud warning scam website',
+      note: 'The warning is not available in all countries or regions.'
+    },
+    {
+      id: 'mail-privacy', cat: 'privacy', title: 'Stop senders tracking email opens',
+      why: 'Mail Privacy Protection hides your IP address and stops senders seeing when you open mail.',
+      steps: ['Open Settings → Apps → Mail → Privacy Protection.', 'Turn on Protect Mail Activity.'],
+      tags: 'mail privacy tracking email pixels ip address'
+    },
+    {
+      id: 'screen-time-lock', cat: 'privacy', title: 'Lock Screen Time settings',
+      why: 'A child cannot change limits or turn off Screen Time without the passcode.',
+      steps: ['Open Settings → Screen Time.', 'Tap Lock Screen Time Settings, then set a four-digit passcode.'],
+      tags: 'screen time lock passcode parental controls limits',
+      note: 'This passcode is separate from the phone passcode. Keep it private.'
+    },
+
+    {
+      id: 'limited-photos', cat: 'privacy', title: 'Give an app only some photos',
+      why: 'A photo editor does not need the whole camera roll. Limited access shares only what you pick.',
+      steps: ['Open Settings → Privacy & Security → Photos.', 'Tap the app, choose Limited Access, then select the photos it may read.'],
+      tags: 'photos permission limited access privacy app camera roll'
+    },
+    {
+      id: 'mic-access', cat: 'privacy', title: 'Block an app from the microphone',
+      why: 'A shopping or game app has no reason to record sound. The switch turns it off.',
+      steps: ['Open Settings → Privacy & Security → Microphone.', 'Turn off the switch for each app that does not need it.'],
+      tags: 'microphone permission privacy app block recording'
+    },
+    {
+      id: 'personalised-ads', cat: 'privacy', title: 'Turn off personalised Apple ads',
+      why: 'It stops Apple using your account and store activity to target ads in its own apps.',
+      steps: ['Open Settings → Privacy & Security → Apple Advertising.', 'Turn off Personalised Ads.'],
+      tags: 'apple advertising personalised ads privacy tracking app store'
+    },
+    {
+      id: 'recovery-contact', cat: 'privacy', title: 'Add an account recovery contact',
+      why: 'A trusted person can send you a code if you forget the Apple Account password.',
+      steps: ['Open Settings → [your name] → Sign-In & Security → Recovery Contacts.', 'Tap Add Recovery Contact and choose someone you trust.'],
+      tags: 'account recovery contact forgot password apple account security',
+      note: 'The contact sees a request, not your data. You still need your own device to finish.'
+    },
+    {
+      id: 'lock-control-centre', cat: 'privacy', title: 'Block Control Centre on the Lock Screen',
+      why: 'Someone holding a locked phone can turn on Airplane Mode and cut off Find My.',
+      steps: ['Open Settings → Face ID & Passcode.', 'Under Allow Access When Locked, turn off Control Centre.'],
+      tags: 'lock screen control centre airplane mode lost find my security'
     },
 
     /* ── Network & signal ─────────────────────────────────────── */
@@ -327,6 +716,104 @@
       steps: ['Open Settings → [your name] → Find My → Find My iPhone.', 'Turn on Find My network and Send Last Location.'],
       tags: 'find my offline lost iphone network location'
     },
+    {
+      id: 'wifi-calling', cat: 'network', title: 'Turn on Wi-Fi Calling',
+      why: 'Calls work through Wi-Fi where the mobile signal is weak or missing.',
+      steps: ['Open Settings → Cellular. With two SIMs, pick the line first.', 'Tap Wi-Fi Calling, turn on Wi-Fi Calling on This iPhone, then tap Enable.'],
+      tags: 'wifi calling weak signal calls basement',
+      note: 'Your carrier must support Wi-Fi Calling. You may need to confirm an address for emergency calls.'
+    },
+    {
+      id: 'data-roaming', cat: 'network', title: 'Turn off data roaming abroad',
+      why: 'Roaming can add large charges when the phone connects to a foreign network.',
+      steps: ['Open Settings → Cellular → Cellular Data Options.', 'Turn off Data Roaming. With two SIMs, do this for each line you do not need.'],
+      tags: 'data roaming travel abroad charges sim esim'
+    },
+    {
+      id: 'forget-network', cat: 'network', title: 'Forget a Wi-Fi network that fails',
+      why: 'A saved network with old settings can stop the phone joining. Forgetting it forces a clean login.',
+      steps: ['Open Settings → Wi-Fi, then tap the info button next to the network.', 'Tap Forget This Network, then join it again with the password.'],
+      tags: 'wifi forget network join again password problem'
+    },
+    {
+      id: 'carrier-settings', cat: 'network', title: 'Update carrier settings',
+      why: 'A carrier update can fix calls and mobile data, and add features such as 5G or Wi-Fi Calling.',
+      steps: ['Connect to Wi-Fi, then open Settings → General → About.', 'Wait a few seconds. If an update is offered, tap Update.'],
+      tags: 'carrier settings update network 5g signal operator',
+      note: 'If no prompt appears, the carrier has no update for this phone.'
+    },
+    {
+      id: 'private-relay', cat: 'network', title: 'Turn on iCloud Private Relay',
+      why: 'It hides your IP address from websites and stops the network provider seeing which sites you visit in Safari.',
+      steps: ['Open Settings → [your name] → iCloud → Private Relay.', 'Turn on Private Relay. Tap IP Address Location to choose a broader or exact region.'],
+      tags: 'private relay icloud privacy ip address safari network',
+      note: 'Private Relay needs iCloud+ and is not available in every country.'
+    },
+    {
+      id: 'hidden-network', cat: 'network', title: 'Join a hidden Wi-Fi network',
+      why: 'Some networks do not show their name. You can add one by hand.',
+      steps: ['Open Settings → Wi-Fi, then tap Other.', 'Type the network name, choose the security type, enter the password, then tap Join.'],
+      tags: 'hidden wifi network join other ssid'
+    },
+    {
+      id: 'wifi-low-data', cat: 'network', title: 'Use Low Data Mode on one Wi-Fi network',
+      why: 'A hotel or boat Wi-Fi can be metered. Low Data Mode pauses big background downloads on that network only.',
+      steps: ['Open Settings → Wi-Fi, then tap the info button next to the network.', 'Turn on Low Data Mode.'],
+      tags: 'wifi low data mode metered hotel boat data'
+    },
+    {
+      id: 'hotspot-usb', cat: 'network', title: 'Share the hotspot over USB',
+      why: 'A cable gives a steadier connection than Wi-Fi and charges the phone at the same time.',
+      steps: ['Turn on Settings → Personal Hotspot, then connect the phone to the computer with a cable.', 'On the computer, choose the iPhone network. Approve Trust on the phone if asked.'],
+      tags: 'hotspot usb cable tethering laptop internet',
+      note: 'The computer may need the Apple USB driver. Windows can install it with Apple Devices.'
+    },
+    {
+      id: 'airplane-refresh', cat: 'network', title: 'Refresh the signal with Airplane Mode',
+      why: 'The phone can stay on a weak tower. A quick radio reset makes it search again.',
+      steps: ['Open Control Centre and tap Airplane Mode.', 'Wait 10 seconds, then tap it again and let the phone find the network.'],
+      tags: 'airplane mode signal refresh network no service'
+    },
+    {
+      id: 'esim-transfer', cat: 'network', title: 'Move an eSIM to a new iPhone',
+      why: 'A new phone can take your number without a shop visit or a plastic SIM.',
+      steps: ['Put both phones close together. During setup, choose the option to transfer the eSIM.', 'On an existing phone, use Settings → Cellular → Add eSIM → Transfer from Nearby iPhone.'],
+      tags: 'esim transfer new iphone number cellular carrier',
+      note: 'Your carrier must support eSIM transfer. Some carriers need a call or an app.'
+    },
+
+    {
+      id: 'saved-networks', cat: 'network', title: 'See and remove saved Wi-Fi networks',
+      why: 'The phone keeps every network it ever joined. The list shows them and lets you forget old ones.',
+      steps: ['Open Settings → Wi-Fi.', 'Tap Edit, then tap the info button next to a network. Tap Forget This Network, then tap Forget.'],
+      tags: 'wifi saved networks edit forget list manage',
+      note: 'With iCloud Keychain on, the other devices on your Apple Account forget the network too.'
+    },
+    {
+      id: 'carrier-lock', cat: 'network', title: 'Check the carrier lock before you buy',
+      why: 'A locked used iPhone may not accept your SIM. The setting tells you before you pay.',
+      steps: ['Open Settings → General → About.', 'Read Carrier Lock. No SIM restrictions means the phone is unlocked.'],
+      tags: 'carrier lock unlocked used iphone sim buy check'
+    },
+    {
+      id: 'find-imei', cat: 'network', title: 'Find the IMEI',
+      why: 'A carrier or repair shop asks for the IMEI, and you need it to report a stolen phone.',
+      steps: ['Open Settings → General → About.', 'Scroll to IMEI and touch and hold the number to copy it.'],
+      tags: 'imei meid number about carrier stolen report'
+    },
+    {
+      id: 'sim-labels', cat: 'network', title: 'Name your two SIM lines',
+      why: 'Clear labels such as Work and Personal stop you sending a message from the wrong number.',
+      steps: ['Open Settings → Cellular.', 'Tap a line, tap Cellular Plan Label, then choose or type a name.'],
+      tags: 'dual sim labels work personal esim number line'
+    },
+    {
+      id: 'travel-esim', cat: 'network', title: 'Add a travel eSIM before a trip',
+      why: 'A local data plan is often cheaper than roaming, and you keep your own number for calls.',
+      steps: ['Buy a travel eSIM from a carrier or travel app, then open Settings → Cellular → Add eSIM.', 'Scan the QR code or enter the details, then set the new line as the data line.'],
+      tags: 'travel esim abroad data roaming trip qr',
+      note: 'Keep your usual line on for calls and messages, and turn off Data Roaming on it.'
+    },
 
     /* ── Camera & audio ───────────────────────────────────────── */
     {
@@ -388,6 +875,104 @@
       why: 'The saved selfie matches the preview instead of flipping your face.',
       steps: ['Open Settings → Camera.', 'Turn on Mirror Front Camera.'],
       tags: 'front camera mirror selfie flip'
+    },
+    {
+      id: 'night-mode', cat: 'camera', title: 'Take a Night mode photo',
+      why: 'Night mode brightens a dark scene by taking several exposures and joining them.',
+      steps: ['Open Camera in Photo mode where the light is low. The moon button shows Night mode is on.', 'Hold still, or rest the phone on a surface. Tap the moon button to adjust the seconds.'],
+      tags: 'night mode low light dark photo moon tripod',
+      note: 'On a tripod, Night mode can take a longer exposure. A moving subject still blurs.'
+    },
+    {
+      id: 'portrait-fstop', cat: 'camera', title: 'Change the blur after a Portrait photo',
+      why: 'You can set the background blur later instead of choosing it at the shot.',
+      steps: ['Open a Portrait photo → Edit.', 'Tap the f button, move the slider, then tap Done.'],
+      tags: 'portrait mode blur f stop depth of field edit'
+    },
+    {
+      id: 'aeaf-lock', cat: 'camera', title: 'Lock focus and exposure',
+      why: 'Locking stops the camera changing focus and brightness when something moves through the frame.',
+      steps: ['In Camera, touch and hold the subject until AE/AF LOCK appears.', 'Tap anywhere else to unlock when you are done.'],
+      tags: 'focus lock exposure ae af camera sharp'
+    },
+    {
+      id: 'qr-scan', cat: 'camera', title: 'Scan a QR code with the camera',
+      why: 'You do not need an app. The camera reads a QR code and shows the link.',
+      steps: ['Open Camera and point it at the QR code.', 'Tap the yellow link banner that appears at the top.'],
+      tags: 'qr code scan camera link menu restaurant'
+    },
+    {
+      id: 'preserve-camera', cat: 'camera', title: 'Keep your camera settings',
+      why: 'The camera can remember the last mode, filter and Live Photo choice instead of resetting each time.',
+      steps: ['Open Settings → Camera → Preserve Settings.', 'Turn on the settings you want to keep, such as Camera Mode or Creative Controls.'],
+      tags: 'camera preserve settings mode filter live photo'
+    },
+    {
+      id: 'camera-timer', cat: 'camera', title: 'Use the camera self-timer',
+      why: 'A timer stops the shake from your finger and gives you time to join the photo.',
+      steps: ['Open Camera, then tap the arrow at the top (or swipe up) to show the controls.', 'Tap the timer button, choose 3 or 10 seconds, then tap the shutter.'],
+      tags: 'camera timer self timer group photo 10 seconds'
+    },
+    {
+      id: 'camera-exposure', cat: 'camera', title: 'Fix a photo that is too dark or bright',
+      why: 'The exposure slider changes the brightness without moving the phone or using a flash.',
+      steps: ['In Camera, tap the subject to focus.', 'Drag the sun slider up or down, then take the photo.'],
+      tags: 'exposure brightness dark bright camera sun slider'
+    },
+    {
+      id: 'slo-mo', cat: 'camera', title: 'Record a slow-motion video',
+      why: 'Slo-mo shows fast movement, such as a jump or a splash, in detail.',
+      steps: ['Open Camera and swipe to Slo-mo.', 'Record the action, then open the clip in Photos and drag the sliders to set the slow part.'],
+      tags: 'slow motion slomo video camera 120fps 240fps'
+    },
+    {
+      id: 'timelapse', cat: 'camera', title: 'Record a timelapse',
+      why: 'A timelapse compresses a sunset or a build into a short video.',
+      steps: ['Open Camera and swipe to Time-Lapse.', 'Keep the phone still and record. The phone speeds up the clip for you.'],
+      tags: 'timelapse video sunset build camera still',
+      note: 'Use a stand or a wall. A moving phone makes a shaky timelapse.'
+    },
+    {
+      id: 'hdr-video-off', cat: 'camera', title: 'Turn off HDR video for easier editing',
+      why: 'HDR video looks bright on the phone but can look washed out in older editors and on some PCs.',
+      steps: ['Open Settings → Camera → Record Video.', 'Turn off HDR Video.'],
+      tags: 'hdr video compatibility editing camera record'
+    },
+
+    {
+      id: 'action-mode', cat: 'camera', title: 'Steady a shaky video with Action mode',
+      why: 'Action mode crops the frame and smooths out walking, running or a moving car.',
+      steps: ['Open Camera and swipe to Video.', 'Tap the running-person button so it turns yellow, then record.'],
+      tags: 'action mode stabilization shaky video running smooth',
+      note: 'Action mode needs a wide or ultra wide camera and good light. It records in a crop.'
+    },
+    {
+      id: 'voice-isolation', cat: 'camera', title: 'Cut background noise on a call',
+      why: 'Voice Isolation keeps your voice and lowers traffic, wind and other voices.',
+      steps: ['Start a call, then open Control Centre.', 'Tap Mic Mode, then choose Voice Isolation.'],
+      tags: 'voice isolation call noise microphone facetime phone',
+      note: 'The mode applies to the current call. Choose Wide Spectrum to keep room sound.'
+    },
+    {
+      id: 'volume-shutter', cat: 'camera', title: 'Use a volume button as the shutter',
+      why: 'A physical button is easier than the screen when you hold the phone with one hand.',
+      steps: ['Open Camera in Photo mode and frame the shot.', 'Press either volume button to take the photo.'],
+      tags: 'volume button shutter camera one hand photo',
+      note: 'If Settings → Camera has Use Volume Up for Burst on, the up button starts a burst instead.'
+    },
+    {
+      id: 'macro-photo', cat: 'camera', title: 'Take a close-up with macro',
+      why: 'The ultra wide camera focuses on tiny subjects such as coins, insects or text.',
+      steps: ['Open Camera in Photo mode and move the phone close to the subject.', 'Wait for the flower button, then tap it to keep macro on, and take the photo.'],
+      tags: 'macro close up flower ultra wide insect coin detail',
+      note: 'Macro is on Pro models from iPhone 13 Pro and later. Other models blur when they get close.'
+    },
+    {
+      id: 'stereo-sound', cat: 'camera', title: 'Record stereo sound',
+      why: 'Stereo sound keeps the direction of a voice or a band, which mono flattens.',
+      steps: ['Open Settings → Camera → Record Sound.', 'Choose Stereo. On iPhone 16 or later, choose Spatial Audio for a wider recording.'],
+      tags: 'stereo sound video audio camera record left right',
+      note: 'Spatial Audio needs iPhone 16 or later. Choose Mono to send the same sound to both ears.'
     },
 
     /* ── Accessibility & comfort ──────────────────────────────── */
@@ -451,6 +1036,100 @@
       steps: ['Open Settings → Accessibility → Voice Control.', 'Turn it on and learn the overlay commands.'],
       tags: 'voice control hands free accessibility dictate commands'
     },
+    {
+      id: 'magnifier', cat: 'access', title: 'Use the iPhone as a magnifier',
+      why: 'The camera enlarges small print and can light it, which helps in a shop or restaurant.',
+      steps: ['Open Settings → Accessibility → Magnifier and turn it on.', 'Triple-click the side button, point the camera at the text, then adjust the zoom.'],
+      tags: 'magnifier camera small text read zoom accessibility'
+    },
+    {
+      id: 'back-tap', cat: 'access', title: 'Double-tap the back for a shortcut',
+      why: 'Back Tap runs a screenshot, the flashlight or a Shortcut without reaching for a button.',
+      steps: ['Open Settings → Accessibility → Touch → Back Tap.', 'Choose Double Tap or Triple Tap, then pick an action.'],
+      tags: 'back tap shortcut screenshot double tap accessibility'
+    },
+    {
+      id: 'flash-alerts', cat: 'access', title: 'Flash the light for alerts',
+      why: 'The LED can blink when a call or notification arrives, which helps in a noisy or quiet place.',
+      steps: ['Open Settings → Accessibility → Audio & Visual.', 'Turn on Flash for Alerts, then choose Flash on Silent or Flash on Both.'],
+      tags: 'flash alerts led notification deaf hearing light'
+    },
+    {
+      id: 'mono-audio', cat: 'access', title: 'Send both audio channels to one ear',
+      why: 'Mono audio plays the left and right channels in each earbud, so you hear the whole track with one earbud.',
+      steps: ['Open Settings → Accessibility → Audio & Visual.', 'Turn on Mono Audio.'],
+      tags: 'mono audio one earbud hearing single ear'
+    },
+    {
+      id: 'headphone-safety', cat: 'access', title: 'Limit loud headphone audio',
+      why: 'A volume limit protects your hearing and stops a sudden loud track from hurting.',
+      steps: ['Open Settings → Sounds & Haptics → Headphone Safety.', 'Turn on Reduce Loud Audio and set a decibel limit.'],
+      tags: 'headphone safety loud audio hearing limit volume'
+    },
+    {
+      id: 'speak-selection', cat: 'access', title: 'Hear any text read aloud',
+      why: 'Speak Selection reads an article, message or web page without an audiobook app.',
+      steps: ['Open Settings → Accessibility → Spoken Content.', 'Turn on Speak Selection, then select text and tap Speak.'],
+      tags: 'speak selection read aloud text accessibility'
+    },
+    {
+      id: 'bold-text', cat: 'access', title: 'Make all text bold',
+      why: 'Bold text is easier to read on a small screen or in bright light.',
+      steps: ['Open Settings → Appearance.', 'Turn on Bold Text. On iOS 26 and earlier, use Accessibility → Display & Text Size.'],
+      tags: 'bold text read accessibility display appearance'
+    },
+    {
+      id: 'color-filters', cat: 'access', title: 'Use colour filters',
+      why: 'Filters help people with colour blindness tell colours apart, or reduce colour intensity.',
+      steps: ['Open Settings → Accessibility → Display & Text Size → Color Filters.', 'Turn on Color Filters, choose a filter, then adjust the intensity.'],
+      tags: 'color filters colour blindness accessibility display'
+    },
+    {
+      id: 'auto-answer', cat: 'access', title: 'Answer calls hands-free',
+      why: 'The phone can answer after a set time when you cannot reach the screen.',
+      steps: ['Open Settings → Accessibility → Touch → Call Audio Routing.', 'Tap Auto-Answer Calls, turn it on, then choose a delay.'],
+      tags: 'auto answer calls hands free accessibility driving'
+    },
+    {
+      id: 'display-zoom', cat: 'access', title: 'Magnify the whole screen',
+      why: 'Zoom enlarges everything, not only text, and works in every app.',
+      steps: ['Open Settings → Accessibility → Zoom and turn it on.', 'Double-tap with three fingers to zoom, drag three fingers to move, then double-tap and drag to change the level.'],
+      tags: 'zoom magnify screen accessibility three fingers'
+    },
+
+    {
+      id: 'assistive-access', cat: 'access', title: 'Set up Assistive Access',
+      why: 'It replaces the Home Screen with large buttons and a few apps for someone who finds the phone busy.',
+      steps: ['Open Settings → Accessibility → Assistive Access.', 'Tap Set Up Assistive Access, choose the apps, then set a passcode and confirm.'],
+      tags: 'assistive access simple mode elderly large buttons focus',
+      note: 'Assistive Access needs iOS 17 or later. Triple-click the side button to leave it.'
+    },
+    {
+      id: 'access-shortcut', cat: 'access', title: 'Choose the triple-click shortcut',
+      why: 'A triple-click of the side button can open the magnifier or another aid in one step.',
+      steps: ['Open Settings → Accessibility → Accessibility Shortcut.', 'Choose one feature, or several to show a menu.'],
+      tags: 'accessibility shortcut triple click side button magnifier voiceover'
+    },
+    {
+      id: 'motion-cues', cat: 'access', title: 'Reduce car sickness with Motion Cues',
+      why: 'Small dots at the edge of the screen match the movement of the car and ease nausea for some people.',
+      steps: ['Open Settings → Accessibility → Motion.', 'Tap Vehicle Motion Cues, then choose On or Automatically in Vehicle.'],
+      tags: 'vehicle motion cues car sickness nausea travel dots',
+      note: 'Vehicle Motion Cues needs iOS 18 or later.'
+    },
+    {
+      id: 'eye-tracking', cat: 'access', title: 'Control the phone with your eyes',
+      why: 'Eye Tracking moves a pointer and selects items for people who cannot use their hands.',
+      steps: ['Open Settings → Accessibility → Eye Tracking.', 'Turn it on, follow the calibration dots, then use the on-screen dwell control.'],
+      tags: 'eye tracking pointer hands free accessibility dwell',
+      note: 'Eye Tracking needs iOS 18 or later and an iPhone with Face ID.'
+    },
+    {
+      id: 'dim-flashing', cat: 'access', title: 'Dim flashing lights in video',
+      why: 'It lowers bright, fast flashes in video that can trigger headaches or seizures.',
+      steps: ['Open Settings → Accessibility → Motion.', 'Turn on Dim Flashing Lights.'],
+      tags: 'dim flashing lights seizure photosensitive video accessibility'
+    },
 
     /* ── Data & backup ────────────────────────────────────────── */
     {
@@ -512,6 +1191,104 @@
       why: 'Maps still gives directions when there is no signal or mobile data.',
       steps: ['Open Maps and search for the area.', 'Tap Download, then find it under your profile → Offline Maps.'],
       tags: 'offline maps navigation travel no signal', note: 'Offline Maps needs iOS 17 or later.'
+    },
+    {
+      id: 'android-to-iphone', cat: 'backup', title: 'Move from Android to iPhone',
+      why: 'The Move to iOS app copies contacts, messages, photos, calendars and accounts.',
+      steps: ['On the iPhone, start setup and choose Move Data from Android.', 'On the Android phone, install Move to iOS, enter the code, then choose what to copy.'],
+      tags: 'android move to ios switch transfer contacts photos',
+      note: 'Both phones need power and Wi-Fi. Some app data, such as chats in third-party apps, may not move.'
+    },
+    {
+      id: 'recover-messages', cat: 'backup', title: 'Recover deleted messages',
+      why: 'Deleted conversations stay in Recently Deleted for about 30 days.',
+      steps: ['Open Messages, tap the Filter button (or Edit on iOS 18), then tap Recently Deleted.', 'Select the conversations, tap Recover, then tap Recover Messages.'],
+      tags: 'messages recover deleted recently deleted restore'
+    },
+    {
+      id: 'save-attachment', cat: 'backup', title: 'Save a mail attachment to Files',
+      why: 'An attachment saved to Files stays on the phone and opens in other apps, even without the email.',
+      steps: ['Open the message in Mail and touch and hold the attachment.', 'Tap Save to Files, choose a folder, then tap Save.'],
+      tags: 'mail attachment save files pdf document download',
+      note: 'You can also tap the Share button on the attachment to send it to another app.'
+    },
+    {
+      id: 'scan-to-files', cat: 'backup', title: 'Scan a document straight into Files',
+      why: 'The scan becomes a PDF in the folder you choose, ready to email or sign.',
+      steps: ['Open Files, open the folder, tap More (…), then tap Scan Document.', 'Capture the pages, tap Save, then name the PDF.'],
+      tags: 'scan document files pdf folder save'
+    },
+    {
+      id: 'print-airprint', cat: 'backup', title: 'Print from the iPhone',
+      why: 'AirPrint finds a printer on the same Wi-Fi network without drivers.',
+      steps: ['Open the document or photo, tap Share, then tap Print.', 'Pick the printer, set copies and pages, then tap Print.'],
+      tags: 'print airprint printer wifi document photo',
+      note: 'The printer must support AirPrint and be on the same network. Some apps hide the Print button.'
+    },
+    {
+      id: 'restore-icloud', cat: 'backup', title: 'Restore from an iCloud backup',
+      why: 'A new or erased phone can bring back apps, settings and messages from your last backup.',
+      steps: ['Erase the phone or start a new one, then choose Restore from iCloud Backup on the Apps & Data screen.', 'Sign in, choose the latest backup, and keep the phone on Wi-Fi and power.'],
+      tags: 'restore icloud backup new phone erase apps data',
+      note: 'Check that a backup exists first: Settings → [your name] → iCloud → iCloud Backup.'
+    },
+    {
+      id: 'download-icloud-file', cat: 'backup', title: 'Keep an iCloud Drive file offline',
+      why: 'A file in iCloud Drive can be a placeholder that needs the network. Download it before a trip.',
+      steps: ['Open Files → iCloud Drive and find the file or folder.', 'Tap the cloud icon, or touch and hold and tap Download Now.'],
+      tags: 'icloud drive offline download files trip no signal'
+    },
+    {
+      id: 'save-voicemail', cat: 'backup', title: 'Save a voicemail',
+      why: 'You can keep a message as a file, or send it to someone, before the carrier deletes it.',
+      steps: ['Open Phone. In the Classic layout tap Voicemail; in the Unified layout tap Calls → Filter → Voicemails.', 'Tap the message, tap the share button, then choose Save to Files, Mail or Messages.'],
+      tags: 'voicemail save share file phone message'
+    },
+    {
+      id: 'old-backups', cat: 'backup', title: 'Remove old device backups',
+      why: 'A backup from an old phone can fill iCloud storage that your current phone needs.',
+      steps: ['Open Settings → [your name] → iCloud → Manage Account Storage → Backups.', 'Tap an old device, then tap Delete Backup.'],
+      tags: 'icloud backups storage delete old device manage'
+    },
+    {
+      id: 'sync-contacts', cat: 'backup', title: 'Turn on iCloud Contacts',
+      why: 'Contacts then follow you to a new phone and survive a lost device.',
+      steps: ['Open Settings → [your name] → iCloud.', 'Tap See All, then turn on Contacts. Merge duplicates if the phone asks.'],
+      tags: 'contacts icloud sync backup new phone'
+    },
+
+    {
+      id: 'last-backup', cat: 'backup', title: 'Check when the last backup ran',
+      why: 'A backup that stopped weeks ago gives a false sense of safety.',
+      steps: ['Open Settings → [your name] → iCloud → iCloud Backup.', 'Read the date under Last Successful Backup, then tap Back Up Now if it is old.'],
+      tags: 'last backup date icloud check successful'
+    },
+    {
+      id: 'photos-usb-drive', cat: 'backup', title: 'Copy photos to a USB drive',
+      why: 'A drive gives you a copy that does not need iCloud or a computer.',
+      steps: ['Connect a USB-C drive to the phone, or use an adapter on a Lightning model.', 'Select the photos in Photos, tap Share → Save to Files, then choose the drive.'],
+      tags: 'usb drive photos backup copy files external storage',
+      note: 'Format the drive as exFAT so both the iPhone and a Windows PC can read it.'
+    },
+    {
+      id: 'messages-icloud', cat: 'backup', title: 'Sync Messages in iCloud',
+      why: 'Messages then restore on a new phone, and deleting a thread frees space on every device.',
+      steps: ['Open Settings → [your name] → iCloud → See All.', 'Tap Messages, then turn on Sync this iPhone.'],
+      tags: 'messages icloud sync backup new phone space',
+      note: 'Messages in iCloud uses iCloud storage equal to the size of your conversations.'
+    },
+    {
+      id: 'export-contacts', cat: 'backup', title: 'Export contacts as a vCard',
+      why: 'A vCard file opens on any phone or mail app, so your contacts are not trapped in one account.',
+      steps: ['On a computer, open iCloud.com, sign in, then open Contacts.', 'Choose Select All Contacts, open the Actions menu, then choose Export vCard. Keep the .vcf file safe.'],
+      tags: 'contacts export vcard vcf backup move icloud',
+      note: 'On the iPhone you can share one contact at a time from the Contacts app.'
+    },
+    {
+      id: 'files-recover', cat: 'backup', title: 'Recover a deleted file',
+      why: 'Files keeps deleted items for about 30 days, so a wrong tap is not final.',
+      steps: ['Open Files → Browse → Recently Deleted.', 'Tap Select, choose the file, then tap Recover.'],
+      tags: 'files recover deleted recently deleted restore'
     },
 
     /* ── Everyday shortcuts ───────────────────────────────────── */
@@ -575,6 +1352,103 @@
       steps: ['Keep both phones unlocked and close together with Wi-Fi on.', 'On the device that needs the network, tap the network and then Share Password on your phone.'],
       tags: 'share wifi password nearby guests apple'
     },
+    {
+      id: 'screen-record', cat: 'everyday', title: 'Record the screen',
+      why: 'A screen recording shows a bug or a how-to without filming the phone with another camera.',
+      steps: ['Open Control Centre. Touch and hold the Screen Recording button and turn on Microphone if you need sound, then tap Start Recording.', 'Work through the steps, then tap the red recording button and tap Stop.'],
+      tags: 'screen record video control centre bug demo',
+      note: 'The recording is saved in Photos. Some apps block recording.'
+    },
+    {
+      id: 'check-in', cat: 'everyday', title: 'Send a Check In',
+      why: 'Messages tells a trusted person that you arrived, and shares your location if you do not.',
+      steps: ['Open a conversation in Messages, tap +, tap More, then tap Check In.', 'Choose When I Arrive or After a Timer, set the details, then send.'],
+      tags: 'check in safety travel arrived messages location',
+      note: 'Check In needs iOS 17 or later on both phones.'
+    },
+    {
+      id: 'silence-unknown', cat: 'everyday', title: 'Silence unknown callers',
+      why: 'Calls from numbers not in Contacts go to voicemail instead of ringing.',
+      steps: ['Open Settings → Apps → Phone.', 'Under Screen Unknown Callers, choose Silence. Choose Never to turn it off.'],
+      tags: 'silence unknown callers spam scam phone',
+      note: 'On iOS 17 and earlier, the setting is Settings → Phone → Silence Unknown Callers.'
+    },
+    {
+      id: 'translate', cat: 'everyday', title: 'Translate a conversation',
+      why: 'The Translate app shows both sides of a conversation in two languages, with no typing.',
+      steps: ['Open Translate, pick the two languages, then tap Conversation.', 'Tap the microphone and speak. Turn the phone around to show the other person.'],
+      tags: 'translate language conversation travel speak',
+      note: 'Some languages need a download. Tap the language name to download it for offline use.'
+    },
+    {
+      id: 'flashlight-brightness', cat: 'everyday', title: 'Change the flashlight brightness',
+      why: 'The flashlight has four levels, from a dim reading light to full brightness.',
+      steps: ['Open Control Centre and touch and hold the flashlight button.', 'Slide the level up or down. The phone remembers the level next time.'],
+      tags: 'flashlight brightness control centre torch level'
+    },
+    {
+      id: 'emergency-sos', cat: 'everyday', title: 'Set up Emergency SOS',
+      why: 'A quick press can call emergency services and alert your emergency contacts.',
+      steps: ['Open Settings → Emergency SOS, then check the call and alert options.', 'Open Health → Medical ID → Edit and add your details and contacts.'],
+      tags: 'emergency sos medical id safety contacts'
+    },
+    {
+      id: 'sleep-schedule', cat: 'everyday', title: 'Set a sleep schedule',
+      why: 'A schedule gives a bedtime reminder, a silent Sleep Focus and a wake alarm.',
+      steps: ['Open Health, tap Browse, then Sleep.', 'Under Your Schedule, tap Edit or Set Up, choose the days and times, then save.'],
+      tags: 'sleep schedule alarm bedtime health focus'
+    },
+    {
+      id: 'measure-level', cat: 'everyday', title: 'Use the iPhone as a level',
+      why: 'The Measure app shows when a shelf or picture frame is straight.',
+      steps: ['Open Measure, then tap Level at the bottom.', 'Put the phone on its edge on the surface and turn it until the screen reads 0°.'],
+      tags: 'level measure straight shelf picture frame diy'
+    },
+    {
+      id: 'apple-tv-remote', cat: 'everyday', title: 'Use the iPhone as an Apple TV remote',
+      why: 'The Remote control works when the small remote is lost or out of charge.',
+      steps: ['Open Control Centre and tap the Remote control. Add it from the control list if it is missing.', 'Choose your Apple TV, then use the on-screen buttons.'],
+      tags: 'apple tv remote control centre lost remote',
+      note: 'The iPhone and Apple TV must be on the same Wi-Fi network.'
+    },
+    {
+      id: 'share-live-location', cat: 'everyday', title: 'Share your live location for an hour',
+      why: 'A friend can follow your trip without a stream of messages.',
+      steps: ['Open a conversation in Messages and tap the name at the top.', 'Tap Share My Location, then choose One Hour.'],
+      tags: 'share location live messages one hour find my'
+    },
+
+    {
+      id: 'camera-lock-screen', cat: 'everyday', title: 'Open the camera from the Lock Screen',
+      why: 'The camera opens without unlocking, so a quick shot does not wait for Face ID.',
+      steps: ['On the Lock Screen, touch and hold the camera button at the bottom right.', 'Or swipe left from the Lock Screen. Put the phone down to lock it again.'],
+      tags: 'camera lock screen quick open swipe'
+    },
+    {
+      id: 'code-scanner', cat: 'everyday', title: 'Scan a code from Control Centre',
+      why: 'A scanner in Control Centre reads a QR code without opening the camera app.',
+      steps: ['Open Control Centre, then tap Code Scanner. Add it from the controls list if it is missing.', 'Point the phone at the code, then tap the link.'],
+      tags: 'qr code scanner control centre link'
+    },
+    {
+      id: 'music-recognition', cat: 'everyday', title: 'Identify a song playing nearby',
+      why: 'Music Recognition listens for a few seconds and names the track, even with headphones on.',
+      steps: ['Open Control Centre and tap Music Recognition.', 'Hold the phone near the music until the result appears, then tap it to open Apple Music.'],
+      tags: 'music recognition shazam song identify control centre'
+    },
+    {
+      id: 'universal-clipboard', cat: 'everyday', title: 'Copy on one device, paste on another',
+      why: 'The clipboard crosses from iPhone to Mac or iPad with no message or cable.',
+      steps: ['Copy text or a photo on one device.', 'On the other device, touch and hold the text field, then tap Paste.'],
+      tags: 'universal clipboard copy paste mac ipad handoff',
+      note: 'Both devices need the same Apple Account, Bluetooth and Wi-Fi on, and Handoff on.'
+    },
+    {
+      id: 'screenshot-markup', cat: 'everyday', title: 'Mark up a screenshot at once',
+      why: 'The small preview after a screenshot opens the editor before the picture is saved.',
+      steps: ['Take a screenshot.', 'Tap the preview, draw or add text, then tap Done and choose Save to Photos or Save to Files.'],
+      tags: 'screenshot markup annotate draw save preview'
+    },
 
     /* ── Apps & signing ───────────────────────────────────────── */
     {
@@ -636,6 +1510,106 @@
       why: 'Most install failures come from an expired certificate or an untrusted enterprise profile.',
       steps: ['Check the certificate expiry in Certificates, then re-sign the app.', 'For an enterprise build, open Settings → General → VPN & Device Management, tap the developer, then tap Allow & Restart.'],
       tags: 'install failed untrusted enterprise profile certificate fix', route: 'docs'
+    },
+    {
+      id: 'add-cert', cat: 'apps', title: 'Add a signing certificate',
+      why: 'Aurora needs your .p12 and its matching profile to sign an IPA with your own certificate.',
+      steps: ['Open Certificates, then tap Add.', 'Choose the .p12 and the .mobileprovision. Read the team, App ID and expiry that Aurora shows, then tap Add to vault.'],
+      tags: 'add certificate p12 mobileprovision vault signing', route: 'certs',
+      note: 'Aurora never asks for an Apple ID password. A .p12 is a file, not an account login.'
+    },
+    {
+      id: 'backup-cert', cat: 'apps', title: 'Keep a backup of the certificate',
+      why: 'A lost .p12 cannot be downloaded again from Apple. Keep a copy and its password somewhere safe.',
+      steps: ['Copy the .p12 file and the .mobileprovision to a password-protected folder or drive.', 'Record the .p12 password in a password manager, not in a text file next to the certificate.'],
+      tags: 'backup certificate p12 password profile safe',
+      note: 'Anyone with the .p12 and its password can sign apps as you. Treat the pair like a password.'
+    },
+    {
+      id: 'find-udid', cat: 'apps', title: 'Find the iPhone UDID',
+      why: 'An ad hoc or development profile must list the UDID of each iPhone that installs the app.',
+      steps: ['Connect the iPhone to a Mac or Windows PC and open Finder or Apple Devices.', 'Select the phone, then click the line that shows the model and capacity until the UDID appears. Copy it.'],
+      tags: 'udid find iphone profile device register',
+      note: 'The UDID is not shown on the iPhone itself. You need a computer or a provisioning tool.'
+    },
+    {
+      id: 'remove-profile', cat: 'apps', title: 'Remove an old configuration profile',
+      why: 'A leftover profile can block installs or keep a certificate you no longer trust.',
+      steps: ['Open Settings → General → VPN & Device Management.', 'Tap the profile, tap Remove Profile, then confirm with your passcode.'],
+      tags: 'remove profile vpn device management certificate install',
+      note: 'Only remove a profile that you or your organisation added. A work profile may be required.'
+    },
+    {
+      id: 'verify-download', cat: 'apps', title: 'Check a download before you run it',
+      why: 'A hash check proves the EXE you downloaded matches the file Aurora published.',
+      steps: ['Open a terminal in the download folder and run certutil -hashfile <file> SHA256.', 'Compare the result with the matching line in SHA256SUMS.txt. If the hashes differ, delete the file and download it again.'],
+      tags: 'sha256 hash verify download exe checksum security',
+      note: 'certutil is the Windows command. On a Mac, run shasum -a 256 on the file.'
+    },
+    {
+      id: 'connect-signer', cat: 'apps', title: 'Connect a signer',
+      why: 'The live site can sign only when it can reach a signer. The portable EXE includes its own signer.',
+      steps: ['Open Settings → Signing server, paste the signer URL in Signer base URL, then tap Save changes.', 'Open Signing studio and check that the signer status is connected before you add a job.'],
+      tags: 'signer url connect settings signing server', route: 'settings',
+      note: 'Without a signer, /api/sign returns 503. Aurora never fakes a signature.'
+    },
+    {
+      id: 'trust-developer', cat: 'apps', title: 'Trust a developer app',
+      why: 'A build with a development certificate will not open until you trust its developer on the phone.',
+      steps: ['Try to open the app, then tap Cancel.', 'Open Settings → General → VPN & Device Management, tap the developer, then tap Trust.'],
+      tags: 'trust developer certificate app install vpn management'
+    },
+    {
+      id: 'refresh-profile', cat: 'apps', title: 'Re-sign before 7 days runs out',
+      why: 'An app signed with a free Apple Account stops opening after 7 days. Sign it again to keep it.',
+      steps: ['Note the day you signed the app and set a reminder for day 6.', 'Open Signing studio, add the same IPA and certificate, then sign and install again.'],
+      tags: '7 days expire resign free account profile refresh', route: 'sign',
+      note: 'A paid developer certificate lasts about a year. The 7-day limit is for free Apple Accounts.'
+    },
+    {
+      id: 'check-bundle-id', cat: 'apps', title: 'Check the bundle ID before signing',
+      why: 'A provisioning profile only works with a matching App ID. Check both before a failed install.',
+      steps: ['Add the IPA to Signing studio and read the bundle ID on the job.', 'Compare it with the App ID shown for the certificate in Certificates.'],
+      tags: 'bundle id app id match profile signing check', route: 'sign'
+    },
+    {
+      id: 'remove-sideloaded-app', cat: 'apps', title: 'Remove a sideloaded app',
+      why: 'Deleting an app you no longer use frees storage and removes its data from the phone.',
+      steps: ['Touch and hold the app icon on the Home Screen.', 'Tap Remove App → Delete App, then confirm.'],
+      tags: 'remove app delete sideloaded uninstall storage'
+    },
+    {
+      id: 'export-signed-ipa', cat: 'apps', title: 'Keep the signed IPA',
+      why: 'The signed file saves you a second signing job when you install on another phone.',
+      steps: ['Finish a job in Signing studio.', 'Press the download button on the job, then store the .ipa file with the certificate notes.'],
+      tags: 'export signed ipa download keep file reinstall', route: 'sign'
+    },
+    {
+      id: 'remove-cert', cat: 'apps', title: 'Remove an old certificate',
+      why: 'A revoked or expired certificate in the vault only causes failed installs.',
+      steps: ['Open Certificates and find the identity you no longer use.', 'Tap Remove and confirm. Re-sign any app that used it.'],
+      tags: 'remove certificate vault expired revoked delete', route: 'certs',
+      note: 'Removing a certificate from Aurora does not revoke it at Apple. Revoke it in the developer account as well.'
+    },
+    {
+      id: 'profile-devices', cat: 'apps', title: 'Check the devices in a profile',
+      why: 'An ad hoc build installs only on the iPhones listed in its provisioning profile.',
+      steps: ['Open Certificates and read the device count on the profile card.', 'A count of 0 means an App Store or enterprise profile. To check each UDID, open the .mobileprovision file on a computer.'],
+      tags: 'profile devices udid ad hoc install list check', route: 'certs'
+    },
+    {
+      id: 'update-signed-app', cat: 'apps', title: 'Update a signed app and keep its data',
+      why: 'An install over the old app keeps its messages and files when the bundle ID is the same.',
+      steps: ['Sign the new version with the same bundle ID and certificate.', 'Install it over the old app. Do not delete the old app first.'],
+      tags: 'update signed app keep data bundle id install over', route: 'sign',
+      note: 'Deleting the old app removes its data. A different bundle ID installs as a second app.'
+    },
+    {
+      id: 'free-app-limit', cat: 'apps', title: 'Stay under the free-account app limit',
+      why: 'A free Apple Account can keep only a few sideloaded apps signed at one time.',
+      steps: ['Count the sideloaded apps on the Home Screen.', 'Remove one you no longer use before you install another.'],
+      tags: 'free account limit apps sideload install replace',
+      note: 'A free account allows three active sideloaded apps and ten new App IDs each week. A paid developer account does not have this limit.'
     }
   ];
 

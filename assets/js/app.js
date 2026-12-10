@@ -9,7 +9,7 @@
     { route: 'sign', label: 'Signing studio', icon: 'sign', badge: () => A.state.jobs.filter((j) => ['ready', 'signing', 'queued'].includes(j.status)).length },
     { route: 'store', label: 'Library', icon: 'store' },
     { route: 'transfer', label: 'Media transfer', icon: 'image' },
-    { route: 'toolkit', label: 'iPhone 100', icon: 'apple' },
+    { route: 'toolkit', label: 'iPhone 250', icon: 'apple' },
     { route: 'studio', label: 'Studio', icon: 'sparkles' },
     { route: 'certs', label: 'Certificates', icon: 'cert', badge: () => A.state.certs.length },
     { group: 'Firmware' },
@@ -145,7 +145,7 @@
       { route: 'sign', title: 'Signing studio', sub: 'Sign and install an IPA', icon: 'sign', terms: 'sign signing ipa install codesign certificate sideload install app ios iphone ipad apple' },
       { route: 'certs', title: 'Certificates', sub: 'Add a .p12 and .mobileprovision', icon: 'cert', terms: 'certificate cert p12 mobileprovision profile udid signing identity password ios iphone' },
       { route: 'transfer', title: 'Media transfer', sub: 'Export and import photos and videos', icon: 'image', terms: 'photos videos media transfer export import quality zip folder camera roll save iphone ipad pc windows mac computer' },
-      { route: 'toolkit', title: 'iPhone 100', sub: '100 iPhone fixes, tips and calculators', icon: 'apple', boost: 2, terms: 'iphone 100 tips tricks fixes help how to settings battery charging storage space wifi network privacy camera photos backup icloud transfer calculator checklist security accessibility facetime hotspot imessage ringtone shortcuts' },
+      { route: 'toolkit', title: 'iPhone 250', sub: '250 iPhone fixes, tips and calculators', icon: 'apple', boost: 2, terms: 'iphone 250 tips tricks fixes help how to settings battery charging storage space wifi network privacy camera photos backup icloud transfer calculator checklist security accessibility facetime hotspot imessage ringtone shortcuts check in translate qr udid magsafe shared album' },
       { route: 'flash', title: 'Flash iOS', sub: 'Restore an Apple-signed IPSW', icon: 'bolt', boost: 3, terms: 'flash restore ipsw firmware signed apple usb downgrade update iphone ipad' },
       { route: 'ipsw', title: 'IPSW library', sub: 'Firmware for iPhone 2G to iPhone X', icon: 'download', terms: 'ipsw firmware ios build download apple signed iphone ipad x' },
       { route: 'downloads', title: 'Downloads', sub: 'Windows EXE and unsigned IPA', icon: 'box', boost: 5, terms: 'download windows exe mac dmg ipa installer portable app ios iphone' },
@@ -159,7 +159,7 @@
       { href: guide('ios-signing.html'), title: 'iOS signing guide', sub: 'Certificate, profile and USB install', icon: 'code', terms: 'guide how to sign ipa install ios certificate sideload certificate profile udid iphone' },
       { href: guide('transfer-media.html'), title: 'iPhone media guide', sub: 'Move photos and videos in both directions', icon: 'code', terms: 'guide how to transfer photos videos iphone ipad media export import pc windows' },
       { href: guide('flash-ios.html'), title: 'IPSW restore guide', sub: 'Apple signing, data loss and USB restore', icon: 'code', terms: 'guide how to flash restore ios ipsw firmware signed data loss iphone ipad' },
-      { href: guide('iphone-tools.html'), title: 'iPhone 100 guide', sub: '100 practical iPhone fixes with menu paths', icon: 'code', terms: 'iphone 100 tips tricks fixes battery storage wifi privacy camera backup settings help guide' },
+      { href: guide('iphone-tools.html'), title: 'iPhone 250 guide', sub: '250 practical iPhone fixes with menu paths', icon: 'code', terms: 'iphone 250 tips tricks fixes battery storage wifi privacy camera backup settings help guide' },
       { href: guide('guides.html'), title: 'All Aurora guides', sub: 'Signing, media and firmware help', icon: 'code', terms: 'guide guides help read manual tutorial' }
     ];
     let results = [];

@@ -8,7 +8,7 @@ Aurora has six public pages:
 | `/ios-signing.html` | sign IPA, install IPA, certificate, mobileprovision, UDID |
 | `/transfer-media.html` | transfer photos from iPhone, import videos, media quality |
 | `/flash-ios.html` | flash iPhone, restore IPSW, Apple-signed firmware |
-| `/iphone-tools.html` | iPhone tips, battery health, free storage, Wi-Fi help, iPhone 100 |
+| `/iphone-tools.html` | iPhone tips, battery health, free storage, Wi-Fi help, iPhone 250 |
 | `/guides.html` | Aurora guides and feature finder |
 
 Each page has a unique title, description, canonical URL, Open Graph tags,
