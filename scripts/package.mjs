@@ -19,7 +19,7 @@ const stage = path.join(dist, 'vercel');
 fs.mkdirSync(dist, { recursive: true });
 fs.mkdirSync(dl, { recursive: true });
 
-const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads|afterhour)([\\/]|$)/;
+const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads|afterhour|nightfall|_shots_tmp)([\\/]|$)/;
 const SKIP_FILE = /(\.DS_Store|Thumbs\.db|\.log|\.env(\.local)?)$/;
 
 function addTree(zip, base, prefix = '') {

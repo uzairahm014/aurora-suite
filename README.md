@@ -158,7 +158,7 @@ Release **v2.0.0** holds the built binaries, the source bundles and the
 checksums: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0> —
 the unsigned IPA, the portable EXE, the arm64 DMG, the six source ZIPs,
 `DEPLOY.md` and `SHA256SUMS.txt`. The live site also serves the unsigned IPA
-and the 81.6 MB Windows portable EXE directly, with no GitHub account.
+and the 83 MB Windows portable EXE directly, with no GitHub account.
 
 | Deliverable | Workflow | Output |
 | --- | --- | --- |
