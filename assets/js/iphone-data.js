@@ -191,7 +191,7 @@
     {
       id: 'haptics-silent', cat: 'battery', title: 'Turn off vibration in silent mode',
       why: 'The haptic engine uses power on every alert while the phone is silent.',
-      steps: ['Open Settings → Sounds & Haptics → Haptics.', 'Tap Play in Silent Mode, then choose Do Not Play in Silent Mode.'],
+      steps: ['Open Settings → Sounds & Haptics → Haptics.', 'Tap Play in Silent Mode, then choose Don’t Play in Silent Mode.'],
       tags: 'haptics vibration silent mode sounds battery',
       note: 'The Haptics menu needs iOS 17 or later. On iOS 16 and earlier the switch sits on the Sounds & Haptics screen.'
     },
@@ -214,7 +214,7 @@
       why: 'A used iPhone shows which parts were replaced, so you know what you are buying.',
       steps: ['Open Settings → General → About.', 'Read the Parts and Service History section and the status beside each part.'],
       tags: 'parts service history genuine battery display camera used phone',
-      note: 'Parts and Service History appears on iPhone XR, iPhone XS and later. A part shows as Genuine, Used or Unknown Part.'
+      note: 'Parts and Service History appears on iPhone XR, iPhone XS and later. A part shows as Genuine, Used, Unknown Part or Unverified.'
     },
     {
       id: 'check-storage', cat: 'storage', title: 'See what fills the storage',
@@ -381,7 +381,7 @@
     {
       id: 'recently-deleted-photos', cat: 'storage', title: 'Empty Recently Deleted',
       why: 'Deleted photos stay on the phone for 30 days and still take space.',
-      steps: ['Open Photos → Albums → Recently Deleted.', 'Tap Select, then Delete All, then confirm.'],
+      steps: ['Open Photos → Collections, swipe up to Utilities, then tap Recently Deleted → View Album.', 'Tap Select, tap More (…), then tap Delete All and confirm.'],
       tags: 'recently deleted photos space empty 30 days',
       note: 'This removes the photos for good. Restore anything you want to keep first.'
     },
@@ -396,12 +396,13 @@
       id: 'delete-offline-maps', cat: 'storage', title: 'Remove offline maps you no longer need',
       why: 'One downloaded map can take a gigabyte or more.',
       steps: ['Open Maps and tap your picture or initials.', 'Tap Offline Maps, swipe a map left, then tap Delete.'],
-      tags: 'maps offline delete storage space download'
+      tags: 'maps offline delete storage space download',
+      note: 'Offline Maps needs iOS 17 or later and is not available in every country.'
     },
     {
       id: 'clear-website-data', cat: 'storage', title: 'Clear the data for one website',
       why: 'One heavy website can hold hundreds of megabytes inside Safari.',
-      steps: ['Open Settings → Apps → Safari → Advanced → Website Data.', 'Swipe a site left, then tap Delete.'],
+      steps: ['Open Safari, tap the History button, then tap More (…).', 'Tap Select Websites, tick the site, then tap Trash. To clear every site instead, use Settings → Apps → Safari → Advanced → Website Data → Remove All Website Data.'],
       tags: 'safari website data cache storage delete one site',
       note: 'This signs you out of that site and removes its offline copy.'
     },
@@ -574,27 +575,27 @@
     {
       id: 'favourite-photo', cat: 'photos', title: 'Mark the best photos as favourites',
       why: 'A favourites album keeps the good shots in one place.',
-      steps: ['Open a photo and tap the heart.', 'Open Albums → Favourites to see them all.'],
+      steps: ['Open a photo and tap the heart.', 'Open Photos → Collections, then tap Favourites in the Pinned collection. If it is not pinned, use Albums → Favourites.'],
       tags: 'favourite heart album best photos'
     },
     {
       id: 'people-pets', cat: 'photos', title: 'Name people and pets',
       why: 'Photos groups faces on the phone, and a name makes the albums searchable.',
-      steps: ['Open Photos → Albums → People & Pets.', 'Tap a face, tap Add Name, then type the name.'],
+      steps: ['Open Photos → Collections, then tap People & Pets.', 'Tap a face, tap Name This Person (or Name This Pet), then type the name.'],
       tags: 'people pets faces name albums recognise',
       note: 'Face groups stay on the phone and are not uploaded.'
     },
     {
       id: 'photo-places', cat: 'photos', title: 'See where your photos were taken',
       why: 'The Places album puts every photo on a map, which is useful after a trip.',
-      steps: ['Open Photos → Albums → Places.', 'Tap a spot on the map to see the photos from there.'],
+      steps: ['Open Photos → Library, then tap the Sort and Filter button.', 'Turn on Show Map, then tap a spot on the map to see the photos from there. On iOS 18 and earlier, use Albums → Places.'],
       tags: 'places map location album trip photos',
-      note: 'Places needs Location Services for the Camera app and photos with location data.'
+      note: 'The map needs Location Services for the Camera app and photos with location data.'
     },
     {
       id: 'photo-slideshow', cat: 'photos', title: 'Play a slideshow of one album',
       why: 'A slideshow shows a whole album without making a video first.',
-      steps: ['Open an album in Photos.', 'Tap the More button, then tap Slideshow.'],
+      steps: ['Open an album in Photos → Collections.', 'Tap the More button, then tap Start Slideshow. On iOS 18 and earlier, tap Slideshow.'],
       tags: 'slideshow album play tv airplay photos'
     },
     {
@@ -788,7 +789,7 @@
     {
       id: 'remote-erase', cat: 'privacy', title: 'Erase a lost phone from another device',
       why: 'You can wipe a stolen phone without having it in your hand.',
-      steps: ['Open Find My on another Apple device, or at icloud.com/find.', 'Pick the iPhone, tap Erase This Device, and keep it in Lost Mode.'],
+      steps: ['Open Find My on another Apple device, or at icloud.com/find.', 'Pick the iPhone, tap More (…), then tap Erase This Device. Keep it in Lost Mode.'],
       tags: 'erase lost stolen find my remote wipe lost mode',
       note: 'Keep Activation Lock on. The phone cannot be set up again without your Apple ID.'
     },
@@ -969,14 +970,15 @@
       id: 'network-selection', cat: 'network', title: 'Choose the mobile network by hand',
       why: 'A manual network stops the phone hunting for a signal in a weak area.',
       steps: ['Open Settings → Cellular.', 'Tap Network Selection, turn off Automatic, then pick a carrier.'],
-      tags: 'network selection manual carrier signal automatic'
+      tags: 'network selection manual carrier signal automatic',
+      note: 'The menu appears only when your carrier supports it. The path can differ by carrier, region and iOS version.'
     },
     {
       id: 'hotspot-compat', cat: 'network', title: 'Make the hotspot work with older devices',
       why: 'Older laptops and tablets cannot see a 5 GHz hotspot.',
       steps: ['Open Settings → Personal Hotspot.', 'Turn on Maximize Compatibility.'],
       tags: 'hotspot compatibility older devices 5ghz 2.4ghz',
-      note: 'Maximize Compatibility can make the hotspot slower. It needs iOS 15 or later.'
+      note: 'Maximize Compatibility is on iPhone 12 and later, and can make the hotspot slower.'
     },
     {
       id: 'data-line', cat: 'network', title: 'Choose which SIM uses mobile data',
@@ -1161,7 +1163,7 @@
     {
       id: 'portrait-lighting', cat: 'camera', title: 'Change the light on a Portrait photo',
       why: 'The lighting effect changes the mood without a second shot.',
-      steps: ['Open Camera, choose Portrait, then take the photo.', 'In Photos, tap Edit, then Portrait, then the lighting control and try Studio Light or Contour Light.'],
+      steps: ['Open Camera, choose Portrait, then take the photo.', 'In Photos, tap Edit, then Portrait. Tap the Lighting Intensity button, choose the lighting control, then try Studio Light or Contour Light.'],
       tags: 'portrait lighting studio contour photo edit blur'
     },
     {
@@ -1169,14 +1171,14 @@
       why: 'Audio Mix lowers wind and background noise after you record.',
       steps: ['Open the video in Photos and tap Edit.', 'Tap Audio Mix, then choose Studio, In-Frame or Cinematic.'],
       tags: 'audio mix video sound wind noise studio cinematic',
-      note: 'Audio Mix needs iOS 18 or later and a video recorded with Spatial Audio, which needs iPhone 16 or later.'
+      note: 'Audio Mix needs iOS 18 or later and a video recorded with Spatial Audio, which needs iPhone 16 or later (except iPhone 16e).'
     },
     {
       id: 'live-text-translate', cat: 'camera', title: 'Translate text the camera sees',
       why: 'A menu or a sign in another language becomes readable without an app.',
       steps: ['Open Camera and point it at the text.', 'Tap the Detect Text button, select the text, then tap Translate.'],
       tags: 'live text translate camera sign menu language',
-      note: 'Live Text needs iPhone XS, iPhone XR or later with iOS 15 or later.'
+      note: 'Live Text needs iPhone XS, iPhone XR or later with iOS 15 or later. Turn on Live Text in Settings → General → Language & Region.'
     },
     {
       id: 'larger-text', cat: 'access', title: 'Make text larger',
@@ -1344,7 +1346,7 @@
     {
       id: 'switch-control', cat: 'access', title: 'Control the phone with a switch',
       why: 'A switch or a head movement can replace taps when the screen is hard to use.',
-      steps: ['Open Settings → Accessibility → Switch Control.', 'Turn it on, then open Switches → Add New Switch and follow the steps.'],
+      steps: ['Open Settings → Accessibility → Switch Control → Switches, then tap Add New Switch and choose a source.', 'Turn on Switch Control so the new switch works.'],
       tags: 'switch control accessibility head movement bluetooth',
       note: 'Switch Control works with Bluetooth switches, the screen and the camera.'
     },
@@ -1531,14 +1533,14 @@
     {
       id: 'keychain-sync', cat: 'backup', title: 'Sync passwords with iCloud Keychain',
       why: 'A saved password is on every device, so a new phone is not locked out.',
-      steps: ['Open Settings → your name → iCloud → Passwords and Keychain.', 'Turn on Sync this iPhone.'],
+      steps: ['Open Settings → your name → iCloud → See All, then tap Passwords. On iOS 17 and earlier, tap Passwords and Keychain.', 'Turn on Sync this iPhone.'],
       tags: 'keychain passwords icloud sync safe new phone',
       note: 'Turn on two-factor authentication first. Without it, iCloud Keychain stays off.'
     },
     {
       id: 'sync-calendar', cat: 'backup', title: 'Keep calendars in iCloud',
       why: 'Events come back after a restore only when the calendar syncs.',
-      steps: ['Open Settings → Apps → Calendar.', 'Tap Accounts → iCloud and turn on Calendars.'],
+      steps: ['Open Settings → Apps → Calendar → Calendar Accounts.', 'Tap iCloud and turn on Calendars. On iOS 18 and earlier, tap Accounts instead.'],
       tags: 'calendar icloud sync accounts events restore'
     },
     {
@@ -1551,13 +1553,13 @@
     {
       id: 'voice-memos-sync', cat: 'backup', title: 'Store voice memos in iCloud',
       why: 'Recordings survive a lost phone and appear on every device.',
-      steps: ['Open Settings → your name → iCloud → Show All → Voice Memos.', 'Turn on Sync this iPhone.'],
+      steps: ['Open Settings → your name → iCloud → See All, then scroll down to Voice Memos.', 'Turn on Voice Memos.'],
       tags: 'voice memos icloud sync recordings backup'
     },
     {
       id: 'export-passwords', cat: 'backup', title: 'Export your passwords as a file',
       why: 'A file keeps your logins if you leave Apple or lose the account.',
-      steps: ['Open Settings → Apps → Safari and scroll to the bottom.', 'Tap Export, choose Passwords, then save the file to Files.'],
+      steps: ['Open Settings → Apps → Safari, then scroll down past History and Website Data.', 'Tap Export, choose Passwords, then tap Save to Downloads.'],
       tags: 'export passwords file logins move leave apple',
       note: 'The export is not encrypted, so anyone with the file can read it. Delete the file after you import it.'
     },
@@ -1723,25 +1725,26 @@
     {
       id: 'control-centre-edit', cat: 'everyday', title: 'Put the controls you use in Control Centre',
       why: 'The right four controls save a trip through Settings every day.',
-      steps: ['Open Control Centre and tap the Add button.', 'Tap Add a Control and pick one. Touch and hold a control to move or remove it.'],
-      tags: 'control centre controls add remove shortcuts'
+      steps: ['Open Control Centre and tap the Add button at the top left.', 'Tap Add a Control and pick one. Drag a control to move it, or tap its Remove button to delete it.'],
+      tags: 'control centre controls add remove shortcuts',
+      note: 'This way of editing Control Centre needs iOS 18 or later.'
     },
     {
       id: 'hide-pages', cat: 'everyday', title: 'Hide Home Screen pages you do not use',
       why: 'Fewer pages make the phone calmer and easier to search.',
-      steps: ['Touch and hold an empty part of the Home Screen until the icons move.', 'Tap the page dots, then untick the pages to hide.'],
+      steps: ['Touch and hold an empty part of the Home Screen until the icons move.', 'Tap the page dots, untick the pages to hide, then tap Done.'],
       tags: 'home screen pages hide dots app library'
     },
     {
       id: 'share-actions', cat: 'everyday', title: 'Put your favourite app first in the share sheet',
       why: 'The app you share to most sits at the top instead of two rows down.',
-      steps: ['Open the share sheet and swipe the app row to the end.', 'Tap Edit Actions, then drag the app to the top of Favourites.'],
+      steps: ['Open the share sheet and swipe left over the row of app buttons.', 'Tap More, then Edit. Tap Add to put an app in Favourites, drag it to the top, then tap Done.'],
       tags: 'share sheet actions favourites order apps'
     },
     {
       id: 'full-page-screenshot', cat: 'everyday', title: 'Save a whole web page as one image',
       why: 'A full page screenshot keeps the whole story or receipt in one long picture.',
-      steps: ['Take a screenshot in Safari.', 'Tap the thumbnail, choose Full Page, then tap Done and save it.'],
+      steps: ['Take a screenshot in Safari.', 'Tap the thumbnail and choose Full Page. Tap Done and save it. On iOS 26 and later, swipe up (or tap Selected) and choose where to save.'],
       tags: 'full page screenshot safari long image save'
     },
     {
@@ -1749,7 +1752,7 @@
       why: 'A note opens over the app, so a number or a link is saved in one tap.',
       steps: ['Open Control Centre and tap the Add button, then Add a Control.', 'Choose Quick Note, then tap the new button in any app.'],
       tags: 'quick note notes control centre write save link',
-      note: 'Quick Note works on iPhone with iOS 15 or later.'
+      note: 'Quick Note works on iPhone with iOS 16 or later.'
     },
     {
       id: 'sign-ipa', cat: 'apps', title: 'Sign an IPA with your own certificate',
@@ -1924,6 +1927,7 @@
       why: 'An app from an enterprise certificate will not open until you trust its developer.',
       steps: ['Try to open the app, then tap Cancel.', 'Open Settings → General → VPN & Device Management, tap the developer, then tap Trust.'],
       tags: 'trust enterprise developer certificate vpn device management',
+      note: 'On iOS 18 and later the button reads Allow & Restart instead of Trust.',
       route: 'sign'
     },
     {
@@ -1938,7 +1942,7 @@
       why: 'A lost .p12 can sign apps in other hands until you revoke it.',
       steps: ['Sign in at developer.apple.com/account and open Certificates, Identifiers & Profiles.', 'Select the certificate, then click Revoke.'],
       tags: 'revoke certificate lost p12 developer account security',
-      note: 'Apps signed with that certificate stop opening until you sign them again.',
+      note: 'Enterprise apps signed with that certificate stop opening. App Store apps are not affected while your membership is valid.',
       route: 'certs'
     },
     {

@@ -222,7 +222,7 @@
       ${head({
         eyebrow: 'iPhone 300',
         title: '300 iPhone fixes, one minute each.',
-        sub: 'Every item is a real setting or workflow, with the current menu path, checked against Apple support. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
+        sub: 'Every item is a real setting or workflow with the current menu path. The 50 newest were checked against Apple support on 11 December 2026. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
         actions: `<button class="btn btn-ghost" data-tk-reset>${A.icon('refresh', 15)} Reset progress</button>
                   <button class="btn btn-primary" data-tk-print>${A.icon('download', 15)} Open printable page</button>`
       })}
@@ -230,7 +230,7 @@
         <div class="card"><div class="card-body">${progressHtml()}</div></div>
         <div class="card"><div class="card-body tk-count-card">
           <div class="tk-count-big">${D.tools.length}</div>
-          <div><b>practical items</b><span>10 groups of 30 · checked 11 Dec 2026</span></div>
+          <div><b>practical items</b><span>10 groups of 30 · newest 50 checked 11 Dec 2026</span></div>
         </div></div>
       </div>
       ${card({

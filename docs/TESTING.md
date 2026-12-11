@@ -114,7 +114,7 @@ Local stand-in, run before the deploy:
 | IPA payload | 80 KB; `Payload/Aurora.app` plus Widgets and Keyboard `.appex`; `Mach-O 64-bit arm64` |
 | IPA signing state | No `CodeSignature`, no embedded profile — unsigned as documented |
 | IPA Info.plist | `com.aurora.client`, version 2.0.0, minimum iOS 16.2 |
-| EXE build | **Success**, local `electron-builder`; `Aurora-Portable-2.0.0.exe`, 83,286,467 B, with bundled `zsign` and USB tools. The app was not run on a test phone. |
+| EXE build | **Success**, local `electron-builder` on 11 December; `Aurora-Portable-2.0.0.exe`, 84,620,685 B, with bundled `zsign` and USB tools (56 files in `resources/bin`) and the 300-item iPhone guide. The app was not run on a test phone. |
 | EXE headless smoke | **Passed on the new artifact** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
 | EXE with bundled USB tools | Yes: `resources/bin` has the restore/install tools and their DLLs; the workflow's `--version` check passed |
 | DMG workflow | **Success**, run `48215290023`, 41 s, built from `0d80d0e`; `Aurora-2.0.0-arm64.dmg`, 100,280,756 B, Apple DMG v4 with a `koly` trailer |

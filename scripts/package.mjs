@@ -19,7 +19,9 @@ const stage = path.join(dist, 'vercel');
 fs.mkdirSync(dist, { recursive: true });
 fs.mkdirSync(dl, { recursive: true });
 
-const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads|afterhour|nightfall|_shots_tmp)([\\/]|$)/;
+/* pcanywhere and .cloud-attachments are local-only folders: gitignored, never shipped.
+   desktop/resources/bin holds fetched vendor binaries; the workflows download them. */
+const SKIP = /(^|[\\/])(node_modules|data(-[\w-]+)?|release|ui|\.git|\.freebuff|temp|test-fixtures|dist|downloads|afterhour|nightfall|pcanywhere|\.cloud-attachments|_shots_tmp|resources[\\/]bin)([\\/]|$)/;
 const SKIP_FILE = /(\.DS_Store|Thumbs\.db|\.log|\.env(\.local)?)$/;
 
 function addTree(zip, base, prefix = '') {
@@ -111,7 +113,7 @@ function manifest() {
   const lines = ['Aurora 2.0 — source manifest', 'Generated: ' + new Date().toISOString(), ''];
   const walk = (dir, indent) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
-      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release|afterhour)$/.test(e.name))
+      .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release|afterhour|nightfall|pcanywhere|\.cloud-attachments)$/.test(e.name))
       .filter((e) => !/\.(log|DS_Store)$/.test(e.name))
       .sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
     for (const e of entries) {

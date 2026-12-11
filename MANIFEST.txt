@@ -1,12 +1,11 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-10T23:26:44.921Z
+Generated: 2026-12-11T18:29:14.148Z
 
-.cloud-attachments/
-  .gitignore
-  78b4c5008378ca9d3afed4ac1fc7372ce415cf6c2ea6293ee25a128d7e95c7d9.webp
-  7dbdab5d1955083dd3af4f07bbfe8183ca96545c42e10fded2e27c7b0ac28da6.txt
-  bf4e3e974b58166a3a60ab0c8a39c48e3148e3dbb36e0dbd17406b12c025bec0.webp
-  bf694ae0968960cebdf4544797b731d3e97105a18d3bc03b3e8fe0862f114fee.txt
+_look/
+  old36.jpg
+  poster1.jpg
+  poster2.jpg
+  tiny_face.jpg
 .github/
   workflows/
     build-dmg.yml
@@ -92,8 +91,62 @@ desktop/
     icon.png
   resources/
     bin/
+      ca-bundle.crt
+      idevice_id.exe
+      ideviceinfo.exe
+      ideviceinstaller.exe
+      idevicerestore.exe
+      libasprintf-0.dll
+      libbrotlicommon.dll
+      libbrotlidec.dll
+      libbrotlienc.dll
+      libbz2-1.dll
+      libcharset-1.dll
+      libcrypto-4-x64.dll
+      libcurl-4.dll
+      libffi-8.dll
+      libgcc_s_seh-1.dll
+      libgmp-10.dll
+      libgmpxx-4.dll
+      libgnutls-30.dll
+      libgnutls-openssl-27.dll
+      libgnutlsxx-30.dll
+      libhistory8.dll
+      libhogweed-7.dll
+      libiconv-2.dll
+      libidn2-0.dll
+      libimobiledevice-1.0.dll
+      libimobiledevice-glue-1.0.dll
+      libintl-8.dll
+      libirecovery-1.0.dll
+      liblzma-5.dll
+      libnettle-9.dll
+      libnghttp2-14.dll
+      libnghttp3-9.dll
+      libngtcp2_crypto_gnutls-8.dll
+      libngtcp2_crypto_ossl-0.dll
+      libngtcp2-16.dll
+      libp11-kit-0.dll
+      libplist-2.0.dll
+      libplist++-2.0.dll
+      libpsl-5.dll
+      libreadline8.dll
+      libssh2-1.dll
+      libssl-4-x64.dll
+      libstdc++-6.dll
+      libtasn1-6.dll
+      libtermcap-0.dll
+      libunistring-5.dll
+      libusbmuxd-2.0.dll
+      libwinpthread-1.dll
+      libz-1.dll
+      libzip.dll
+      libzlibwapi.dll
+      libzstd.dll
       README.md
       THIRD-PARTY.md
+      zlib1.dll
+      zsign.exe
   main.js
   package-lock.json
   package.json
@@ -125,163 +178,9 @@ lib/
   launch.js
   premium.js
   util.js
-pcanywhere/
-  .github/
-    workflows/
-      build-ipa.yml
-  docs/
-    API.md
-    ARCHITECTURE.md
-    CONSOLES.md
-    DEPLOY.md
-    LAUNCH.md
-    LIMITS.md
-    SECURITY.md
-    SETUP.md
-    shot-access-off.png
-    shot-access-settings.png
-    shot-access-switch.png
-    shot-app-connect.png
-    shot-connect-mobile.png
-    shot-connect.png
-    shot-desktop.png
-    shot-download-ipa.png
-    shot-download.png
-    shot-home-dedupe.png
-    shot-home-live.png
-    shot-live-counter.png
-    shot-live-download.png
-    shot-phone-keys.png
-    shot-phone-live.png
-    shot-phone-tools.png
-    shot-share-row.png
-    TESTING.md
-  host/
-    helper/
-      InputHelper.cs
-      PCAnywhere.Helper.exe
-    installer/
-      install.ps1
-      README.txt
-      uninstall.ps1
-    scripts/
-      build-exe.mjs
-    src/
-      apps.ts
-      auth.ts
-      certs.ts
-      config.ts
-      consoles.ts
-      ffmpeg.ts
-      files.ts
-      helper.ts
-      identity.ts
-      index.ts
-      logger.ts
-      network.ts
-      panel.ts
-      pc.ts
-      qr.ts
-      rtp.ts
-      screen.ts
-      server.ts
-      setup.ts
-      stream.ts
-      system.ts
-      terminal.ts
-      util.ts
-      webrtc.ts
-      zip.ts
-    test/
-      e2e.test.mjs
-      identity.test.mjs
-    package-lock.json
-    package.json
-    tsconfig.json
-  ios/
-    PCAnywhere/
-      Assets.xcassets/
-        AppIcon.appiconset/
-          Contents.json
-          Icon-1024.png
-        Contents.json
-      AppDelegate.swift
-      Info.plist
-      SceneDelegate.swift
-      WebHostController.swift
-    project.yml
-  scripts/
-    build-installer.ps1
-    make-icons.ps1
-    package.mjs
-    ping-indexnow.mjs
-  web/
-    .vercel/
-      project.json
-      README.txt
-    api/
-      _counters.ts
-      _guard.ts
-      download.ts
-      health.ts
-      ice.ts
-      installs.ts
-      stats.ts
-      version.ts
-    public/
-      8f3c1d92a74b4e6b9c05d2f17a8e436b.txt
-      apple-touch-icon.png
-      icon-192.png
-      icon-512-maskable.png
-      icon-512.png
-      icon.svg
-      manifest.webmanifest
-      og.png
-      robots.txt
-      sitemap.xml
-      sw.js
-    scripts/
-      check-counters.mjs
-    src/
-      components/
-        AccessOff.tsx
-        Icon.tsx
-        LiveCounter.tsx
-        PcTools.tsx
-        ShareRow.tsx
-        Sheet.tsx
-        Viewer.tsx
-      lib/
-        api.ts
-        format.ts
-        remote.ts
-        useHost.ts
-      views/
-        AppsView.tsx
-        ConnectView.tsx
-        DownloadPage.tsx
-        FilesView.tsx
-        GamingView.tsx
-        PairPage.tsx
-        SettingsView.tsx
-        SetupPage.tsx
-        TerminalView.tsx
-      App.tsx
-      main.tsx
-      styles.css
-    .env.local
-    .gitignore
-    index.html
-    package-lock.json
-    package.json
-    tsconfig.json
-    tsconfig.tsbuildinfo
-    vercel.json
-    vite.config.ts
-  .gitignore
-  README.md
 scripts/
   build-catalog.mjs
+  build-exe.ps1
   build-iphone-page.mjs
   build-ipsw.mjs
   indexnow.mjs
@@ -298,8 +197,16 @@ tweak/
   Makefile
   README.md
   Tweak.xm
+_facefix.py
+_facefix2.py
+_fightfix.py
+_j20.ps1
+_m20.ps1
+_m20b.ps1
+_tiny.ps1
 .gitignore
 4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt
+AETHERVEIL_SPEC.md
 DEPLOY.md
 dev-server.mjs
 flash-ios.html
@@ -310,6 +217,9 @@ iphone-tools.html
 MANIFEST.txt
 package-lock.json
 package.json
+patch7_shots.py
+patch7_world.py
+patch8.py
 README.md
 robots.txt
 SHA256SUMS.txt
