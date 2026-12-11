@@ -1,4 +1,4 @@
-/* Aurora — 250 practical iPhone tools and fixes.
+/* Aurora — 300 practical iPhone tools and fixes.
    One source for the in-app toolkit and the static iphone-tools.html page.
    Menu names vary by model and iOS version. Model-specific items say so. */
 (function () {
@@ -182,6 +182,41 @@
 
     /* ── Storage & speed ──────────────────────────────────────── */
     {
+      id: 'battery-cycle-count', cat: 'battery', title: 'Read the battery cycle count',
+      why: 'The cycle count shows how much the battery has aged, which matters on a used phone.',
+      steps: ['Open Settings → Battery → Battery Health.', 'Read Cycle Count. A count under 500 is normal for a phone a few years old.'],
+      tags: 'cycle count battery health used phone age',
+      note: 'Cycle Count appears on iPhone 15 and later with iOS 17.4 or later. Older models show only Maximum Capacity.'
+    },
+    {
+      id: 'haptics-silent', cat: 'battery', title: 'Turn off vibration in silent mode',
+      why: 'The haptic engine uses power on every alert while the phone is silent.',
+      steps: ['Open Settings → Sounds & Haptics → Haptics.', 'Tap Play in Silent Mode, then choose Do Not Play in Silent Mode.'],
+      tags: 'haptics vibration silent mode sounds battery',
+      note: 'The Haptics menu needs iOS 17 or later. On iOS 16 and earlier the switch sits on the Sounds & Haptics screen.'
+    },
+    {
+      id: 'app-store-autoplay', cat: 'battery', title: 'Stop App Store videos auto-playing',
+      why: 'A preview that starts by itself uses data and power while you browse.',
+      steps: ['Open Settings → Apps → App Store.', 'Under Video Autoplay, choose Off.'],
+      tags: 'app store autoplay video data battery previews',
+      note: 'On iOS 17 and earlier the path is Settings → App Store.'
+    },
+    {
+      id: 'standby-display-off', cat: 'battery', title: 'Stop StandBy from lighting the screen',
+      why: 'StandBy keeps a dim screen on all night while the phone charges.',
+      steps: ['Open Settings → StandBy → Display.', 'Tap Automatically or After 20 Seconds instead of Never.'],
+      tags: 'standby screen display charging night battery',
+      note: 'StandBy needs iOS 17 or later and a charger.'
+    },
+    {
+      id: 'parts-history', cat: 'battery', title: 'Check replaced parts before you buy',
+      why: 'A used iPhone shows which parts were replaced, so you know what you are buying.',
+      steps: ['Open Settings → General → About.', 'Read the Parts and Service History section and the status beside each part.'],
+      tags: 'parts service history genuine battery display camera used phone',
+      note: 'Parts and Service History appears on iPhone XR, iPhone XS and later. A part shows as Genuine, Used or Unknown Part.'
+    },
+    {
       id: 'check-storage', cat: 'storage', title: 'See what fills the storage',
       why: 'iPhone Storage sorts every app and file by size, so you fix the biggest item first.',
       steps: ['Open Settings → General → iPhone Storage.', 'Wait for the list, then tap the largest app or category.'],
@@ -337,6 +372,39 @@
     },
 
     /* ── Photos & video ───────────────────────────────────────── */
+    {
+      id: 'app-size-detail', cat: 'storage', title: 'Split app size from app data',
+      why: 'The list shows the app and its data apart, so you know what a delete will remove.',
+      steps: ['Open Settings → General → iPhone Storage.', 'Tap an app and compare App Size with Documents & Data.'],
+      tags: 'app size documents data storage detail delete'
+    },
+    {
+      id: 'recently-deleted-photos', cat: 'storage', title: 'Empty Recently Deleted',
+      why: 'Deleted photos stay on the phone for 30 days and still take space.',
+      steps: ['Open Photos → Albums → Recently Deleted.', 'Tap Select, then Delete All, then confirm.'],
+      tags: 'recently deleted photos space empty 30 days',
+      note: 'This removes the photos for good. Restore anything you want to keep first.'
+    },
+    {
+      id: 'messages-keep-30', cat: 'storage', title: 'Keep messages for 30 days only',
+      why: 'Old attachments are often the largest part of Messages storage.',
+      steps: ['Open Settings → Apps → Messages.', 'Tap Keep Messages, choose 30 Days, then confirm.'],
+      tags: 'messages keep 30 days attachments storage',
+      note: 'On iOS 17 and earlier the path is Settings → Messages.'
+    },
+    {
+      id: 'delete-offline-maps', cat: 'storage', title: 'Remove offline maps you no longer need',
+      why: 'One downloaded map can take a gigabyte or more.',
+      steps: ['Open Maps and tap your picture or initials.', 'Tap Offline Maps, swipe a map left, then tap Delete.'],
+      tags: 'maps offline delete storage space download'
+    },
+    {
+      id: 'clear-website-data', cat: 'storage', title: 'Clear the data for one website',
+      why: 'One heavy website can hold hundreds of megabytes inside Safari.',
+      steps: ['Open Settings → Apps → Safari → Advanced → Website Data.', 'Swipe a site left, then tap Delete.'],
+      tags: 'safari website data cache storage delete one site',
+      note: 'This signs you out of that site and removes its offline copy.'
+    },
     {
       id: 'export-photos', cat: 'photos', title: 'Export photos to a PC',
       why: 'A second copy protects the camera roll from a lost or broken phone.',
@@ -496,6 +564,39 @@
     },
 
     /* ── Privacy & security ───────────────────────────────────── */
+    {
+      id: 'photo-search', cat: 'photos', title: 'Find photos with words',
+      why: 'Photos reads what is in each picture, so a word can find it in seconds.',
+      steps: ['Open Photos → Search.', 'Type a place, an object or a month, for example beach or June.'],
+      tags: 'photos search words find object place month',
+      note: 'Search runs on the phone. Some results need iCloud Photos turned on.'
+    },
+    {
+      id: 'favourite-photo', cat: 'photos', title: 'Mark the best photos as favourites',
+      why: 'A favourites album keeps the good shots in one place.',
+      steps: ['Open a photo and tap the heart.', 'Open Albums → Favourites to see them all.'],
+      tags: 'favourite heart album best photos'
+    },
+    {
+      id: 'people-pets', cat: 'photos', title: 'Name people and pets',
+      why: 'Photos groups faces on the phone, and a name makes the albums searchable.',
+      steps: ['Open Photos → Albums → People & Pets.', 'Tap a face, tap Add Name, then type the name.'],
+      tags: 'people pets faces name albums recognise',
+      note: 'Face groups stay on the phone and are not uploaded.'
+    },
+    {
+      id: 'photo-places', cat: 'photos', title: 'See where your photos were taken',
+      why: 'The Places album puts every photo on a map, which is useful after a trip.',
+      steps: ['Open Photos → Albums → Places.', 'Tap a spot on the map to see the photos from there.'],
+      tags: 'places map location album trip photos',
+      note: 'Places needs Location Services for the Camera app and photos with location data.'
+    },
+    {
+      id: 'photo-slideshow', cat: 'photos', title: 'Play a slideshow of one album',
+      why: 'A slideshow shows a whole album without making a video first.',
+      steps: ['Open an album in Photos.', 'Tap the More button, then tap Slideshow.'],
+      tags: 'slideshow album play tv airplay photos'
+    },
     {
       id: 'privacy-report', cat: 'privacy', title: 'Read the App Privacy Report',
       why: 'It shows which apps used the camera, microphone, location, photos and network.',
@@ -657,6 +758,41 @@
 
     /* ── Network & signal ─────────────────────────────────────── */
     {
+      id: 'lockdown-mode', cat: 'privacy', title: 'Turn on Lockdown Mode for a risky time',
+      why: 'Lockdown Mode closes the attack routes Apple rates as the most dangerous.',
+      steps: ['Open Settings → Privacy & Security → Lockdown Mode.', 'Tap Turn On Lockdown Mode and read what stops working.'],
+      tags: 'lockdown mode security attack jailbreak spyware',
+      note: 'Lockdown Mode needs iOS 16 or later and turns off some features, such as most message previews and unknown FaceTime calls.'
+    },
+    {
+      id: 'change-passcode', cat: 'privacy', title: 'Change your passcode',
+      why: 'A new passcode locks out anyone who saw the old one.',
+      steps: ['Open Settings → Face ID & Passcode.', 'Tap Change Passcode, enter the old code, then the new one twice.'],
+      tags: 'passcode change lock screen code security',
+      note: 'On a Touch ID iPhone the menu is Touch ID & Passcode.'
+    },
+    {
+      id: 'caller-id', cat: 'privacy', title: 'Hide your number on calls you make',
+      why: 'Your number is not sent when you call someone you do not know.',
+      steps: ['Open Settings → Apps → Phone.', 'Tap Show My Caller ID and turn it off.'],
+      tags: 'caller id hide number phone calls privacy',
+      note: 'Some carriers ignore this setting. Some call back services stop working too.'
+    },
+    {
+      id: 'journal-lock', cat: 'privacy', title: 'Lock the Journal app',
+      why: 'Journal entries are private, so a lock keeps them closed on an unlocked phone.',
+      steps: ['Open the Journal app and tap the More button.', 'Tap Lock Journal, then set Face ID or a passcode.'],
+      tags: 'journal lock app entries private face id',
+      note: 'Journal needs iOS 17.2 or later.'
+    },
+    {
+      id: 'remote-erase', cat: 'privacy', title: 'Erase a lost phone from another device',
+      why: 'You can wipe a stolen phone without having it in your hand.',
+      steps: ['Open Find My on another Apple device, or at icloud.com/find.', 'Pick the iPhone, tap Erase This Device, and keep it in Lost Mode.'],
+      tags: 'erase lost stolen find my remote wipe lost mode',
+      note: 'Keep Activation Lock on. The phone cannot be set up again without your Apple ID.'
+    },
+    {
       id: 'reset-network', cat: 'network', title: 'Reset network settings',
       why: 'It fixes stuck Wi-Fi, hotspot and cellular settings without erasing your data.',
       steps: ['Open Settings → General → Transfer or Reset iPhone → Reset.', 'Tap Reset Network Settings and confirm.'],
@@ -816,6 +952,39 @@
     },
 
     /* ── Camera & audio ───────────────────────────────────────── */
+    {
+      id: 'hotspot-password', cat: 'network', title: 'Change the hotspot password',
+      why: 'A short or shared password lets strangers use your mobile data.',
+      steps: ['Open Settings → Personal Hotspot.', 'Tap Wi-Fi Password, type a new one, then tap Done.'],
+      tags: 'hotspot password change wi-fi share data'
+    },
+    {
+      id: 'vpn-profile', cat: 'network', title: 'Remove a VPN or profile you no longer use',
+      why: 'An old profile can send traffic through a server you forgot about.',
+      steps: ['Open Settings → General → VPN & Device Management.', 'Tap the profile, then tap Remove Profile and confirm.'],
+      tags: 'vpn profile remove device management traffic',
+      note: 'Read the profile name first. Removing a work profile can sign you out of work apps.'
+    },
+    {
+      id: 'network-selection', cat: 'network', title: 'Choose the mobile network by hand',
+      why: 'A manual network stops the phone hunting for a signal in a weak area.',
+      steps: ['Open Settings → Cellular.', 'Tap Network Selection, turn off Automatic, then pick a carrier.'],
+      tags: 'network selection manual carrier signal automatic'
+    },
+    {
+      id: 'hotspot-compat', cat: 'network', title: 'Make the hotspot work with older devices',
+      why: 'Older laptops and tablets cannot see a 5 GHz hotspot.',
+      steps: ['Open Settings → Personal Hotspot.', 'Turn on Maximize Compatibility.'],
+      tags: 'hotspot compatibility older devices 5ghz 2.4ghz',
+      note: 'Maximize Compatibility can make the hotspot slower. It needs iOS 15 or later.'
+    },
+    {
+      id: 'data-line', cat: 'network', title: 'Choose which SIM uses mobile data',
+      why: 'With two lines you can keep data on the cheaper plan.',
+      steps: ['Open Settings → Cellular.', 'Tap Cellular Data and choose the line to use.'],
+      tags: 'dual sim cellular data line plan esim',
+      note: 'The Cellular Data menu appears only when two lines are active.'
+    },
     {
       id: 'camera-grid', cat: 'camera', title: 'Turn on the camera grid',
       why: 'The rule-of-thirds grid helps you level horizons and place subjects.',
@@ -977,6 +1146,39 @@
 
     /* ── Accessibility & comfort ──────────────────────────────── */
     {
+      id: 'photo-24mp', cat: 'camera', title: 'Shoot 24 megapixel photos',
+      why: 'A 24 MP photo keeps more detail than 12 MP without the size of ProRAW.',
+      steps: ['Open Settings → Camera → Formats.', 'Under Photo Mode, choose 24 MP.'],
+      tags: '24mp megapixel resolution photo mode formats main camera',
+      note: 'The 24 MP option is on iPhone 15 and later and applies to the main camera.'
+    },
+    {
+      id: 'video-30fps', cat: 'camera', title: 'Record video at 30 frames a second',
+      why: 'A 30 fps file is about half the size of a 60 fps file.',
+      steps: ['Open Settings → Camera → Record Video.', 'Pick the 30 fps option for your format. The list depends on the model.'],
+      tags: 'video 30fps 60fps frames record size storage'
+    },
+    {
+      id: 'portrait-lighting', cat: 'camera', title: 'Change the light on a Portrait photo',
+      why: 'The lighting effect changes the mood without a second shot.',
+      steps: ['Open Camera, choose Portrait, then take the photo.', 'In Photos, tap Edit, then Portrait, then the lighting control and try Studio Light or Contour Light.'],
+      tags: 'portrait lighting studio contour photo edit blur'
+    },
+    {
+      id: 'audio-mix', cat: 'camera', title: 'Clean up the sound in a video',
+      why: 'Audio Mix lowers wind and background noise after you record.',
+      steps: ['Open the video in Photos and tap Edit.', 'Tap Audio Mix, then choose Studio, In-Frame or Cinematic.'],
+      tags: 'audio mix video sound wind noise studio cinematic',
+      note: 'Audio Mix needs iOS 18 or later and a video recorded with Spatial Audio, which needs iPhone 16 or later.'
+    },
+    {
+      id: 'live-text-translate', cat: 'camera', title: 'Translate text the camera sees',
+      why: 'A menu or a sign in another language becomes readable without an app.',
+      steps: ['Open Camera and point it at the text.', 'Tap the Detect Text button, select the text, then tap Translate.'],
+      tags: 'live text translate camera sign menu language',
+      note: 'Live Text needs iPhone XS, iPhone XR or later with iOS 15 or later.'
+    },
+    {
       id: 'larger-text', cat: 'access', title: 'Make text larger',
       why: 'You can enlarge text without changing the display zoom or breaking layouts.',
       steps: ['Open Settings → Appearance → Text Size.', 'Drag the slider. For more sizes, open Accessibility → Display & Text Size → Larger Text.'],
@@ -1132,6 +1334,40 @@
     },
 
     /* ── Data & backup ────────────────────────────────────────── */
+    {
+      id: 'text-size-cc', cat: 'access', title: 'Change text size from Control Centre',
+      why: 'You can make text bigger for one app without a trip to Settings.',
+      steps: ['Open Control Centre and tap the Add button.', 'Tap Add a Control, choose Text Size, then move the slider.'],
+      tags: 'text size control centre bigger font read',
+      note: 'The slider changes text in apps that follow the system text size.'
+    },
+    {
+      id: 'switch-control', cat: 'access', title: 'Control the phone with a switch',
+      why: 'A switch or a head movement can replace taps when the screen is hard to use.',
+      steps: ['Open Settings → Accessibility → Switch Control.', 'Turn it on, then open Switches → Add New Switch and follow the steps.'],
+      tags: 'switch control accessibility head movement bluetooth',
+      note: 'Switch Control works with Bluetooth switches, the screen and the camera.'
+    },
+    {
+      id: 'increase-contrast', cat: 'access', title: 'Make the screen easier to read',
+      why: 'More contrast separates text from the background in bright light.',
+      steps: ['Open Settings → Accessibility → Display & Text Size.', 'Turn on Increase Contrast.'],
+      tags: 'contrast display text size read bright light accessibility'
+    },
+    {
+      id: 'background-sounds', cat: 'access', title: 'Play background sounds to mask noise',
+      why: 'Rain or ocean sounds cover office noise without headphones.',
+      steps: ['Open Settings → Accessibility → Audio & Visual → Background Sounds.', 'Turn it on, then choose a sound and a volume.'],
+      tags: 'background sounds rain noise focus accessibility audio',
+      note: 'Background Sounds needs iOS 15 or later.'
+    },
+    {
+      id: 'hover-text', cat: 'access', title: 'Read small text with Hover Text',
+      why: 'Hover Text shows a small label in a large window when you point at it.',
+      steps: ['Open Settings → Accessibility → Hover Text.', 'Turn on Hover Text, then pick a text size and a font.'],
+      tags: 'hover text small text magnify accessibility font',
+      note: 'Hover Text needs a connected mouse or trackpad.'
+    },
     {
       id: 'icloud-backup', cat: 'backup', title: 'Back up to iCloud now',
       why: 'A current iCloud backup restores apps, settings and messages on a new phone.',
@@ -1293,6 +1529,39 @@
 
     /* ── Everyday shortcuts ───────────────────────────────────── */
     {
+      id: 'keychain-sync', cat: 'backup', title: 'Sync passwords with iCloud Keychain',
+      why: 'A saved password is on every device, so a new phone is not locked out.',
+      steps: ['Open Settings → your name → iCloud → Passwords and Keychain.', 'Turn on Sync this iPhone.'],
+      tags: 'keychain passwords icloud sync safe new phone',
+      note: 'Turn on two-factor authentication first. Without it, iCloud Keychain stays off.'
+    },
+    {
+      id: 'sync-calendar', cat: 'backup', title: 'Keep calendars in iCloud',
+      why: 'Events come back after a restore only when the calendar syncs.',
+      steps: ['Open Settings → Apps → Calendar.', 'Tap Accounts → iCloud and turn on Calendars.'],
+      tags: 'calendar icloud sync accounts events restore'
+    },
+    {
+      id: 'finder-file-sharing', cat: 'backup', title: 'Copy files to an app with a cable',
+      why: 'A cable copies large files with no iCloud and no network.',
+      steps: ['Connect the iPhone to a Mac or PC, then open Finder or iTunes.', 'Select the iPhone, open Files, then drag files into the app that should open them.'],
+      tags: 'finder file sharing cable mac pc copy files app',
+      note: 'Only apps that support file sharing appear in the list.'
+    },
+    {
+      id: 'voice-memos-sync', cat: 'backup', title: 'Store voice memos in iCloud',
+      why: 'Recordings survive a lost phone and appear on every device.',
+      steps: ['Open Settings → your name → iCloud → Show All → Voice Memos.', 'Turn on Sync this iPhone.'],
+      tags: 'voice memos icloud sync recordings backup'
+    },
+    {
+      id: 'export-passwords', cat: 'backup', title: 'Export your passwords as a file',
+      why: 'A file keeps your logins if you leave Apple or lose the account.',
+      steps: ['Open Settings → Apps → Safari and scroll to the bottom.', 'Tap Export, choose Passwords, then save the file to Files.'],
+      tags: 'export passwords file logins move leave apple',
+      note: 'The export is not encrypted, so anyone with the file can read it. Delete the file after you import it.'
+    },
+    {
       id: 'focus-mode', cat: 'everyday', title: 'Set up a Focus mode',
       why: 'A Focus hides chosen notifications and can change the Home Screen while you work or sleep.',
       steps: ['Open Settings → Focus, then tap +.', 'Choose a mode, pick allowed people and apps, then set a schedule.'],
@@ -1452,6 +1721,37 @@
 
     /* ── Apps & signing ───────────────────────────────────────── */
     {
+      id: 'control-centre-edit', cat: 'everyday', title: 'Put the controls you use in Control Centre',
+      why: 'The right four controls save a trip through Settings every day.',
+      steps: ['Open Control Centre and tap the Add button.', 'Tap Add a Control and pick one. Touch and hold a control to move or remove it.'],
+      tags: 'control centre controls add remove shortcuts'
+    },
+    {
+      id: 'hide-pages', cat: 'everyday', title: 'Hide Home Screen pages you do not use',
+      why: 'Fewer pages make the phone calmer and easier to search.',
+      steps: ['Touch and hold an empty part of the Home Screen until the icons move.', 'Tap the page dots, then untick the pages to hide.'],
+      tags: 'home screen pages hide dots app library'
+    },
+    {
+      id: 'share-actions', cat: 'everyday', title: 'Put your favourite app first in the share sheet',
+      why: 'The app you share to most sits at the top instead of two rows down.',
+      steps: ['Open the share sheet and swipe the app row to the end.', 'Tap Edit Actions, then drag the app to the top of Favourites.'],
+      tags: 'share sheet actions favourites order apps'
+    },
+    {
+      id: 'full-page-screenshot', cat: 'everyday', title: 'Save a whole web page as one image',
+      why: 'A full page screenshot keeps the whole story or receipt in one long picture.',
+      steps: ['Take a screenshot in Safari.', 'Tap the thumbnail, choose Full Page, then tap Done and save it.'],
+      tags: 'full page screenshot safari long image save'
+    },
+    {
+      id: 'quick-note', cat: 'everyday', title: 'Open a Quick Note from any app',
+      why: 'A note opens over the app, so a number or a link is saved in one tap.',
+      steps: ['Open Control Centre and tap the Add button, then Add a Control.', 'Choose Quick Note, then tap the new button in any app.'],
+      tags: 'quick note notes control centre write save link',
+      note: 'Quick Note works on iPhone with iOS 15 or later.'
+    },
+    {
       id: 'sign-ipa', cat: 'apps', title: 'Sign an IPA with your own certificate',
       why: 'Aurora replaces the signature so the app can install on your iPhone.',
       steps: ['Add your .p12 and .mobileprovision in Certificates.', 'Open Signing studio, choose the IPA, then press Sign.'],
@@ -1610,6 +1910,44 @@
       steps: ['Count the sideloaded apps on the Home Screen.', 'Remove one you no longer use before you install another.'],
       tags: 'free account limit apps sideload install replace',
       note: 'A free account allows three active sideloaded apps and ten new App IDs each week. A paid developer account does not have this limit.'
+    },
+    {
+      id: 'developer-mode', cat: 'apps', title: 'Turn on Developer Mode to install',
+      why: 'A build installed over USB needs Developer Mode on iOS 16 and later.',
+      steps: ['Open Settings → Privacy & Security → Developer Mode.', 'Turn it on, restart the phone, then confirm when it asks.'],
+      tags: 'developer mode install usb xcode ios 16',
+      note: 'The menu appears only after you start an install or connect Xcode.',
+      route: 'sign'
+    },
+    {
+      id: 'trust-enterprise', cat: 'apps', title: 'Trust an enterprise app before it opens',
+      why: 'An app from an enterprise certificate will not open until you trust its developer.',
+      steps: ['Try to open the app, then tap Cancel.', 'Open Settings → General → VPN & Device Management, tap the developer, then tap Trust.'],
+      tags: 'trust enterprise developer certificate vpn device management',
+      route: 'sign'
+    },
+    {
+      id: 'minimum-ios', cat: 'apps', title: 'Check the iOS version an IPA needs',
+      why: 'An older iPhone cannot install a build that asks for a newer iOS.',
+      steps: ['Unzip the IPA and open Payload/App.app/Info.plist in a plist editor.', 'Read the MinimumOSVersion value.'],
+      tags: 'minimum ios version ipa plist minimumosversion install',
+      route: 'sign'
+    },
+    {
+      id: 'revoke-certs', cat: 'apps', title: 'Revoke a certificate you lost',
+      why: 'A lost .p12 can sign apps in other hands until you revoke it.',
+      steps: ['Sign in at developer.apple.com/account and open Certificates, Identifiers & Profiles.', 'Select the certificate, then click Revoke.'],
+      tags: 'revoke certificate lost p12 developer account security',
+      note: 'Apps signed with that certificate stop opening until you sign them again.',
+      route: 'certs'
+    },
+    {
+      id: 'device-limit', cat: 'apps', title: 'Know the device limit before you add a phone',
+      why: 'A paid team can register only 100 devices of each type in a year.',
+      steps: ['Sign in at developer.apple.com/account and open Devices.', 'Check how many iPhone slots are used before you add another.'],
+      tags: 'device limit 100 register udid team developer',
+      note: 'A device removed from the list frees its slot only at the next membership renewal.',
+      route: 'certs'
     }
   ];
 

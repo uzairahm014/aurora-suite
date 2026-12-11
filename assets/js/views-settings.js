@@ -266,7 +266,7 @@
           </div>
           <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="downloads/Aurora/${b.file}" download>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
-        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the 83 MB Windows EXE. The 100 MB macOS DMG is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
+        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the Windows EXE. The 100 MB macOS DMG is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
       });
     });
   }

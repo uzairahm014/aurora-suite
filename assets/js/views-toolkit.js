@@ -1,4 +1,4 @@
-/* Aurora — iPhone 250: 250 practical fixes, four live calculators and saved progress.
+/* Aurora — iPhone 300: 300 practical fixes, four live calculators and saved progress.
    The localStorage key keeps "iphone100" so ticks saved before the 50 new items still load. */
 (function () {
   'use strict';
@@ -220,8 +220,8 @@
   function viewHtml() {
     return `
       ${head({
-        eyebrow: 'iPhone 250',
-        title: '250 iPhone fixes, one minute each.',
+        eyebrow: 'iPhone 300',
+        title: '300 iPhone fixes, one minute each.',
         sub: 'Every item is a real setting or workflow, with the current menu path, checked against Apple support. Four calculators check storage, charge time, video size and backup time. Tick items off as you go.',
         actions: `<button class="btn btn-ghost" data-tk-reset>${A.icon('refresh', 15)} Reset progress</button>
                   <button class="btn btn-primary" data-tk-print>${A.icon('download', 15)} Open printable page</button>`
@@ -230,7 +230,7 @@
         <div class="card"><div class="card-body">${progressHtml()}</div></div>
         <div class="card"><div class="card-body tk-count-card">
           <div class="tk-count-big">${D.tools.length}</div>
-          <div><b>practical items</b><span>10 groups of 25 · checked 10 Dec 2026</span></div>
+          <div><b>practical items</b><span>10 groups of 30 · checked 11 Dec 2026</span></div>
         </div></div>
       </div>
       ${card({
@@ -245,7 +245,7 @@
         <div class="card-body">
           <div class="tk-toolbar">
             <div class="searchbox">${A.icon('search', 16)}
-              <input class="input" id="tk-q" type="search" placeholder="Search battery, wifi, photos, backup, sign…" autocomplete="off" value="${A.esc(T.q)}" aria-label="Search the 250 iPhone items">
+              <input class="input" id="tk-q" type="search" placeholder="Search battery, wifi, photos, backup, sign…" autocomplete="off" value="${A.esc(T.q)}" aria-label="Search the 300 iPhone items">
             </div>
             <div class="tk-chips" role="group" aria-label="Filter by category">
               <button class="chip ${T.cat === 'all' ? 'active' : ''}" data-tk-cat="all" aria-pressed="${T.cat === 'all'}">All</button>
@@ -359,5 +359,5 @@
     bind();
   };
 
-  A.register('toolkit', { title: 'iPhone 250', render: A.renderToolkit });
+  A.register('toolkit', { title: 'iPhone 300', render: A.renderToolkit });
 })();
