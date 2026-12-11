@@ -70,7 +70,7 @@ The bundle is deployed at <https://aurora-suite.vercel.app> (project
 | Live `/downloads/Aurora/aurora-windows.zip` | 200, `application/zip`, `PK` header |
 | Live `/downloads/Aurora/DEPLOY.md` | 200, holds the live URL, env vars and the release link |
 | Live `/downloads/Aurora/Aurora-unsigned.ipa` | 200, 81,641 B, `PK` header, byte-identical to the build, listed in `built.json` as unsigned |
-| Live `/downloads/Aurora/Aurora-Portable-2.0.0.exe` | 200, 83,286,467 B, `MZ` header, listed in `built.json` as Portable |
+| Live `/downloads/Aurora/Aurora-Portable-2.0.0.exe` | 200, 84,620,685 B, `MZ` header, listed in `built.json` as Portable; re-checked after the 11 December deploy |
 | Live `GET /vercel.json` | **404** — Vercel does not expose the config file; the API routes prove the functions are wired |
 | Live `/api/nope` | 404 |
 | Bundle hygiene | deploy-only: no `backend/`, `.env`, `node_modules`, `.freebuff`, dev scripts or nested copy; the unsigned IPA and the portable EXE are the only built files |
@@ -118,7 +118,7 @@ Local stand-in, run before the deploy:
 | EXE headless smoke | **Passed on the new artifact** — `SMOKE_OK electron=33.4.11 node=20.18.3 tools=true`; exited 0, no window or process left |
 | EXE with bundled USB tools | Yes: `resources/bin` has the restore/install tools and their DLLs; the workflow's `--version` check passed |
 | DMG workflow | **Success**, run `48215290023`, 41 s, built from `0d80d0e`; `Aurora-2.0.0-arm64.dmg`, 100,280,756 B, Apple DMG v4 with a `koly` trailer |
-| GitHub release `v2.0.0` | **Passed** — three binaries: IPA 81,641 B, EXE 83,286,467 B, DMG 100,280,756 B. The release IPA passes `unzip -t`; it is a fresh build from tag `25c5a78`, so its SHA-256 differs from the local build and its payload matches. |
+| GitHub release `v2.0.0` | **Passed** — three binaries: IPA 81,641 B, EXE 84,620,685 B, DMG 100,280,756 B. The release IPA passes `unzip -t`; it is a fresh build from tag `25c5a78`, so its SHA-256 differs from the local build and its payload matches. The EXE and `SHA256SUMS.txt` were replaced on 11 December; the EXE downloaded from the release re-hashed to `0f44b664…` and its line in the checksum file agrees. |
 | Real restore on an iPhone | **Not run** — no iPhone or USB host |
 
 ### Studio API — curl
