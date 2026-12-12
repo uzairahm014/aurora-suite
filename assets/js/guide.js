@@ -26,7 +26,18 @@
     + 'li.ap-ticked .ap-done{background:#3ee08f}'
     + '.ap-search{position:relative;margin:0 0 10px;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
     + '.ap-search .ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}'
-    + '.ap-search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #232a3d;background:#0a0d15;color:#e8ecf6;font:inherit;font-size:15px}'
+    + '.ap-search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #232a3d;background:#0a0d15;color:#e8ecf6;font:inherit;font-size:15px;min-height:44px}'
+    + ':focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}'
+    + 'a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}'
+    + '.pnav a,.pnav .pbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}'
+    + '.pfoot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}'
+    + '.tip-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}'
+    + 'a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px}'
+    + 'summary{min-height:44px;display:flex;align-items:center}'
+    + '.ap-done{min-height:44px;min-width:44px;padding:6px 12px}'
+    + '.ap-reset{min-height:44px;padding:8px 12px}'
+    + '.mi-next{display:inline-flex;align-items:center;min-height:44px}'
+    + 'select,input[type=text],input[type=search]{min-height:44px}'
     + '.ap-search input::placeholder{color:#6f7789}'
     + '.ap-hits{margin-top:8px;border:1px solid #232a3d;border-radius:12px;background:#0e1119;overflow:hidden}'
     + '.ap-hits[hidden]{display:none}'
@@ -38,6 +49,12 @@
     + '.ap-hit-kind{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#8b93a7;border:1px solid #232a3d;border-radius:6px;padding:2px 6px;align-self:start}'
     + '.ap-hit-sec{grid-column:1/-1;font-size:12px;color:#8fb4ff}'
     + '.ap-hit-text{grid-column:1/-1;font-size:12.5px;color:#a9b2c6}'
+    + '.ap-install{border:1px solid #2c344a;border-radius:14px;background:#0e1119;padding:14px;margin:0 0 12px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e8ecf6}'
+    + '.ap-install b{display:block;font-size:15px;margin-bottom:4px}'
+    + '.ap-install p{margin:0 0 10px;color:#c3cade;font-size:13.5px}'
+    + '.ap-install .ap-install-actions{display:flex;gap:8px;flex-wrap:wrap}'
+    + '.ap-install button{appearance:none;border:1px solid #2c344a;background:#141a28;color:#e8ecf6;font:inherit;font-size:13px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}'
+    + '.ap-install button.ap-primary{background:linear-gradient(135deg,#6ee7ff,#7c5cff 55%,#ff4ecd);color:#08090f;border:0;font-weight:600}'
     + '@media(max-width:430px){.ap-bar{font-size:13px;padding:10px 12px}.ap-net{width:100%}}';
 
   function addCss() {
@@ -259,7 +276,7 @@
     var box = document.createElement('div');
     box.className = 'ap-search';
     box.innerHTML = '<label class="ap-sr" for="ap-q">Search every guide</label>'
-      + '<input id="ap-q" type="search" autocomplete="off" placeholder="Search every guide: phone, step or answer">'
+      + '<input id="ap-q" type="search" autocomplete="off" aria-label="Search every guide" placeholder="Search every guide: phone, step or answer">'
       + '<div class="ap-hits" hidden></div>';
     host.insertBefore(box, host.firstChild);
     var input = box.querySelector('#ap-q');
@@ -306,8 +323,56 @@
     document.documentElement.dataset.searchReady = '1';
   }
 
+  /* ---------- add to home screen ---------- */
+  function installHint() {
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) return;
+    var KEY = 'aurora.install.v1';
+    var state = null;
+    try { state = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { state = null; }
+    if (state && state.hide) return;
+    if (state && state.until && Date.parse(state.until) > Date.now()) return;
+
+    var m = (navigator.userAgent.match(/OS (\d+)[._]/) || [])[1];
+    var major = m ? Number(m) : 0;
+    var steps = major >= 16
+      ? 'Tap the Share button, scroll down, tap Add to Home Screen, then tap Add.'
+      : 'Tap the Share button, then tap Add to Home Screen, then tap Add.';
+    var where = major ? 'iPhone on iOS ' + major + ' · Safari' : 'iPhone · Safari';
+    var other = /CriOS|EdgiOS|FxiOS/.test(navigator.userAgent)
+      ? ' This browser cannot add a site to the home screen. Open the page in Safari, then use the same three taps.'
+      : '';
+
+    var host = document.querySelector('main') || document.body;
+    var box = document.createElement('div');
+    box.className = 'ap-install';
+    box.innerHTML = '<b>Add Aurora to your home screen</b>'
+      + '<p><span class="ap-install-where">' + where + '</span>: ' + steps + other + '</p>'
+      + '<div class="ap-install-actions">'
+      + '<button type="button" class="ap-primary" data-install="once">Got it</button>'
+      + '<button type="button" data-install="later">Hide for 7 days</button>'
+      + '<button type="button" data-install="never">Don\'t show again</button>'
+      + '</div>';
+    host.insertBefore(box, host.firstChild);
+    document.documentElement.dataset.installHint = 'shown';
+
+    function save(patch) {
+      try { localStorage.setItem(KEY, JSON.stringify(patch)); } catch (e) { /* private mode */ }
+      box.remove();
+      document.documentElement.dataset.installHint = 'hidden';
+    }
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-install]');
+      if (!btn) return;
+      var kind = btn.dataset.install;
+      if (kind === 'never') save({ hide: true });
+      else if (kind === 'later') save({ until: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() });
+      else save({ until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() });
+    });
+  }
+
   function start() {
     addCss();
+    installHint();
     searchBar();
     build();
     offline();
