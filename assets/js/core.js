@@ -5,8 +5,8 @@
 (function () {
   'use strict';
   const A = (window.A = window.A || {});
-  A.version = '2.0.0';
-  A.build = '2026.12.09';
+  A.version = '2.1.0';
+  A.build = '2026.12.12';
 
   /* ---------------------------------------------------------- dom */
   const $ = (s, r = document) => r.querySelector(s);

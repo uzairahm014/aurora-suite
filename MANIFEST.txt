@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T14:00:53.990Z
+Generated: 2026-12-12T14:12:58.968Z
 
 .github/
   workflows/
@@ -159,6 +159,7 @@ docs/
     my-iphone-live-430x932.png
     phone-test-430x932.png
     search-live-430x932.png
+    signing-expiry-card.png
     start-live-430x932.png
   API.md
   COMPATIBILITY.md

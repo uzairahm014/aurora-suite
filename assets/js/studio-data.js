@@ -6,7 +6,7 @@
   const A = window.A;
 
   A.studioMeta = {
-    version: '2.0.0',
+    version: '2.1.0',
     target: 'iPhone 13 Pro Max · iOS 27 · 120 Hz ProMotion · OLED',
     reqLabels: {
       stock: { t: 'Stock iOS', k: 'ok', note: 'Works with the normal App Store / OTA install.' },

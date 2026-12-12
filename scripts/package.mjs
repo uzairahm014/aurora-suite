@@ -155,7 +155,8 @@ const bundleFiles = bundled.concat('DEPLOY.md');
 /* A clean checkout has no downloads/Aurora/DEPLOY.md: downloads is gitignored.
    Put it in place before hashing or the package step fails on CI. */
 fs.copyFileSync(path.join(root, 'DEPLOY.md'), path.join(dl, 'DEPLOY.md'));
-const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-2.0.0.exe', 'Aurora-2.0.0-arm64.dmg', 'Aurora-2.0.0.dmg']
+const appVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const builtArtifacts = ['Aurora-unsigned.ipa', 'Aurora-Portable-' + appVersion + '.exe', 'Aurora-' + appVersion + '-arm64.dmg', 'Aurora-' + appVersion + '.dmg']
   .filter((n) => fs.existsSync(path.join(dl, n)));
 /* The live site serves the IPA and the Windows portable EXE, so a user can
    download both without a GitHub account. The 100 MB DMG stays out: it would
@@ -165,10 +166,14 @@ const deployFiles = bundleFiles.concat(deployBuilt);
 const deployBytes = deployFiles.reduce((n, f) => n + fs.statSync(path.join(dl, f)).size, 0);
 if (deployBytes > 95 * 1000 * 1000) throw new Error('Deploy bundle is over the Vercel 100 MB limit: ' + deployBytes + ' bytes');
 const builtInfo = {
+  version: appVersion,
   generatedAt: new Date().toISOString(),
-  files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
+  files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size, sha256: sha(path.join(dl, n)) }))
 };
 fs.writeFileSync(path.join(dl, 'built.json'), JSON.stringify(builtInfo, null, 2) + '\n');
+/* version.json: one file that names the release, the EXE size and its hash. */
+const versionInfo = { version: appVersion, built: builtInfo.generatedAt, files: builtInfo.files };
+fs.writeFileSync(path.join(dl, 'version.json'), JSON.stringify(versionInfo, null, 2) + '\n');
 writeSums(path.join(dl, 'SHA256SUMS.txt'), bundleFiles);
 console.log(`  downloads/Aurora/SHA256SUMS.txt for the bundle (${bundleFiles.length} files)`);
 if (builtArtifacts.length) console.log('  built artifacts: ' + builtArtifacts.join(', '));
@@ -185,6 +190,7 @@ fs.mkdirSync(stage, { recursive: true });
 for (const f of ['index.html', 'start.html', 'my-iphone.html', 'search-index.json', 'guides.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'free-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
   fs.copyFileSync(path.join(root, f), path.join(stage, f));
 }
+fs.copyFileSync(path.join(dl, 'version.json'), path.join(stage, 'version.json'));
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));
 fs.copyFileSync(path.join(root, 'deploy/package.json'), path.join(stage, 'package.json'));
 for (const d of ['assets', 'catalog', 'api', 'lib']) {
@@ -197,8 +203,14 @@ for (const n of deployFiles) {
 }
 /* The bundle lists and ships exactly the built files it serves. */
 fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify({
+  version: appVersion,
   generatedAt: new Date().toISOString(),
-  files: deployBuilt.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size }))
+  files: deployBuilt.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size, sha256: sha(path.join(dl, n)) }))
+}, null, 2) + '\n');
+fs.writeFileSync(path.join(stage, 'version.json'), JSON.stringify({
+  version: appVersion,
+  built: new Date().toISOString(),
+  files: deployBuilt.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size, sha256: sha(path.join(dl, n)) }))
 }, null, 2) + '\n');
 /* The checksums that ship inside the bundle must match the files beside them. */
 {
@@ -272,6 +284,12 @@ console.log('desktop ui');
   fs.rmSync(ui, { recursive: true, force: true });
   fs.mkdirSync(ui, { recursive: true });
   fs.copyFileSync(path.join(root, 'index.html'), path.join(ui, 'index.html'));
+  // The site pages ship inside the app too, so /start, /my-iphone, /free-signing
+  // and the phone test open from the menu with no network.
+  for (const f of ['start.html', 'my-iphone.html', 'free-signing.html', 'phone-test.html', 'guides.html', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'sw.js', 'manifest.webmanifest', 'search-index.json', 'guides.json', 'sitemap.xml', 'robots.txt', 'version.json']) {
+    const from = f === 'version.json' ? path.join(dl, f) : path.join(root, f);
+    if (fs.existsSync(from)) fs.copyFileSync(from, path.join(ui, f));
+  }
   fs.cpSync(path.join(root, 'assets'), path.join(ui, 'assets'), { recursive: true });
   fs.cpSync(path.join(root, 'catalog'), path.join(ui, 'catalog'), { recursive: true });
   const uiDownloads = bundleFiles.concat(builtArtifacts.filter((n) => n.endsWith('.ipa')));

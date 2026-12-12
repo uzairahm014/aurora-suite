@@ -197,7 +197,7 @@
       ${head({
         eyebrow: 'Downloads',
         title: 'Take Aurora with you.',
-        sub: 'Six source bundles, the unsigned IPA and the Windows portable EXE. The macOS DMG is on the v2.0.0 release.',
+        sub: 'Six source bundles, the unsigned IPA and the Windows portable EXE. This build is 2.1.0; the macOS DMG is not rebuilt yet and stays on the v2.0.0 release.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
       <div class="notice ${A.settings().signerUrl ? 'notice-info' : 'notice-warn'} mt-14" style="margin-bottom:16px">${A.icon(A.settings().signerUrl ? 'info' : 'alert', 15)}<div>${A.settings().signerUrl
@@ -236,7 +236,7 @@
             ${[
               ['1', 'Push the repo to GitHub'],
               ['2', 'Actions → “Build IPA” runs on macos-15 and uploads Aurora-unsigned.ipa'],
-              ['3', 'Actions → “Build EXE” and “Build macOS DMG” upload Aurora-Portable-2.0.0.exe and Aurora-2.0.0-arm64.dmg'],
+              ['3', 'Actions → “Build EXE” and “Build macOS DMG” upload Aurora-Portable-2.1.0.exe and Aurora-2.1.0-arm64.dmg'],
               ['4', 'Download the artefacts, then sign the unsigned IPA with your own cert in Aurora']
             ].map(([n, t]) => `<div class="row" style="gap:10px"><span class="badge badge-acc" style="min-width:20px;justify-content:center">${n}</span><span class="small">${t}</span></div>`).join('')}
           </div>` })}
@@ -245,8 +245,8 @@
 
     const built = [
       { file: 'Aurora-unsigned.ipa', icon: 'apple', name: 'Aurora unsigned IPA', note: 'iOS 16.2+ · arm64 · sign it before install', badge: 'Unsigned' },
-      { file: 'Aurora-Portable-2.0.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled', badge: 'Portable' },
-      { file: 'Aurora-2.0.0-arm64.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent · add libimobiledevice with Homebrew', badge: 'arm64' }
+      { file: 'Aurora-Portable-2.1.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled · 2.1.0', badge: 'Portable' },
+      { file: 'Aurora-2.1.0-arm64.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent · add libimobiledevice with Homebrew', badge: 'arm64' }
     ];
     fetch(dlBase + 'downloads/Aurora/built.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { files: [] }))
@@ -270,7 +270,7 @@
           </div>
                       <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="${dlBase}downloads/Aurora/${b.file}"${dlBase ? ' target="_blank" rel="noopener"' : ' download'}>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
-        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the Windows EXE. The 100 MB macOS DMG is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
+        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the Windows EXE. The macOS DMG is not rebuilt for 2.1.0; the last one is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
       });
     });
   }
