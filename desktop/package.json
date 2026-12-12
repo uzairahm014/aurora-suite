@@ -16,7 +16,7 @@
     "appId": "com.aurora.desktop",
     "productName": "Aurora",
     "directories": { "output": "release" },
-    "files": ["main.js", "preload.js", "ui/**/*"],
+    "files": ["main.js", "preload.js", "ui/**/*", "!ui/downloads/**"],
     "extraResources": [
       { "from": "resources", "to": "resources" }
     ],

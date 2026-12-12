@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('auroraAgent', {
   mediaUsb: (opts) => ipcRenderer.invoke('agent:mediaUsb', opts),
   pickIpa: () => ipcRenderer.invoke('agent:pickIpa'),
   pickFolder: () => ipcRenderer.invoke('agent:pickFolder'),
+  openPath: (p) => ipcRenderer.invoke('agent:openPath', p),
   certWatchDir: () => ipcRenderer.invoke('agent:certWatchDir'),
   openExternal: (url) => ipcRenderer.invoke('agent:openExternal', url),
   onCert: (cb) => {

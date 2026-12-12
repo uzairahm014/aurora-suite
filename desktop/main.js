@@ -458,6 +458,15 @@ ipcMain.handle('agent:pickFolder', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 
+ipcMain.handle('agent:openPath', async (event, target) => {
+  try {
+    if (!target || !fs.existsSync(target)) return { ok: false, error: 'That folder is gone. Run the copy again to make a new one.' };
+    const err = await shell.openPath(target);
+    if (err) return { ok: false, error: err };
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
 ipcMain.handle('agent:certWatchDir', async () => WATCH);
 ipcMain.handle('agent:openExternal', async (event, url) => { await shell.openExternal(url); return true; });
 

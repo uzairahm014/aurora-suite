@@ -293,13 +293,21 @@
       const r = await agent.mediaUsb({ dest });
       const ok = !!(r && r.ok === true && r.verified === true);
       const done = ok ? ('Checked all ' + (r.files || r.count) + ' files · ' + r.count + ' originals · ' + A.fmtBytes(r.bytes) + ' → ' + r.dest) : ((r && r.error) || 'The USB copy did not finish.');
-      T.usb = { busy: false, ok, text: r && r.note && ok ? (done + ' · ' + r.note) : done };
+      T.usb = { busy: false, ok, text: r && r.note && ok ? (done + ' · ' + r.note) : done, dest: ok && r.dest ? r.dest : '' };
       A.toast(ok ? 'Copied and checked ' + (r.files || r.count) + ' files' : T.usb.text, ok ? 'ok' : 'bad', ok ? 10000 : 20000);
     } catch (e) {
       T.usb = { busy: false, ok: false, text: e.message };
       A.toast(e.message, 'bad', 9000);
     }
     A.refresh();
+  }
+
+  async function openUsbFolder() {
+    const agent = A.agent();
+    const dest = T.usb && T.usb.dest;
+    if (!agent || typeof agent.openPath !== 'function' || !dest) return;
+    const r = await agent.openPath(dest);
+    if (!r || r.ok !== true) A.toast((r && r.error) || 'Aurora could not open that folder.', 'warn', 8000);
   }
 
   async function processBatch(mode, dirHandle) {
@@ -504,9 +512,10 @@
       title: 'Wired and Wi-Fi',
       sub: 'Desktop agent connected · original files',
       body: `<div class="timeline">
-        ${dot('Wired · USB cable', 'Copy the whole camera roll to this PC. Unlock the phone and tap Trust first.')}
+        ${dot('Wired · USB cable', 'Copy the whole camera roll to this PC. Unlock the phone and tap Trust first. Aurora makes a new folder named iPhone-date-time and checks every file before it says the copy is done.')}
         <button class="btn btn-sm mt-10" data-media="usb" ${usb && usb.busy ? 'disabled' : ''}>${A.icon('download', 13)} ${usb && usb.busy ? 'Copying…' : 'Copy from iPhone (USB)'}</button>
         ${usb && usb.text ? `<div class="hint mt-10">${A.esc(usb.text)}</div>` : ''}
+        ${usb && usb.ok && usb.dest ? `<button class="btn btn-sm btn-ghost btn-block mt-8" data-media="openfolder">${A.icon('folder', 13)} Open the copied folder</button>` : ''}
         ${dot('Wi-Fi · same network', parts.length ? 'Send the exported ZIP to the iPhone with a private link on this network. Nothing leaves your home.' : 'Export a batch first, then send the ZIP to the iPhone over Wi-Fi.')}
         <button class="btn btn-sm mt-10" data-media="wifi" ${!parts.length ? 'disabled' : ''}>${A.icon('wifi', 13)} Send ${parts.length ? A.fmtBytes(total) : 'ZIP'} over Wi-Fi</button>
         ${T.share ? `<div class="hint mt-10"><b>Open this on the iPhone:</b> <span class="mono">${A.esc(T.share.url)}</span></div>
@@ -669,6 +678,7 @@
       else if (act === 'upgrade') A.premium.openUpgrade('Premium moves 500 items, adds all quality levels and removes the ads.');
       else if (act === 'wifi') await shareOverWifi();
       else if (act === 'usb') await usbCopy();
+      else if (act === 'openfolder') await openUsbFolder();
       else if (act === 'copyurl') A.copy(T.share.url);
       else if (act === 'stopshare') await stopShare();
       else if (act === 'downloads') location.hash = '#/downloads';
