@@ -248,16 +248,23 @@
       { file: 'Aurora-Portable-2.1.0.exe', icon: 'windows', name: 'Aurora portable EXE', note: 'Windows 10+ · USB restore tools bundled · 2.1.0', badge: 'Portable' },
       { file: 'Aurora-2.1.0-arm64.dmg', icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent · add libimobiledevice with Homebrew', badge: 'arm64' }
     ];
-    fetch(dlBase + 'downloads/Aurora/built.json', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { files: [] }))
-      .catch(() => ({ files: [] }))
-      .then((manifest) => {
+    Promise.all([
+      fetch(dlBase + 'downloads/Aurora/built.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { files: [] })).catch(() => ({ files: [] })),
+      fetch(dlBase + 'version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { files: [] })).catch(() => ({ files: [] }))
+    ]).then(([manifest, vers]) => {
       const holder = host.querySelector('#built-host');
       if (!holder) return;
       const byName = new Map(built.map((b) => [b.file, b]));
-      const have = (manifest.files || [])
+      const served = (manifest.files || [])
         .filter((f) => f && byName.has(f.file))
-        .map((f) => ({ ...byName.get(f.file), size: Number(f.size || 0) }));
+        .map((f) => ({ ...byName.get(f.file), size: Number(f.size || 0), sha: f.sha256 || '' }));
+      // The DMG is about 100 MB, too big for the deploy bundle. version.json carries
+      // its size, hash and the release link, so the card stays true.
+      const dmg = ((vers && vers.files) || []).find((f) => f && f.url && /-arm64\.dmg$/.test(f.file));
+      const have = served.concat(dmg ? [{
+        ...(byName.get(dmg.file) || { file: dmg.file, icon: 'apple', name: 'Aurora macOS DMG', note: 'Apple silicon agent', badge: 'arm64' }),
+        size: Number(dmg.size || 0), sha: dmg.sha256 || '', url: dmg.url
+      }] : []);
       if (!have.length) { holder.remove(); return; }
       holder.style.marginBottom = '18px';
       holder.innerHTML = card({
@@ -266,11 +273,11 @@
         body: `<div class="stack" style="gap:9px">${have.map((b) => `<div class="row between" style="gap:12px;flex-wrap:wrap">
           <div class="row" style="gap:10px;min-width:0">
             <span class="kpi-ico">${A.icon(b.icon, 16)}</span>
-            <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div></div>
+            <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div>${b.sha ? `<div class="tiny muted mono" style="word-break:break-all">SHA-256 ${b.sha}</div>` : ''}</div>
           </div>
-                      <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="${dlBase}downloads/Aurora/${b.file}"${dlBase ? ' target="_blank" rel="noopener"' : ' download'}>${A.icon('download', 13)} Download</a></div>
+                      <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="${b.url || dlBase + 'downloads/Aurora/' + b.file}"${dlBase || b.url ? ' target="_blank" rel="noopener"' : ' download'}>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
-        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the Windows EXE. The macOS DMG is not rebuilt for 2.1.0; the last one is on the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.0.0" target="_blank" rel="noopener">v2.0.0 release</a>.</div>`
+        <div class="hint mt-12">These files are built by GitHub Actions. This site serves the unsigned IPA and the Windows EXE. The macOS DMG opens from the <a href="https://github.com/uzairahm014/aurora-suite/releases/tag/v2.1.0" target="_blank" rel="noopener">v2.1.0 release</a>: it is too large for this bundle, so the size and SHA-256 above come from <a href="/version.json" target="_blank" rel="noopener">version.json</a>.</div>`
       });
     });
   }

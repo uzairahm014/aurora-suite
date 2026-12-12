@@ -171,8 +171,12 @@ const builtInfo = {
   files: builtArtifacts.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size, sha256: sha(path.join(dl, n)) }))
 };
 fs.writeFileSync(path.join(dl, 'built.json'), JSON.stringify(builtInfo, null, 2) + '\n');
-/* version.json: one file that names the release, the EXE size and its hash. */
-const versionInfo = { version: appVersion, built: builtInfo.generatedAt, files: builtInfo.files };
+/* version.json: one file that names the release, every built file, its size and hash.
+   The 100 MB DMG is too big for the Vercel bundle, so its entry carries the
+   release download URL instead of a copy inside the bundle. */
+const releaseBase = 'https://github.com/uzairahm014/aurora-suite/releases/download/v' + appVersion + '/';
+const versionFiles = builtInfo.files.map((f) => (/\.dmg$/i.test(f.file) ? { ...f, url: releaseBase + f.file } : f));
+const versionInfo = { version: appVersion, built: builtInfo.generatedAt, files: versionFiles };
 fs.writeFileSync(path.join(dl, 'version.json'), JSON.stringify(versionInfo, null, 2) + '\n');
 writeSums(path.join(dl, 'SHA256SUMS.txt'), bundleFiles);
 console.log(`  downloads/Aurora/SHA256SUMS.txt for the bundle (${bundleFiles.length} files)`);
@@ -210,7 +214,7 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
 fs.writeFileSync(path.join(stage, 'version.json'), JSON.stringify({
   version: appVersion,
   built: new Date().toISOString(),
-  files: deployBuilt.map((n) => ({ file: n, size: fs.statSync(path.join(dl, n)).size, sha256: sha(path.join(dl, n)) }))
+  files: versionFiles
 }, null, 2) + '\n');
 /* The checksums that ship inside the bundle must match the files beside them. */
 {

@@ -6,9 +6,12 @@ Release: <https://github.com/uzairahm014/aurora-suite/releases/tag/v2.1.0>
 
 Current build: **2.1.0**. The portable EXE is `Aurora-Portable-2.1.0.exe`,
 82,881,442 bytes, SHA-256
-`669f4a6efeccb624e9aaa816c7d8a8f86853d6f02b0f0de6309051ae529a6400`. The live
-site publishes the same size and hash at
-<https://aurora-suite.vercel.app/version.json>.
+`669f4a6efeccb624e9aaa816c7d8a8f86853d6f02b0f0de6309051ae529a6400`. The
+Apple-silicon DMG is `Aurora-2.1.0-arm64.dmg`, 100,628,350 bytes, SHA-256
+`55feffced607eb3b2dd3f769862e50541ddcad6d2b31f02e60c5bcbdebbb772a`. The live
+site publishes the same sizes and hashes at
+<https://aurora-suite.vercel.app/version.json>. The DMG is too large for the
+deploy bundle, so it downloads from the release.
 
 The release holds every deliverable and the checksum file:
 
@@ -16,7 +19,7 @@ The release holds every deliverable and the checksum file:
 | --- | --- |
 | `Aurora-unsigned.ipa` | arm64 app, widgets and keyboard; sign it before install |
 | `Aurora-Portable-2.1.0.exe` | Windows agent with the USB tools |
-| `Aurora-2.0.0-arm64.dmg` | Apple-silicon macOS agent (v2.0.0 release only; not rebuilt for 2.1.0) |
+| `Aurora-2.1.0-arm64.dmg` | Apple-silicon macOS agent (release only; too large for the bundle) |
 | `aurora-complete.zip` | every source file, docs and workflows |
 | `aurora-ios.zip` | iOS app and build workflow |
 | `aurora-windows.zip` | desktop agent and build workflows |
