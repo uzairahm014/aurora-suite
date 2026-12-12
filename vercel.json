@@ -6,7 +6,8 @@
   "rewrites": [
     { "source": "/phone-test", "destination": "/phone-test.html" },
     { "source": "/start", "destination": "/start.html" },
-    { "source": "/my-iphone", "destination": "/my-iphone.html" }
+    { "source": "/my-iphone", "destination": "/my-iphone.html" },
+    { "source": "/free-signing", "destination": "/free-signing.html" }
   ],
   "functions": {
     "api/*.js": { "maxDuration": 60 },

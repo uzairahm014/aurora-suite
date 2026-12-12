@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T13:47:12.277Z
+Generated: 2026-12-12T14:00:53.990Z
 
 .github/
   workflows/
@@ -155,6 +155,7 @@ docs/
   screenshots/
     guide-live-430x932.png
     guide-progress-430x932.png
+    install-banner-430x932.png
     my-iphone-live-430x932.png
     phone-test-430x932.png
     search-live-430x932.png
@@ -210,6 +211,7 @@ AETHERVEIL_SPEC.md
 DEPLOY.md
 dev-server.mjs
 flash-ios.html
+free-signing.html
 guides.html
 guides.json
 index.html

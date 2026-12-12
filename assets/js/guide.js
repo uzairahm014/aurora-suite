@@ -37,7 +37,7 @@
     + '.ap-done{min-height:44px;min-width:44px;padding:6px 12px}'
     + '.ap-reset{min-height:44px;padding:8px 12px}'
     + '.mi-next{display:inline-flex;align-items:center;min-height:44px}'
-    + 'select,input[type=text],input[type=search]{min-height:44px}'
+    + 'select,input[type=text],input[type=search],input[type=date]{min-height:44px}'
     + '.ap-search input::placeholder{color:#6f7789}'
     + '.ap-hits{margin-top:8px;border:1px solid #232a3d;border-radius:12px;background:#0e1119;overflow:hidden}'
     + '.ap-hits[hidden]{display:none}'

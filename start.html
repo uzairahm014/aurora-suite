@@ -58,6 +58,13 @@
             <label for="ios">Its iOS version</label>
             <select id="ios" required></select>
           </div>
+          <div>
+            <label for="account">Developer account</label>
+            <select id="account" required>
+              <option value="free">No — free Apple ID</option>
+              <option value="paid">Yes — paid account</option>
+            </select>
+          </div>
         </div>
         <div class="start-actions">
           <button class="btn btn-primary" type="submit" id="go">Show my guide →</button>
@@ -108,11 +115,17 @@
       title: 'Read the signing guide',
       url: '/ios-signing.html',
       note: 'You need your own .p12 certificate and a .mobileprovision profile. Aurora never asks for your Apple ID. The Windows EXE signs locally.'
+    },
+    free: {
+      title: 'Read the free signing guide',
+      url: '/free-signing.html',
+      note: 'A free Apple ID signs an app for 7 days, three apps at a time. The desktop tool asks for the Apple ID. Aurora never does. Then trust the app on the phone.'
     }
   };
 
   var model = document.getElementById('model');
   var ios = document.getElementById('ios');
+  var account = document.getElementById('account');
   var form = document.getElementById('start-form');
   var answer = document.getElementById('answer');
   var answerTitle = document.getElementById('answer-title');
@@ -124,13 +137,21 @@
   MODELS.forEach(function (m) { var o = document.createElement('option'); o.value = m; o.textContent = m; model.appendChild(o); });
   VERSIONS.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; ios.appendChild(o); });
 
-  function decide(m, v) {
+  function decide(m, v, acct) {
     if (FLASH_MODELS.indexOf(m) !== -1) {
       return {
         guide: 'flash',
         title: GUIDS.flash.title,
         reason: m + ' is in Aurora\'s firmware library (iPhone 2G to iPhone X), so ' + v + ' on this phone can be restored with an Apple-signed build.',
         note: GUIDS.flash.note
+      };
+    }
+    if (acct === 'free') {
+      return {
+        guide: 'free',
+        title: GUIDS.free.title,
+        reason: m + ' is newer than Aurora\'s firmware library, and you have no paid developer account, so a free Apple ID is the route that works.',
+        note: GUIDS.free.note
       };
     }
     var modern = ['iOS 27', 'iOS 26', 'iOS 18', 'iOS 17'].indexOf(v) !== -1;
@@ -144,8 +165,8 @@
     };
   }
 
-  function show(m, v, save) {
-    var pick = decide(m, v);
+  function show(m, v, save, acct) {
+    var pick = decide(m, v, acct || (account && account.value) || 'free');
     var g = GUIDS[pick.guide];
     answerTitle.textContent = pick.title;
     answerReason.textContent = pick.reason;
@@ -155,10 +176,11 @@
     model.value = m;
     ios.value = v;
     document.documentElement.dataset.startGuide = pick.guide;
+    document.documentElement.dataset.startAccount = acct || 'free';
     document.documentElement.dataset.startModel = m;
     document.documentElement.dataset.startIos = v;
     if (save !== false) {
-      try { localStorage.setItem(KEY, JSON.stringify({ model: m, version: v, guide: pick.guide, at: new Date().toISOString() })); } catch (e) { /* private mode */ }
+      try { localStorage.setItem(KEY, JSON.stringify({ model: m, version: v, account: acct || 'free', guide: pick.guide, at: new Date().toISOString() })); } catch (e) { /* private mode */ }
     }
   }
 
@@ -166,7 +188,8 @@
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
     if (saved && saved.model && saved.version && MODELS.indexOf(saved.model) !== -1) {
-      show(saved.model, saved.version, false);
+      if (saved.account === 'paid' || saved.account === 'free') account.value = saved.account;
+      show(saved.model, saved.version, false, saved.account);
       return true;
     }
     return false;
@@ -175,7 +198,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!model.value || !ios.value) return;
-    show(model.value, ios.value);
+    show(model.value, ios.value, true, account.value);
     answer.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 

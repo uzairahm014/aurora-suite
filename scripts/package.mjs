@@ -30,6 +30,8 @@ function addTree(zip, base, prefix = '') {
       const full = path.join(dir, entry.name);
       const rel = path.relative(base, full);
       if (SKIP.test(full) || SKIP_FILE.test(entry.name)) continue;
+      // `_` marks a scratch file or render folder, the same rule MANIFEST.txt uses.
+      if (entry.name.startsWith('_')) continue;
       if (entry.isDirectory()) walk(full);
       else zip.addFile(prefix + rel.split(path.sep).join('/'), fs.readFileSync(full));
     }
@@ -180,7 +182,7 @@ console.log('vercel bundle');
 fs.rmSync(path.join(dl, 'aurora-vercel.zip'), { force: true });
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
-for (const f of ['index.html', 'start.html', 'my-iphone.html', 'search-index.json', 'guides.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
+for (const f of ['index.html', 'start.html', 'my-iphone.html', 'search-index.json', 'guides.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'free-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
   fs.copyFileSync(path.join(root, f), path.join(stage, f));
 }
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));
@@ -222,7 +224,7 @@ fs.writeFileSync(path.join(stage, 'downloads/Aurora/built.json'), JSON.stringify
 
   const names = new Set(z.getEntries().map((e) => e.entryName));
   const required = [
-    'index.html', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html',
+    'index.html', 'ios-signing.html', 'free-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html',
     'assets/js/iphone-data.js', 'assets/js/views-toolkit.js', 'assets/toolkit.css',
     '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt',
     'vercel.json', 'package.json', 'README.md', 'DEPLOY.md',

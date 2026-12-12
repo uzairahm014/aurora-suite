@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<title>Sign Apps With a Free Apple ID (7-Day Limit) — Aurora</title>
+<meta name="description" content="Sign your own apps on Windows with a free Apple ID. Install the tools, trust the app on the iPhone, and see what the 7-day limit breaks when it runs out.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/free-signing.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Aurora">
+<meta property="og:title" content="Sign apps with a free Apple ID — Aurora">
+<meta property="og:description" content="Free signing on Windows: the tools, the trust step, the 7-day limit and what stops working.">
+<meta property="og:url" content="https://aurora-suite.vercel.app/free-signing.html">
+<meta property="og:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign apps with a free Apple ID — Aurora">
+<meta name="twitter:description" content="Free signing on Windows: the tools, the trust step, the 7-day limit and what stops working.">
+<meta name="twitter:image" content="https://aurora-suite.vercel.app/assets/img/aurora-social.png">
+<link rel="stylesheet" href="assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Sign apps with a free Apple ID",
+      "url": "https://aurora-suite.vercel.app/free-signing.html",
+      "description": "Free Apple ID signing on Windows, the trust step on the iPhone, and the 7-day expiry.",
+      "isPartOf": { "@type": "WebSite", "name": "Aurora", "url": "https://aurora-suite.vercel.app/" }
+    },
+    {
+      "@type": "HowTo",
+      "name": "Sign an app with a free Apple ID on Windows",
+      "description": "Install the drivers and one signing tool, sign the app, trust it on the iPhone, and plan the 7-day renewal.",
+      "totalTime": "PT15M",
+      "step": [
+        { "@type": "HowToStep", "name": "Install the Apple driver", "text": "Install the Apple Devices app from the Microsoft Store, or iTunes on older Windows." },
+        { "@type": "HowToStep", "name": "Connect and trust the iPhone", "text": "Use a cable, tap Trust on the iPhone and enter the passcode." },
+        { "@type": "HowToStep", "name": "Install a signing tool", "text": "Install Sideloadly or AltServer on the same PC." },
+        { "@type": "HowToStep", "name": "Add the free Apple ID", "text": "Type the Apple ID in the tool only. Use an app-specific password when two-factor is on." },
+        { "@type": "HowToStep", "name": "Sign and install", "text": "Load the .ipa, press Start, and wait for the install to finish." },
+        { "@type": "HowToStep", "name": "Trust the developer", "text": "Open Settings, General, VPN and Device Management, Developer App, then Trust." },
+        { "@type": "HowToStep", "name": "Open the app", "text": "Launch the app once. If it opens, the install worked." },
+        { "@type": "HowToStep", "name": "Note the signing day", "text": "Type the day in My iPhone to count the 7 days and get a warning 2 days before expiry." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How long does a free Apple ID signature last?", "acceptedAnswer": { "@type": "Answer", "text": "Seven days from signing. After that the app stops opening until you sign it again." } },
+        { "@type": "Question", "name": "How many apps can I sign at once?", "acceptedAnswer": { "@type": "Answer", "text": "A free Apple ID allows three installed apps at a time and about ten new app IDs each week." } },
+        { "@type": "Question", "name": "Does Aurora ask for my Apple ID?", "acceptedAnswer": { "@type": "Answer", "text": "No. The desktop signing tool asks for it. Aurora never asks for an Apple ID, password or two-factor code." } },
+        { "@type": "Question", "name": "Why does the app say Unable to Verify App?", "acceptedAnswer": { "@type": "Answer", "text": "Either the profile was not trusted yet, or the 7 days ran out. Trust the developer, or sign the app again." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="/start">Start here</a>
+    <a href="/my-iphone">My iPhone</a>
+    <a href="ios-signing.html">Signing</a>
+    <a href="free-signing.html">Free signing</a>
+    <a href="transfer-media.html">Media transfer</a>
+    <a href="flash-ios.html">Flash iOS</a>
+    <a href="guides.html">Guides</a>
+    <a class="pbtn" href="/#/sign">Open Aurora</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">Free Apple ID signing</p>
+    <h1>Sign your own apps with <span class="grad">a free Apple ID.</span></h1>
+    <p class="lead">A free Apple ID can put your own app on your own iPhone. The app works for 7 days, then you sign it again. This guide uses free desktop tools on Windows and keeps every step short.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#steps">Jump to the steps →</a>
+      <a class="btn" href="/my-iphone">Check my expiry date</a>
+      <a class="btn" href="ios-signing.html">Use my own certificate</a>
+    </div>
+    <div class="note"><b>Read this first:</b> a free Apple ID gives a 7-day signature, three apps at a time and no push notifications. There is no way around that limit. Signing an app does not jailbreak the phone and does not bypass activation or iCloud.</div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>What you need</h2>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h3>Windows PC and a cable</h3><p>Windows 10 or 11, one USB cable, and the iPhone unlocked. The PC does the signing.</p></div>
+      <div class="card"><span class="num">2</span><h3>Apple drivers</h3><p>The <b>Apple Devices</b> app from the Microsoft Store, or iTunes on an older Windows. It gives the PC the iPhone driver.</p></div>
+      <div class="card"><span class="num">3</span><h3>One signing tool</h3><p><b>Sideloadly</b> or <b>AltServer</b> for AltStore. Both sign with a free Apple ID and install over USB or Wi-Fi.</p></div>
+      <div class="card"><span class="num">4</span><h3>A free Apple ID</h3><p>The Apple ID you already use for iCloud works. You do not need the paid developer program for these 7 days.</p></div>
+    </div>
+  </div></section>
+
+  <section id="steps"><div class="wrap prose">
+    <h2>Signing steps</h2>
+    <ol>
+      <li>Install <b>Apple Devices</b> from the Microsoft Store. On Windows 8 or older, install iTunes from apple.com instead.</li>
+      <li>Restart the PC, connect the iPhone with the cable, tap <b>Trust</b> on the phone, then enter the passcode.</li>
+      <li>Install one signing tool: <b>Sideloadly</b> from sideloadly.io, or <b>AltServer</b> from altstore.io. Keep it on the same PC.</li>
+      <li>Open the tool and add your Apple ID there. Type the password only in the tool. With two-factor on, create an app-specific password in your Apple ID settings and use that.</li>
+      <li>Load the <code>.ipa</code> file in the tool and start the sign and install. Keep the iPhone unlocked until the tool says it finished.</li>
+      <li>On the iPhone open <b>Settings → General → VPN &amp; Device Management → Developer App</b>, tap your Apple ID, then tap <b>Trust</b>.</li>
+      <li>Open the app once. If it starts, the signature works. If it closes at once, go back to step 6.</li>
+      <li>Write down the day you signed. Open <a href="/my-iphone">My iPhone</a>, type that day in <b>Signing expiry</b>, and the page counts the 7 days for you.</li>
+    </ol>
+    <div class="note info"><b>Free tool, your account:</b> Sideloadly and AltStore ask for the Apple ID because they talk to Apple for the certificate. Aurora does not. Aurora never asks for an Apple ID, a password or a two-factor code.</div>
+
+    <h2>Trust the app on the iPhone</h2>
+    <p>The first install always shows a warning. The app cannot open until you trust the developer profile:</p>
+    <ol>
+      <li>Open <b>Settings</b>.</li>
+      <li>Tap <b>General</b>, then <b>VPN &amp; Device Management</b>.</li>
+      <li>Tap your Apple ID under <b>Developer App</b>.</li>
+      <li>Tap <b>Trust “Apple Development: your@email”</b>, then <b>Trust</b> again.</li>
+    </ol>
+    <p>On iOS 15 and older the same list sits in <b>Settings → General → Profiles &amp; Device Management</b>.</p>
+
+    <h2>The 7-day limit</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Limit</th><th>Free Apple ID</th><th>Paid account</th></tr></thead>
+      <tbody>
+        <tr><td>Signature length</td><td>7 days</td><td>1 year</td></tr>
+        <tr><td>Apps installed at once</td><td>3</td><td>100 devices, many apps</td></tr>
+        <tr><td>New app IDs each week</td><td>About 10</td><td>No weekly cap</td></tr>
+        <tr><td>Push notifications</td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 7 days start when the tool signs the app, not when you first open it. Re-sign before the day ends and the app keeps its data, because the new install replaces the old one with the same app name.</p>
+
+    <h2>What breaks when it expires</h2>
+    <ul>
+      <li>The app stops opening. iOS shows <b>Unable to Verify App</b> and offers no repair.</li>
+      <li>Your data stays on the phone. A re-sign over the same app usually keeps it. Deleting the app deletes the data.</li>
+      <li>Push notifications never arrive on a free account, even on day one.</li>
+      <li>Background refresh and some widgets stop working after the app is closed.</li>
+      <li>The app cannot go to TestFlight or the App Store. A free Apple ID signs for your own phone only.</li>
+    </ul>
+    <div class="note"><b>Plan the renew:</b> sign again on day 5 or day 6. Do not wait for the warning, because the app may stop at a time you cannot fix.</div>
+
+    <h2>What Aurora cannot do here</h2>
+    <ul>
+      <li>It cannot renew the signature for you. Only Apple issues the certificate, and only the tool can request it.</li>
+      <li>It cannot make a free signature last longer than 7 days.</li>
+      <li>It cannot sign without a computer unless you keep a signer running on the network.</li>
+      <li>It cannot install an app that Apple refuses to sign.</li>
+    </ul>
+
+    <h2>Common searches</h2>
+    <ul class="search-terms">
+      <li>free Apple ID signing</li><li>sideload IPA without developer account</li><li>7 day app expiry</li><li>AltStore Windows</li><li>Sideloadly tutorial</li><li>trust developer app iPhone</li><li>Unable to Verify App fix</li><li>sign IPA free Windows</li>
+    </ul>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>Questions</h2>
+    <details open><summary>How long does a free signature last?</summary><p>Seven days from the moment the tool signs the app. After that the app stops opening until you sign it again.</p></details>
+    <details><summary>How many apps can I keep on the phone?</summary><p>Three at a time with a free Apple ID, and about ten new app IDs each week. Delete an old app to free a slot.</p></details>
+    <details><summary>Does Aurora get my Apple ID?</summary><p>No. The desktop tool you pick asks for it, because it requests the certificate from Apple. Aurora never asks for an Apple ID, a password or a two-factor code.</p></details>
+    <details><summary>Why does the app say Unable to Verify App?</summary><p>Two causes: the developer profile is not trusted yet, or the 7 days ran out. Trust the profile first. If the app still fails, sign it again.</p></details>
+  </div></section>
+
+  <div class="wrap"><div class="endcta">
+    <div><h2>Know your day 7.</h2><p>Type the day you signed in My iPhone. The page shows the days left and warns you 2 days before.</p></div>
+    <a class="btn btn-primary" href="/my-iphone">Open My iPhone →</a>
+  </div></div>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="ios-signing.html">Signing</a><a href="free-signing.html">Free signing</a><a href="transfer-media.html">Media</a><a href="flash-ios.html">Flash</a><a href="iphone-tools.html">iPhone 300</a><a href="guides.html">Guides</a></span>
+</div></footer>
+<script src="/assets/js/guide.js" defer></script>
+</body>
+</html>

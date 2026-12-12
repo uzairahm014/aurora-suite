@@ -8,6 +8,7 @@ export const PAGES = [
   'guides.html',
   'start.html',
   'ios-signing.html',
+  'free-signing.html',
   'transfer-media.html',
   'flash-ios.html',
   'iphone-tools.html',
@@ -108,6 +109,7 @@ function indexPage(file) {
 export const GUIDES = [
   { u: 'guides.html', p: 'Guides home' },
   { u: 'ios-signing.html', p: 'Signing guide' },
+  { u: 'free-signing.html', p: 'Free Apple ID signing' },
   { u: 'transfer-media.html', p: 'Media transfer guide' },
   { u: 'flash-ios.html', p: 'Flash guide' },
   { u: 'iphone-tools.html', p: '300 iPhone fixes' }

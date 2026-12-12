@@ -31,6 +31,22 @@
   .mi-state { font-size: 12.5px; color: #8b93a7; margin: 16px 0 0; }
   .mi-state b { color: #c3cade; }
   .mi-none { color: #8b93a7; font-size: 14px; }
+  .mi-exp-card h2 { margin: 0 0 6px; font-size: 20px; }
+  .mi-exp-field { display: block; font-size: 13px; color: #c3cade; margin: 14px 0 6px; }
+  #mi-sign-date { width: 100%; max-width: 240px; padding: 11px 12px; border-radius: 11px; border: 1px solid #232a3d; background: #0a0d15; color: #e8ecf6; font: inherit; font-size: 15px; min-height: 44px; }
+  .mi-exp-out { margin: 16px 0 0; font-size: 14px; }
+  .mi-exp-state { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .mi-exp-dot { width: 12px; height: 12px; border-radius: 99px; background: #6b7488; flex: 0 0 auto; }
+  .mi-exp.green .mi-exp-dot { background: #3ee08f; }
+  .mi-exp.green .mi-exp-state { color: #3ee08f; }
+  .mi-exp.amber .mi-exp-dot { background: #f5c451; }
+  .mi-exp.amber .mi-exp-state { color: #f5c451; }
+  .mi-exp.red .mi-exp-dot { background: #ff6b81; }
+  .mi-exp.red .mi-exp-state { color: #ff6b81; }
+  .mi-exp-line { color: #c3cade; margin: 6px 0 0; font-size: 13.5px; }
+  .mi-exp-remind { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #231a10; border: 1px solid #4a3a1c; color: #f7dba8; font-size: 13.5px; }
+  .mi-exp-remind.red { background: #2a1218; border-color: #55222d; color: #ffc3cc; }
+  #mi-sign-clear { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -76,6 +92,22 @@
       </div>
 
       <p class="mi-state" id="mi-state">Checking the offline copy…</p>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="card mi-card mi-exp-card" id="mi-expiry">
+      <h2>Signing expiry</h2>
+      <p class="mi-sub">A free Apple ID signs an app for 7 days. Type the day you signed and this page counts the days left. The date stays on this phone.</p>
+      <label class="mi-exp-field" for="mi-sign-date">Day you signed</label>
+      <input type="date" id="mi-sign-date" name="sign-date" inputmode="numeric">
+      <div class="mi-exp" id="mi-exp-out" hidden>
+        <p class="mi-exp-state"><span class="mi-exp-dot" aria-hidden="true"></span><span id="mi-exp-state-text"></span></p>
+        <p class="mi-exp-line" id="mi-exp-line"></p>
+        <p class="mi-exp-remind" id="mi-exp-remind" hidden></p>
+      </div>
+      <button class="btn" type="button" id="mi-sign-clear" hidden>Clear the date</button>
+      <p class="mi-exp-line"><a href="/free-signing.html">Read the free signing guide</a></p>
     </div>
   </div></section>
 </main>
@@ -231,6 +263,75 @@
       document.body.removeChild(box);
     }
   });
+
+  /* ---------- signing expiry ---------- */
+  var SIGN = 'aurora.signDate.v1';
+  var dateField = document.getElementById('mi-sign-date');
+  var expOut = document.getElementById('mi-exp-out');
+  var expCard = document.getElementById('mi-expiry');
+  var expStateText = document.getElementById('mi-exp-state-text');
+  var expLine = document.getElementById('mi-exp-line');
+  var expRemind = document.getElementById('mi-exp-remind');
+  var expClear = document.getElementById('mi-sign-clear');
+
+  function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayText(d) { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+  function paintExpiry() {
+    var raw = dateField.value;
+    var signed = raw ? new Date(raw + 'T00:00:00') : null;
+    if (!signed || isNaN(signed.getTime())) {
+      expOut.hidden = true;
+      expClear.hidden = true;
+      expCard.className = 'card mi-card mi-exp-card';
+      document.documentElement.dataset.expiryState = 'none';
+      return;
+    }
+    var expiry = new Date(signed.getTime());
+    expiry.setDate(expiry.getDate() + 7);
+    var left = Math.round((dayStart(expiry) - dayStart(new Date())) / 86400000);
+    var state = left > 2 ? 'green' : left > 0 ? 'amber' : 'red';
+    expCard.className = 'card mi-card mi-exp-card mi-exp ' + state;
+    expOut.hidden = false;
+    expClear.hidden = false;
+    document.documentElement.dataset.expiryState = state;
+    document.documentElement.dataset.expiryDays = String(left);
+
+    expStateText.textContent = left > 0
+      ? (left === 1 ? '1 day left' : left + ' days left')
+      : left === 0 ? 'Expires today' : 'Expired ' + Math.abs(left) + (left === -1 ? ' day ago' : ' days ago');
+    expLine.textContent = 'Signed ' + dayText(signed) + '. The 7 days end on ' + dayText(expiry) + '.';
+
+    if (left <= 2 && left > 0) {
+      expRemind.hidden = false;
+      expRemind.className = 'mi-exp-remind';
+      expRemind.textContent = 'Reminder: ' + (left === 1 ? '1 day' : left + ' days') + ' left. Sign the app again before ' + dayText(expiry) + '.';
+    } else if (left <= 0) {
+      expRemind.hidden = false;
+      expRemind.className = 'mi-exp-remind red';
+      expRemind.textContent = 'The 7 days are over. The app will not open until you sign it again.';
+    } else {
+      expRemind.hidden = true;
+    }
+  }
+
+  function saveExpiry() {
+    try {
+      if (dateField.value) localStorage.setItem(SIGN, dateField.value);
+      else localStorage.removeItem(SIGN);
+    } catch (e) { /* private mode */ }
+    paintExpiry();
+  }
+
+  dateField.addEventListener('input', saveExpiry);
+  dateField.addEventListener('change', saveExpiry);
+  expClear.addEventListener('click', function () {
+    dateField.value = '';
+    saveExpiry();
+    dateField.focus();
+  });
+  try { dateField.value = localStorage.getItem(SIGN) || ''; } catch (e) { dateField.value = ''; }
+  paintExpiry();
 
   paintState();
   setupOffline();
