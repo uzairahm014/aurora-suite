@@ -408,9 +408,9 @@
     },
     {
       id: 'export-photos', cat: 'photos', title: 'Export photos to a PC',
-      why: 'A second copy protects the camera roll from a lost or broken phone.',
-      steps: ['Open Aurora → Media transfer → Export.', 'Choose the photos, pick a quality, then export the ZIP.'],
-      tags: 'export photos pc windows backup transfer camera roll', route: 'transfer'
+      why: 'A second copy protects the camera roll from a lost or broken phone. Original quality keeps the exact photo file.',
+      steps: ['Open Aurora → Media transfer → Export.', 'Add the photos and videos, then pick Original to keep full quality.', 'Export the ZIP. A large batch is split into 400 MB parts, or use Save to folder.', 'For a cable or Wi-Fi copy, use the Wired and Wi-Fi card.'],
+      tags: 'export photos pc windows backup transfer camera roll original quality wired wifi usb batch', route: 'transfer'
     },
     {
       id: 'import-videos', cat: 'photos', title: 'Put videos back on the iPhone',

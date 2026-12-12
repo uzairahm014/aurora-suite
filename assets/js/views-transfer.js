@@ -15,13 +15,17 @@
     started: 0,
     phase: '',
     result: null,
+    parts: [],
+    share: null,
+    usb: null,
     lastKind: 'export'
   };
 
   const IMAGE_EXT = /\.(jpe?g|png|heic|heif|gif|webp|tiff?|bmp|avif)$/i;
   const VIDEO_EXT = /\.(mp4|mov|m4v|avi|mkv|webm|3gp|hevc)$/i;
   const MAX_EDGE = 4096;
-  const ZIP_LIMIT = 400 * 1024 * 1024;
+  const ZIP_PART = 400 * 1024 * 1024;      // one browser ZIP part
+  const SHARE_MAX = 1024 * 1024 * 1024;    // one Wi-Fi link
 
   const kindOf = (file) => {
     if (file.type && file.type.startsWith('image/')) return 'image';
@@ -89,6 +93,8 @@
       });
     });
     T.result = null;
+    T.parts = [];
+    T.share = null;
     if (!T.busy) {
       T.done = 0; T.failed = 0; T.bytesIn = 0; T.bytesOut = 0; T.phase = ''; T.started = 0; T.total = 0;
     }
@@ -214,6 +220,85 @@
     T.done = T.failed = T.bytesIn = T.bytesOut = 0;
     T.phase = '';
     T.result = null;
+    T.parts = [];
+    T.share = null;
+    A.refresh();
+  }
+
+  /* A browser ZIP is capped near 400 MB. A large batch is split into parts
+     instead of stopping, so big videos and photo sets still export. */
+  function planParts(entries, limit) {
+    const parts = [];
+    let cur = null;
+    entries.forEach((e) => {
+      const size = e.data.byteLength + 160 + e.name.length;
+      if (!cur || (cur.entries.length && cur.bytes + size > limit)) {
+        cur = { entries: [], bytes: 0 };
+        parts.push(cur);
+      }
+      cur.entries.push(e);
+      cur.bytes += size;
+    });
+    return parts;
+  }
+
+  async function stopShare() {
+    const agent = A.agent();
+    if (agent && agent.shareStop) { try { await agent.shareStop(); } catch (e) { /* link already closed */ } }
+    T.share = null;
+    A.refresh();
+  }
+
+  async function shareOverWifi() {
+    const agent = A.agent();
+    if (!agent || typeof agent.shareMedia !== 'function') {
+      A.toast('The Wi-Fi link needs the Aurora desktop agent', 'warn', 7000);
+      return;
+    }
+    if (!T.parts.length) { A.toast('Export the batch first, then send the ZIP over Wi-Fi', 'warn'); return; }
+    const total = T.parts.reduce((n, p) => n + p.size, 0);
+    if (total > SHARE_MAX) {
+      A.toast('The Wi-Fi link sends up to 1 GB at a time. Export fewer items, or use Save to folder.', 'warn', 9000);
+      return;
+    }
+    A.toast('Preparing the Wi-Fi link…', 'info', 4000);
+    try {
+      const files = [];
+      for (const p of T.parts) {
+        const data = new Uint8Array(await p.blob.arrayBuffer());
+        files.push({ name: p.name, data });
+      }
+      const r = await agent.shareMedia({ files, label: qInfo().label + ' · ' + files.length + ' ZIP file' + (files.length === 1 ? '' : 's') });
+      if (!r || r.ok !== true) throw new Error((r && r.error) || 'The agent could not start the Wi-Fi link.');
+      T.share = r;
+      A.copy(r.url);
+      A.toast('Wi-Fi link ready and copied. Open it on the iPhone on the same Wi-Fi.', 'ok', 10000);
+    } catch (e) {
+      A.toast(e.message || 'The Wi-Fi link failed', 'bad', 9000);
+    }
+    A.refresh();
+  }
+
+  async function usbCopy() {
+    const agent = A.agent();
+    if (!agent || typeof agent.mediaUsb !== 'function') {
+      A.toast('USB copy needs the Aurora desktop agent', 'warn', 7000);
+      return;
+    }
+    const dest = await agent.pickFolder();
+    if (!dest) return;
+    T.usb = { busy: true, ok: false, text: '' };
+    A.refresh();
+    try {
+      const r = await agent.mediaUsb({ dest });
+      const ok = !!(r && r.ok === true && r.verified === true);
+      const done = ok ? ('Checked all ' + (r.files || r.count) + ' files · ' + r.count + ' originals · ' + A.fmtBytes(r.bytes) + ' → ' + r.dest) : ((r && r.error) || 'The USB copy did not finish.');
+      T.usb = { busy: false, ok, text: r && r.note && ok ? (done + ' · ' + r.note) : done };
+      A.toast(ok ? 'Copied and checked ' + (r.files || r.count) + ' files' : T.usb.text, ok ? 'ok' : 'bad', ok ? 10000 : 20000);
+    } catch (e) {
+      T.usb = { busy: false, ok: false, text: e.message };
+      A.toast(e.message, 'bad', 9000);
+    }
     A.refresh();
   }
 
@@ -225,14 +310,6 @@
       A.toast('This batch is over the ' + limit + '-item limit', 'bad');
       return;
     }
-    if (mode === 'zip') {
-      const total = T.files.reduce((n, f) => n + f.file.size, 0);
-      if (total > ZIP_LIMIT) {
-        A.toast('This batch is ' + A.fmtBytes(total) + '. A browser ZIP is limited to 400 MB. Split the batch' + (A.premium.isPro() ? ' or use Save to folder.' : ' or unlock Premium for folder export.'), 'warn', 9000);
-        return;
-      }
-    }
-
     const pro = A.premium.isPro();
     const quality = currentQuality();
     const paral = mode === 'folder' && pro ? 4 : pro ? 3 : 1;
@@ -246,6 +323,12 @@
     T.phase = 'Preparing ' + T.total + ' item' + (T.total === 1 ? '' : 's');
     T.files.forEach((f) => { f.status = 'ready'; f.note = ''; f.outSize = 0; });
     T.result = null;
+    T.parts = [];
+    if (T.share) {
+      const ag = A.agent();
+      if (ag && ag.shareStop) { try { await ag.shareStop(); } catch (e) { /* link already closed */ } }
+      T.share = null;
+    }
     paintFileList();
     paintProgress();
 
@@ -313,12 +396,22 @@
         name: 'Aurora Media/' + out.name,
         data: out.data
       }));
-      const blob = A.zipWrite(entries);
-      const name = 'aurora-' + T.tab + '-' + new Date().toISOString().slice(0, 10) + '.zip';
-      A.download(blob, name);
-      T.result = { kind: 'zip', count: finished, bytes: blob.size, quality: qInfo().label, ms: Date.now() - T.started, name };
+      const parts = planParts(entries, ZIP_PART);
+      const base = 'aurora-' + T.tab + '-' + new Date().toISOString().slice(0, 10);
+      T.parts = [];
+      let bytes = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const name = base + (parts.length > 1 ? '-part' + (i + 1) + 'of' + parts.length : '') + '.zip';
+        const blob = A.zipWrite(parts[i].entries);
+        parts[i].entries.forEach((e) => { e.data = null; });
+        T.parts.push({ name, blob, size: blob.size });
+        bytes += blob.size;
+        A.download(blob, name);
+        if (i < parts.length - 1) await new Promise((r) => setTimeout(r, 1200));
+      }
+      T.result = { kind: 'zip', count: finished, bytes, quality: qInfo().label, ms: Date.now() - T.started, name: base, parts: T.parts.length };
       T.phase = finished ? 'Done' : 'Stopped';
-      A.toast('ZIP ready — ' + A.fmtBytes(blob.size), 'ok', 6000);
+      A.toast(parts.length > 1 ? parts.length + ' ZIP parts ready — ' + A.fmtBytes(bytes) : 'ZIP ready — ' + A.fmtBytes(bytes), 'ok', 7000);
     } catch (e) {
       T.result = { kind: 'error', error: e.message };
       A.toast('Could not build the ZIP: ' + e.message, 'bad', 8000);
@@ -363,7 +456,7 @@
           </button>`;
         }).join('')}
       </div>
-      <div class="hint mt-10">Photo conversion removes EXIF metadata, including location. Videos are copied as the original file; browsers cannot re-encode video reliably, so Aurora does not claim to.</div>
+      <div class="hint mt-10"><b>Original</b> copies the exact photo file, so it keeps full resolution and metadata. High, Standard and Small re-encode the photo and drop EXIF metadata, including location. Videos always keep the original file; browsers cannot re-encode video reliably, so Aurora does not claim to.</div>
       ${live && !pro ? `<button class="btn btn-sm btn-ghost btn-block mt-10" data-media="upgrade">${A.icon('star', 13)} Unlock all qualities</button>` : ''}`
     });
   }
@@ -387,6 +480,45 @@
     });
   }
 
+  function deliveryCard() {
+    const agent = A.agent();
+    const parts = T.parts || [];
+    const total = parts.reduce((n, p) => n + p.size, 0);
+    const usb = T.usb;
+    const dot = (title, sub) => `<div class="tl-item"><div class="tl-dot"></div><div class="tl-title">${title}</div><div class="tl-sub">${sub}</div></div>`;
+
+    if (!agent) {
+      return A.ui.card({
+        title: 'Wired and Wi-Fi',
+        sub: 'These routes work today, without the agent',
+        body: `<div class="timeline">
+          ${dot('Wired · USB cable', 'Windows: File Explorer → Apple iPhone → Internal Storage → DCIM. Mac: Image Capture. The HEIC and MOV files you copy are the originals.')}
+          ${dot('Wi-Fi · no cable', 'iPhone → PC: AirDrop or iCloud Photos. PC → iPhone: AirDrop. iOS has no local file server, so a web page cannot read the camera roll over Wi-Fi.')}
+        </div>
+        <div class="hint mt-10">The Aurora desktop agent adds a one-click USB copy and a private Wi-Fi link to the iPhone.</div>
+        <button class="btn btn-sm btn-ghost btn-block mt-10" data-media="downloads">${A.icon('download', 13)} Get the desktop agent</button>`
+      });
+    }
+
+    return A.ui.card({
+      title: 'Wired and Wi-Fi',
+      sub: 'Desktop agent connected · original files',
+      body: `<div class="timeline">
+        ${dot('Wired · USB cable', 'Copy the whole camera roll to this PC. Unlock the phone and tap Trust first.')}
+        <button class="btn btn-sm mt-10" data-media="usb" ${usb && usb.busy ? 'disabled' : ''}>${A.icon('download', 13)} ${usb && usb.busy ? 'Copying…' : 'Copy from iPhone (USB)'}</button>
+        ${usb && usb.text ? `<div class="hint mt-10">${A.esc(usb.text)}</div>` : ''}
+        ${dot('Wi-Fi · same network', parts.length ? 'Send the exported ZIP to the iPhone with a private link on this network. Nothing leaves your home.' : 'Export a batch first, then send the ZIP to the iPhone over Wi-Fi.')}
+        <button class="btn btn-sm mt-10" data-media="wifi" ${!parts.length ? 'disabled' : ''}>${A.icon('wifi', 13)} Send ${parts.length ? A.fmtBytes(total) : 'ZIP'} over Wi-Fi</button>
+        ${T.share ? `<div class="hint mt-10"><b>Open this on the iPhone:</b> <span class="mono">${A.esc(T.share.url)}</span></div>
+        <div class="row mt-10" style="gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" data-media="copyurl">${A.icon('link', 13)} Copy link</button>
+          <button class="btn btn-sm btn-ghost" data-media="stopshare">Stop link</button>
+        </div>` : ''}
+      </div>
+      <div class="hint mt-10">On the iPhone, Safari saves the ZIP in Files → Downloads. Tap it to unzip, tap Select, then Share → Save Images/Videos. A browser cannot write to Photos directly.</div>`
+    });
+  }
+
   function resultCard() {
     if (!T.result) return '';
     if (T.result.kind === 'error') {
@@ -396,7 +528,7 @@
     return `<div class="notice notice-ok">
       ${A.icon('check', 15)}
       <div><b>${r.count} item${r.count === 1 ? '' : 's'} ${r.kind === 'folder' ? 'saved' : 'zipped'}.</b>
-      ${A.fmtBytes(r.bytes)} · ${r.quality} · ${fmtSpeed(r.bytes, r.ms)}
+      ${A.fmtBytes(r.bytes)} · ${r.quality}${r.parts > 1 ? ' · ' + r.parts + ' ZIP parts' : ''} · ${fmtSpeed(r.bytes, r.ms)}
       ${r.kind === 'zip' ? '<br><span class="tiny">On iPhone: open Files → Downloads → tap the ZIP → share the items → Save Images/Videos. A browser cannot write to Photos directly.</span>' : ''}
       ${T.lastKind === 'import' ? '<br><span class="tiny">Import steps: send this ZIP to the iPhone with AirDrop or iCloud Drive, extract it in Files, then Share → Save Images/Videos.</span>' : ''}
       </div></div>`;
@@ -470,13 +602,14 @@
               </div>
               <div class="hint mt-10">${isImport
                 ? 'The iPhone cannot receive files straight from a web page. Send the ZIP with AirDrop or iCloud Drive, open it in Files, then Share → Save Images/Videos. That is the supported route.'
-                : `The ZIP is built in this browser. A browser ZIP is limited to 400 MB. ${live ? 'Premium can write straight to a folder with no ZIP copy in memory.' : 'You can also write straight to a folder with no ZIP copy in memory.'}`}</div>`
+                : `The ZIP is built in this browser and split into 400 MB parts, so a large batch still exports. ${live ? 'Premium can write straight to a folder with no ZIP copy in memory.' : 'You can also write straight to a folder with no ZIP copy in memory.'}`}</div>`
           })}
         </div>
 
         <div class="stack">
           ${qualityCard()}
           ${laneCard()}
+          ${deliveryCard()}
           ${A.ui.card({
             title: 'What is actually happening',
             body: `<div class="timeline">
@@ -534,6 +667,11 @@
       else if (act === 'folder') await saveFolder();
       else if (act === 'clear') resetBatch();
       else if (act === 'upgrade') A.premium.openUpgrade('Premium moves 500 items, adds all quality levels and removes the ads.');
+      else if (act === 'wifi') await shareOverWifi();
+      else if (act === 'usb') await usbCopy();
+      else if (act === 'copyurl') A.copy(T.share.url);
+      else if (act === 'stopshare') await stopShare();
+      else if (act === 'downloads') location.hash = '#/downloads';
       else if (act === 'copylink') A.copy(location.origin + location.pathname + '#/transfer');
     };
     if (dz.dataset.bound) return;

@@ -1,10 +1,19 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-11T18:29:14.148Z
+Generated: 2026-12-12T09:54:37.141Z
 
 _look/
+  _r.ps1
   old36.jpg
   poster1.jpg
   poster2.jpg
+  s_t1.jpg
+  s_t3.jpg
+  s_t5.jpg
+  s_t8.jpg
+  t1.png
+  t3.png
+  t5.png
+  t8.png
   tiny_face.jpg
 .github/
   workflows/
@@ -147,6 +156,7 @@ desktop/
       THIRD-PARTY.md
       zlib1.dll
       zsign.exe
+    media-usb.ps1
   main.js
   package-lock.json
   package.json
@@ -180,7 +190,6 @@ lib/
   util.js
 scripts/
   build-catalog.mjs
-  build-exe.ps1
   build-iphone-page.mjs
   build-ipsw.mjs
   indexnow.mjs
@@ -201,6 +210,7 @@ _facefix.py
 _facefix2.py
 _fightfix.py
 _j20.ps1
+_j21.ps1
 _m20.ps1
 _m20b.ps1
 _tiny.ps1

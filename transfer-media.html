@@ -40,8 +40,10 @@
       "step": [
         { "@type": "HowToStep", "name": "Open Media transfer", "text": "Open Media transfer and choose Export." },
         { "@type": "HowToStep", "name": "Pick photos and videos", "text": "Drop files or choose them from the device. Aurora reads them locally." },
-        { "@type": "HowToStep", "name": "Choose a quality", "text": "Pick Original, High, Standard or Small for photos. Videos keep the original file." },
-        { "@type": "HowToStep", "name": "Export", "text": "Press Export. The browser builds a ZIP or writes to a folder where the browser supports it." }
+        { "@type": "HowToStep", "name": "Choose a quality", "text": "Pick Original to keep the exact photo file. Videos keep the original file." },
+        { "@type": "HowToStep", "name": "Export", "text": "Press Export. The browser builds a ZIP, splits a large batch into 400 MB parts, or writes to a folder where the browser supports it." }, {
+          "@type": "HowToStep", "name": "Move it over a cable or Wi-Fi", "text": "Copy the DCIM folder over the USB cable, or use the desktop agent to open a private link on the same Wi-Fi."
+        }
       ]
     },
     {
@@ -50,7 +52,8 @@
         { "@type": "Question", "name": "Does Aurora upload my photos?", "acceptedAnswer": { "@type": "Answer", "text": "No. The browser reads and converts the files on your device. They are not uploaded to Aurora." } },
         { "@type": "Question", "name": "How many items can I transfer?", "acceptedAnswer": { "@type": "Answer", "text": "During the free launch, up to 500 photos or videos per transfer. After the launch, the free plan moves 100 at Standard quality and Premium moves 500 at any quality." } },
         { "@type": "Question", "name": "Can I write directly to the iPhone Photos app?", "acceptedAnswer": { "@type": "Answer", "text": "No web page can write to Photos. For import, Aurora prepares a ZIP. Send it to the iPhone, open it in Files, then use Share and Save Images or Videos." } },
-        { "@type": "Question", "name": "Do videos use the selected quality?", "acceptedAnswer": { "@type": "Answer", "text": "No. Browsers cannot reliably re-encode video. Aurora copies videos as the original file and applies the quality choice to photos." } }
+        { "@type": "Question", "name": "Do videos use the selected quality?", "acceptedAnswer": { "@type": "Answer", "text": "No. Browsers cannot reliably re-encode video. Aurora copies videos as the original file and applies the quality choice to photos." } },
+        { "@type": "Question", "name": "Can I export over a USB cable or Wi-Fi?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, in batch and at original quality. Over a cable, copy the iPhone DCIM folder with File Explorer on Windows or Image Capture on a Mac. Over Wi-Fi, the desktop agent opens a private link on your own network, and the iPhone downloads the ZIP in Safari. iOS has no local file server, so a web page cannot read the camera roll over Wi-Fi." } }
       ]
     }
   ]
@@ -87,8 +90,8 @@
     <h2>Export from iPhone or PC</h2>
     <div class="cards">
       <div class="card"><span class="num">1</span><h3>Pick the media</h3><p>Drop photos and videos or choose them from Files. Aurora reads only the files you pick.</p></div>
-      <div class="card"><span class="num">2</span><h3>Choose a quality</h3><p>Original, High (90%), Standard (80%) or Small (60%). The choice applies to photos.</p></div>
-      <div class="card"><span class="num">3</span><h3>Save the result</h3><p>Get a ZIP, or write straight to a folder in a browser that supports the folder picker.</p></div>
+      <div class="card"><span class="num">2</span><h3>Choose a quality</h3><p>Pick <b>Original</b> to keep the exact photo file and its metadata. High (90%), Standard (80%) and Small (60%) re-encode photos.</p></div>
+      <div class="card"><span class="num">3</span><h3>Save the result</h3><p>Get a ZIP. A large batch is split into 400 MB parts, so large videos still export. Folder export skips the ZIP copy.</p></div>
     </div>
   </div></section>
 
@@ -100,7 +103,15 @@
       <li>Pick a quality. The ZIP is built on your device.</li>
       <li>Press <strong>Export</strong>. On iPhone, the ZIP lands in Files. Open it, select the items, then use Share → Save Images or Save Videos.</li>
     </ol>
-    <div class="note info"><b>Privacy:</b> the conversion runs in the browser. The files are not uploaded to Aurora. A browser ZIP is limited to about 400 MB, so split large batches.</div>
+    <div class="note info"><b>Privacy:</b> the conversion runs in the browser. The files are not uploaded to Aurora. A large batch is split into 400 MB ZIP parts, so you do not have to split it yourself.</div>
+
+    <h2>Wired and Wi-Fi</h2>
+    <p>Original files move in batch over a cable or a local network. A web page cannot read the camera roll, so the route depends on the direction.</p>
+    <div class="cards">
+      <div class="card"><span class="num">USB</span><h3>Phone to PC</h3><p>Windows: File Explorer → Apple iPhone → Internal Storage → DCIM. Mac: Image Capture. The HEIC and MOV files you copy are the originals. The desktop agent does this in one click.</p></div>
+      <div class="card"><span class="num">Wi-Fi</span><h3>PC to phone</h3><p>The desktop agent opens a private link on your own network. Open it in Safari on the iPhone and the ZIP lands in Files. Nothing is uploaded to Aurora.</p></div>
+    </div>
+    <p>For iPhone to PC over Wi-Fi, use AirDrop or iCloud Photos. iOS has no local file server, so no web page can copy the camera roll over Wi-Fi.</p>
 
     <h2>Import to the iPhone</h2>
     <p>A web page cannot write to the Photos app. Aurora prepares the media, then gives you the supported route:</p>
@@ -124,7 +135,7 @@
 
     <h2>Common searches</h2>
     <ul class="search-terms">
-      <li>transfer photos from iPhone to PC</li><li>export iPhone videos</li><li>import photos to iPhone</li><li>iPhone to Windows media transfer</li><li>compress iPhone photos</li><li>move videos from iPhone</li><li>iPhone Files ZIP save</li><li>500 photos at once</li>
+      <li>transfer photos from iPhone to PC</li><li>export iPhone videos</li><li>import photos to iPhone</li><li>iPhone to Windows media transfer</li><li>compress iPhone photos</li><li>move videos from iPhone</li><li>iPhone Files ZIP save</li><li>500 photos at once</li><li>export iPhone photos original quality</li><li>batch export iPhone videos</li><li>transfer photos over USB cable</li><li>transfer photos over Wi-Fi</li>
     </ul>
   </div></section>
 
@@ -134,6 +145,7 @@
     <details><summary>How many items can I transfer?</summary><p>During the free launch, 500 photos or videos per transfer. After the launch, the free plan moves 100 at Standard quality; Premium moves 500 at any quality.</p></details>
     <details><summary>Can Aurora write to the Photos app?</summary><p>No web page can do that. For import, Aurora prepares a ZIP. Send it to the iPhone, open it in Files, then use Share and Save Images or Save Videos.</p></details>
     <details><summary>Do videos use the selected quality?</summary><p>No. Videos are copied as the original file. The quality choice applies to photos.</p></details>
+    <details><summary>Can I export over a USB cable or Wi-Fi?</summary><p>Yes, in batch and at original quality. Over a cable, copy the iPhone DCIM folder with File Explorer on Windows or Image Capture on a Mac. Over Wi-Fi, the desktop agent opens a private link on your own network, and the iPhone downloads the ZIP in Safari. iOS has no local file server, so a web page cannot read the camera roll over Wi-Fi.</p></details>
     <details><summary>Is there an import and export tab?</summary><p>Yes. Media transfer has an <strong>Export</strong> tab and an <strong>Import</strong> tab, so you can move media in both directions.</p></details>
   </div></section>
 

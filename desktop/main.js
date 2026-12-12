@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { execFile, spawn } = require('node:child_process');
+const http = require('node:http');
 
 const isDev = !app.isPackaged;
 const RES = isDev ? path.join(__dirname, 'resources') : path.join(process.resourcesPath, 'resources');
@@ -44,10 +45,19 @@ function createWindow() {
 app.whenReady().then(async () => {
   if (process.argv.includes('--smoke-test')) {
     const tools = await which('idevicerestore').catch(() => false);
-    const line = `SMOKE_${tools ? 'OK' : 'FAIL'} electron=${process.versions.electron} node=${process.versions.node} tools=${tools}`;
+    let share = false;
+    try {
+      const s = await startShare([{ name: 'smoke.txt', data: Buffer.from('aurora') }], { label: 'smoke', bind: '127.0.0.1' });
+      const one = await fetch(s.url + 'smoke.txt').then((r) => r.text());
+      const list = await fetch(s.url).then((r) => r.text());
+      share = one === 'aurora' && /smoke\.txt/.test(list);
+      await stopShare();
+    } catch (e) { share = false; }
+    const ok = tools && share;
+    const line = `SMOKE_${ok ? 'OK' : 'FAIL'} electron=${process.versions.electron} node=${process.versions.node} tools=${tools} share=${share}`;
     fs.writeFileSync(path.join(app.getPath('temp'), 'aurora-smoke.log'), line + '\n');
     console.log(line);
-    app.exit(tools ? 0 : 1);
+    app.exit(ok ? 0 : 1);
     return;
   }
   createWindow();
@@ -326,6 +336,116 @@ ipcMain.handle('agent:installIpa', async (event, opts) => {
   } catch (e) {
     return { ok: false, error: e.message };
   }
+});
+
+/* ─────────────── media: Wi-Fi link + USB copy ─────────────── */
+let shareSrv = null;
+
+function lanAddress() {
+  const nets = os.networkInterfaces();
+  for (const key of Object.keys(nets)) {
+    for (const n of nets[key] || []) {
+      if (n.family === 'IPv4' && !n.internal) return n.address;
+    }
+  }
+  return '127.0.0.1';
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const totalMB = (list) => (list.reduce((n, f) => n + f.size, 0) / 1048576).toFixed(1);
+
+async function stopShare() {
+  const s = shareSrv;
+  shareSrv = null;
+  if (!s) return { ok: true };
+  clearTimeout(s.timer);
+  await new Promise((resolve) => s.srv.close(() => resolve()));
+  fsp.rm(s.dir, { recursive: true, force: true }).catch(() => {});
+  return { ok: true };
+}
+
+/* Serves the exported ZIP files to the iPhone on the same network. The path
+   holds a random token, and the server stops after one hour. Nothing is
+   uploaded: the files stay on this computer. */
+async function startShare(files, meta = {}) {
+  await stopShare();
+  const token = crypto.randomBytes(9).toString('hex');
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'aurora-share-'));
+  const names = [];
+  let bytes = 0;
+  for (const f of files) {
+    const clean = path.basename(String(f.name || 'file')).replace(/[^\w.\-() ]+/g, '_').slice(0, 120) || 'file';
+    const buf = Buffer.from(f.data);
+    await fsp.writeFile(path.join(dir, clean), buf);
+    names.push({ name: clean, size: buf.length });
+    bytes += buf.length;
+  }
+  const server = http.createServer((req, res) => {
+    try {
+      const url = new URL(req.url, 'http://aurora.local');
+      if (!url.pathname.startsWith('/' + token)) { res.writeHead(404); res.end('Not found'); return; }
+      const rel = decodeURIComponent(url.pathname.slice(token.length + 2));
+      if (!rel) {
+        const rows = names.map((n) => `<li><a href="/${token}/${encodeURIComponent(n.name)}">${escapeHtml(n.name)}</a><span>${(n.size / 1048576).toFixed(1)} MB</span></li>`).join('');
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aurora export</title><style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;margin:24px;background:#0b0c12;color:#e9ecf5}h1{font-size:20px}ul{list-style:none;padding:0}li{padding:12px 0;border-bottom:1px solid #242838;display:flex;justify-content:space-between;gap:12px}a{color:#6ee7ff;text-decoration:none}p{color:#a6adc2;font-size:14px}</style><h1>Aurora export</h1><p>${escapeHtml(meta.label || '')} · ${totalMB(names)} MB · tap a file to download</p><ul>${rows}</ul><p>Safari saves the file in Files → Downloads. Tap a ZIP to unzip, tap Select, then Share → Save Images/Videos.</p></html>`);
+        return;
+      }
+      const file = names.find((n) => n.name === rel);
+      if (!file) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, {
+        'content-type': 'application/octet-stream',
+        'content-length': file.size,
+        'content-disposition': `attachment; filename="${file.name.replace(/"/g, '')}"`,
+        'cache-control': 'no-store'
+      });
+      fs.createReadStream(path.join(dir, file.name)).pipe(res);
+    } catch (e) {
+      try { res.writeHead(500); res.end('Error'); } catch (err) { /* socket closed */ }
+    }
+  });
+  const host = meta.bind && meta.bind !== '0.0.0.0' ? meta.bind : lanAddress();
+  const port = await new Promise((resolve, reject) => {
+    server.on('error', reject);
+    server.listen(0, meta.bind || '0.0.0.0', () => resolve(server.address().port));
+  });
+  const timer = setTimeout(() => { stopShare(); }, 60 * 60 * 1000);
+  timer.unref?.();
+  shareSrv = { srv: server, dir, token, timer };
+  return { ok: true, url: `http://${host}:${port}/${token}/`, port, files: names, bytes };
+}
+
+ipcMain.handle('agent:shareMedia', async (event, opts = {}) => {
+  try {
+    const files = Array.isArray(opts.files) ? opts.files : [];
+    if (!files.length) return { ok: false, error: 'Nothing to share yet. Export a batch first.' };
+    const total = files.reduce((n, f) => n + (f && f.data ? f.data.byteLength || f.data.length || 0 : 0), 0);
+    if (total > 1024 * 1024 * 1024) return { ok: false, error: 'The Wi-Fi link sends up to 1 GB at a time. Export fewer items, or use Save to folder.' };
+    return await startShare(files, { label: opts.label || '' });
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
+ipcMain.handle('agent:shareStop', async () => stopShare());
+
+ipcMain.handle('agent:mediaUsb', async (event, opts = {}) => {
+  try {
+    if (process.platform !== 'win32') {
+      return { ok: false, error: 'USB copy is built for Windows. On a Mac, open Image Capture: it copies the originals over the cable.' };
+    }
+    const dest = typeof opts === 'string' ? opts : opts.dest;
+    if (!dest || !fs.existsSync(dest)) return { ok: false, error: 'Choose a folder on this PC first.' };
+    const script = path.join(RES, 'media-usb.ps1');
+    if (!fs.existsSync(script)) return { ok: false, error: 'The USB copy script is missing from this build.' };
+    const raw = await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Dest', dest], { timeout: 45 * 60 * 1000 });
+    const line = String(raw).split(/\r?\n/).filter(Boolean).reverse().find((l) => l.trim().startsWith('{'));
+    if (!line) return { ok: false, error: String(raw).slice(0, 400) || 'The USB copy returned no result.' };
+    const r = JSON.parse(line);
+    // A copy is only done when the script checked every file. Never pass a partial copy as finished.
+    if (r && r.ok === true && r.verified !== true) {
+      return { ...r, ok: false, verified: false, error: 'The copy stopped before Aurora could check every file, so it is not finished. Run it again; the files already copied stay in ' + (r.dest || dest) };
+    }
+    return r;
+  } catch (e) { return { ok: false, error: e.message }; }
 });
 
 ipcMain.handle('agent:pickIpa', async () => {
