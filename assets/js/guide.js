@@ -56,7 +56,8 @@
   function steps() {
     var main = document.querySelector('main') || document.body;
     return Array.prototype.slice.call(main.querySelectorAll('ol > li')).filter(function (li) {
-      return !li.closest('nav') && !li.querySelector('.ap-done');
+      // Skip a list that holds other lists (the toolkit cards), navigation and empty rows.
+      return !li.closest('nav') && !li.querySelector('ol') && !li.querySelector('.ap-done') && (li.textContent || '').trim().length > 3;
     });
   }
 

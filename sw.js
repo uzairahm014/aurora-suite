@@ -1,6 +1,6 @@
 /* Aurora service worker: keeps the guide pages, the phone test, the icons and the
    manifest on the device, so they open with the network off after one visit. */
-const VERSION = 'aurora-pages-v1';
+const VERSION = 'aurora-pages-v2';
 const CORE = [
   '/',
   '/guides.html',

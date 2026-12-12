@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T13:00:43.218Z
+Generated: 2026-12-12T13:07:46.089Z
 
 _look/
   _r.ps1
@@ -167,6 +167,7 @@ desktop/
   preload.js
 docs/
   screenshots/
+    guide-live-430x932.png
     guide-progress-430x932.png
     phone-test-430x932.png
   API.md
