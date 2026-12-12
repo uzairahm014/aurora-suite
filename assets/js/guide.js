@@ -8,7 +8,8 @@
 
   /* ---------- styles ---------- */
   var css = ''
-    + '.ap-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border:1px solid #232a3d;border-radius:14px;background:#0e1119;color:#e8ecf6;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;position:sticky;top:8px;z-index:20;box-shadow:0 6px 20px #06070ccc;backdrop-filter:blur(8px)}'
+    + '.ap-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border:1px solid #232a3d;border-radius:14px;background:#0e1119;color:#e8ecf6;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+    + '.ap-bar.ap-sticky{position:sticky;top:8px;z-index:20;box-shadow:0 6px 20px #06070ccc;backdrop-filter:blur(8px)}'
     + '.ap-bar b{font-weight:600}'
     + '.ap-track{flex:1 1 120px;min-width:80px;height:6px;border-radius:99px;background:#1b2131;overflow:hidden}'
     + '.ap-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#6ee7ff,#7c5cff 55%,#ff4ecd);transition:width .2s}'
@@ -22,6 +23,20 @@
     + '.ap-done[aria-pressed="true"]{border-color:#3ee08f;color:#0a120c;background:#3ee08f}'
     + 'li.ap-ticked{color:#9fb0c8}'
     + 'li.ap-ticked .ap-done{background:#3ee08f}'
+    + '.ap-search{position:relative;margin:0 0 10px;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+    + '.ap-search .ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}'
+    + '.ap-search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #232a3d;background:#0a0d15;color:#e8ecf6;font:inherit;font-size:15px}'
+    + '.ap-search input::placeholder{color:#6f7789}'
+    + '.ap-hits{margin-top:8px;border:1px solid #232a3d;border-radius:12px;background:#0e1119;overflow:hidden}'
+    + '.ap-hits[hidden]{display:none}'
+    + '.ap-count-hits{margin:0;padding:8px 12px;font-size:12px;color:#8b93a7;border-bottom:1px solid #1b2131}'
+    + '.ap-none{margin:0;padding:12px;font-size:13px;color:#ffc46b}'
+    + '.ap-hit{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border-bottom:1px solid #1b2131;text-decoration:none;color:#e8ecf6}'
+    + '.ap-hit:last-child{border-bottom:0}'
+    + '.ap-hit-page{font-weight:600;font-size:13px}'
+    + '.ap-hit-kind{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#8b93a7;border:1px solid #232a3d;border-radius:6px;padding:2px 6px;align-self:start}'
+    + '.ap-hit-sec{grid-column:1/-1;font-size:12px;color:#8fb4ff}'
+    + '.ap-hit-text{grid-column:1/-1;font-size:12.5px;color:#a9b2c6}'
     + '@media(max-width:430px){.ap-bar{font-size:13px;padding:10px 12px}.ap-net{width:100%}}';
 
   function addCss() {
@@ -75,7 +90,7 @@
     }
     var done = readPage();
     var bar = document.createElement('div');
-    bar.className = 'ap-bar';
+    bar.className = 'ap-bar ap-sticky';
     bar.innerHTML = '<b class="ap-count">0 of 0 steps done</b><div class="ap-track"><i></i></div>'
       + '<button class="ap-reset" type="button">Start over</button><span class="ap-net">Saving this page…</span>';
     host.insertBefore(bar, host.firstChild);
@@ -168,8 +183,113 @@
     window.addEventListener('offline', netLine);
   }
 
+  /* ---------- search every page ---------- */
+  var index = null;
+  var loading = null;
+
+  function loadIndex() {
+    if (index) return Promise.resolve(index);
+    if (!loading) {
+      loading = fetch('/search-index.json').then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (json) {
+        index = (json && json.entries) || [];
+        return index;
+      });
+    }
+    return loading;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  function snippet(text, terms) {
+    var low = text.toLowerCase();
+    var at = -1;
+    terms.forEach(function (t) { var i = low.indexOf(t); if (i !== -1 && (at === -1 || i < at)) at = i; });
+    if (at === -1) at = 0;
+    var start = Math.max(0, at - 50);
+    var cut = text.slice(start, start + 170);
+    return (start > 0 ? '… ' : '') + cut + (start + 170 < text.length ? ' …' : '');
+  }
+
+  function find(query) {
+    var terms = String(query || '').toLowerCase().split(/\s+/).filter(function (t) { return t.length > 1; });
+    if (!terms.length || !index) return [];
+    var hits = [];
+    index.forEach(function (e) {
+      var text = (e.p + ' ' + e.s + ' ' + e.x).toLowerCase();
+      for (var i = 0; i < terms.length; i++) if (text.indexOf(terms[i]) === -1) return;
+      var score = 0;
+      terms.forEach(function (t) {
+        if ((e.s || '').toLowerCase().indexOf(t) !== -1) score += 3;
+        if (e.k === 'title') score += 2;
+        if (e.k === 'step') score += 1;
+        if (e.k === 'answer') score += 1;
+      });
+      hits.push({ e: e, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    return hits.slice(0, 12).map(function (h) { return h.e; });
+  }
+
+  function searchBar() {
+    var host = document.querySelector('main') || document.body;
+    var box = document.createElement('div');
+    box.className = 'ap-search';
+    box.innerHTML = '<label class="ap-sr" for="ap-q">Search every guide</label>'
+      + '<input id="ap-q" type="search" autocomplete="off" placeholder="Search every guide: phone, step or answer">'
+      + '<div class="ap-hits" hidden></div>';
+    host.insertBefore(box, host.firstChild);
+    var input = box.querySelector('#ap-q');
+    var hits = box.querySelector('.ap-hits');
+    var timer = null;
+
+    function paint(list, query) {
+      if (!query.trim()) { hits.hidden = true; hits.innerHTML = ''; return; }
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!list.length) {
+        hits.hidden = false;
+        hits.innerHTML = '<p class="ap-none">No match for “' + escapeHtml(query) + '”. Try a shorter word.</p>';
+        return;
+      }
+      hits.hidden = false;
+      hits.innerHTML = '<p class="ap-count-hits">' + list.length + ' result' + (list.length === 1 ? '' : 's') + '</p>'
+        + list.map(function (e) {
+          var kind = e.k === 'step' ? 'Step' : e.k === 'answer' ? 'Answer' : 'Title';
+          return '<a class="ap-hit" href="/' + encodeURIComponent(e.u) + '">'
+            + '<span class="ap-hit-page">' + escapeHtml(e.p) + '</span>'
+            + '<span class="ap-hit-kind">' + kind + '</span>'
+            + '<span class="ap-hit-sec">' + escapeHtml(e.s || '') + '</span>'
+            + '<span class="ap-hit-text">' + escapeHtml(snippet(e.x, terms)) + '</span>'
+            + '</a>';
+        }).join('');
+    }
+
+    function run() {
+      var q = input.value;
+      if (!q.trim()) { paint([], q); return; }
+      loadIndex().then(function () {
+        paint(find(q), q);
+      }).catch(function () {
+        hits.hidden = false;
+        hits.innerHTML = '<p class="ap-none">The search list did not load. Open the page once with the network on.</p>';
+      });
+    }
+
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(run, 140);
+    });
+    input.addEventListener('focus', function () { loadIndex().catch(function () {}); });
+    document.documentElement.dataset.searchReady = '1';
+  }
+
   function start() {
     addCss();
+    searchBar();
     build();
     offline();
     netLine();

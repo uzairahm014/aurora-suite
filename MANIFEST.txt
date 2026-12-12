@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T13:07:46.089Z
+Generated: 2026-12-12T13:19:29.153Z
 
 _look/
   _r.ps1
@@ -170,6 +170,8 @@ docs/
     guide-live-430x932.png
     guide-progress-430x932.png
     phone-test-430x932.png
+    search-live-430x932.png
+    start-live-430x932.png
   API.md
   COMPATIBILITY.md
   COMPLETION.md
@@ -200,6 +202,7 @@ scripts/
   build-catalog.mjs
   build-iphone-page.mjs
   build-ipsw.mjs
+  build-search-index.mjs
   indexnow.mjs
   make-fixture.mjs
   package.mjs
@@ -242,8 +245,10 @@ patch8.py
 phone-test.html
 README.md
 robots.txt
+search-index.json
 SHA256SUMS.txt
 sitemap.xml
+start.html
 sw.js
 transfer-media.html
 vercel.json

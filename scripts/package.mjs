@@ -171,12 +171,15 @@ console.log(`  downloads/Aurora/SHA256SUMS.txt for the bundle (${bundleFiles.len
 if (builtArtifacts.length) console.log('  built artifacts: ' + builtArtifacts.join(', '));
 
 /* ---------- 5. Vercel deployment bundle ---------- */
+console.log('search index');
+await import('./build-search-index.mjs');
+
 console.log('vercel bundle');
 /* Rebuilds must not nest the previous bundle inside the new one. */
 fs.rmSync(path.join(dl, 'aurora-vercel.zip'), { force: true });
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
-for (const f of ['index.html', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
+for (const f of ['index.html', 'start.html', 'search-index.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
   fs.copyFileSync(path.join(root, f), path.join(stage, f));
 }
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));

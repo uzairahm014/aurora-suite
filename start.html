@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<meta name="description" content="Start here: pick your iPhone and your iOS version, and Aurora opens the guide that fits your phone.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/start">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<title>Start here — Aurora</title>
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .start-card { max-width: 560px; }
+  .start-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0 6px; }
+  .start-row label { flex: 1 1 200px; display: block; font-size: 13px; color: #8b93a7; margin-bottom: 6px; }
+  .start-row div { flex: 1 1 200px; }
+  .start-row select { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid #232a3d; background: #0a0d15; color: #e8ecf6; font: inherit; font-size: 15px; }
+  .start-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 4px; }
+  .start-answer { display: none; }
+  .start-answer.on { display: block; margin-top: 22px; padding-top: 18px; border-top: 1px solid #232a3d; }
+  .start-answer h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+  .start-reason { color: #c3cade; margin: 0 0 16px; }
+  .start-pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="/start">Start here</a>
+    <a href="/ios-signing.html">Signing</a>
+    <a href="/transfer-media.html">Media transfer</a>
+    <a href="/flash-ios.html">Flash iOS</a>
+    <a href="/iphone-tools.html">iPhone 300</a>
+    <a class="pbtn" href="/#/overview">Open Aurora</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">Start here</p>
+    <h1>Two answers. <span class="grad">The right guide.</span></h1>
+    <p class="lead">Pick your iPhone and the iOS version it runs. Aurora opens the guide that fits that phone, and says why in one line. Nothing is uploaded, and the answer stays on your phone.</p>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="card start-card">
+      <form id="start-form" autocomplete="off">
+        <div class="start-row">
+          <div>
+            <label for="model">Your iPhone</label>
+            <select id="model" required></select>
+          </div>
+          <div>
+            <label for="ios">Its iOS version</label>
+            <select id="ios" required></select>
+          </div>
+        </div>
+        <div class="start-actions">
+          <button class="btn btn-primary" type="submit" id="go">Show my guide →</button>
+          <a class="btn" href="/guides.html">See all guides</a>
+        </div>
+      </form>
+
+      <div class="start-answer" id="answer">
+        <h2 id="answer-title">Your guide</h2>
+        <p class="start-reason" id="answer-reason"></p>
+        <div class="start-pick">
+          <a class="btn btn-primary" id="answer-link" href="/guides.html">Open the guide →</a>
+          <button class="btn" type="button" id="change">Change</button>
+        </div>
+        <div class="note info" id="answer-note"></div>
+      </div>
+    </div>
+
+    <div class="prose" style="margin-top:26px">
+      <h2>What the two answers change</h2>
+      <p>Aurora does not guess. The phone decides the route, because the firmware library stops at <b>iPhone X</b>: signed iOS builds for that phone can be restored with the flash guide. A newer iPhone cannot use that library, so the signing guide is the path that works: your own certificate installs apps on any iOS version, with no jailbreak.</p>
+      <p>No jailbreak exists for iOS 17–27. Aurora does not claim one, does not bypass activation, and never asks for your Apple ID.</p>
+    </div>
+  </div></section>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="/guides.html">Guides</a> · <a href="/phone-test">Phone test</a></span>
+</div></footer>
+
+<script src="/assets/js/guide.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var MODELS = ['iPhone 4', 'iPhone 4S', 'iPhone 5', 'iPhone 5c', 'iPhone 5s', 'iPhone 6', 'iPhone 6 Plus', 'iPhone 6s', 'iPhone 6s Plus', 'iPhone SE (1st)', 'iPhone 7', 'iPhone 7 Plus', 'iPhone 8', 'iPhone 8 Plus', 'iPhone X', 'iPhone XS', 'iPhone XS Max', 'iPhone XR', 'iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max', 'iPhone SE (2nd)', 'iPhone 12 mini', 'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max', 'iPhone 13 mini', 'iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max', 'iPhone SE (3rd)', 'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max', 'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max', 'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max'];
+  var FLASH_MODELS = ['iPhone 4', 'iPhone 4S', 'iPhone 5', 'iPhone 5c', 'iPhone 5s', 'iPhone 6', 'iPhone 6 Plus', 'iPhone 6s', 'iPhone 6s Plus', 'iPhone SE (1st)', 'iPhone 7', 'iPhone 7 Plus', 'iPhone 8', 'iPhone 8 Plus', 'iPhone X'];
+  var VERSIONS = ['iOS 27', 'iOS 26', 'iOS 18', 'iOS 17', 'iOS 16', 'iOS 15', 'iOS 14', 'iOS 13', 'iOS 12', 'Older than iOS 12'];
+  var KEY = 'aurora.start.v1';
+
+  var GUIDS = {
+    flash: {
+      title: 'Read the flash guide',
+      url: '/flash-ios.html',
+      note: 'The flash guide checks Apple signing before every restore. An unsigned build is refused, and a downgrade erases the phone, so make a backup first.'
+    },
+    sign: {
+      title: 'Read the signing guide',
+      url: '/ios-signing.html',
+      note: 'You need your own .p12 certificate and a .mobileprovision profile. Aurora never asks for your Apple ID. The Windows EXE signs locally.'
+    }
+  };
+
+  var model = document.getElementById('model');
+  var ios = document.getElementById('ios');
+  var form = document.getElementById('start-form');
+  var answer = document.getElementById('answer');
+  var answerTitle = document.getElementById('answer-title');
+  var answerReason = document.getElementById('answer-reason');
+  var answerLink = document.getElementById('answer-link');
+  var answerNote = document.getElementById('answer-note');
+  var change = document.getElementById('change');
+
+  MODELS.forEach(function (m) { var o = document.createElement('option'); o.value = m; o.textContent = m; model.appendChild(o); });
+  VERSIONS.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; ios.appendChild(o); });
+
+  function decide(m, v) {
+    if (FLASH_MODELS.indexOf(m) !== -1) {
+      return {
+        guide: 'flash',
+        title: GUIDS.flash.title,
+        reason: m + ' is in Aurora\'s firmware library (iPhone 2G to iPhone X), so ' + v + ' on this phone can be restored with an Apple-signed build.',
+        note: GUIDS.flash.note
+      };
+    }
+    var modern = ['iOS 27', 'iOS 26', 'iOS 18', 'iOS 17'].indexOf(v) !== -1;
+    return {
+      guide: 'sign',
+      title: GUIDS.sign.title,
+      reason: modern
+        ? v + ' on ' + m + ' has no jailbreak, and ' + m + ' is newer than Aurora\'s firmware library, so signing your own app is the path that works.'
+        : m + ' is newer than Aurora\'s firmware library, so signing your own app with your own certificate is the route that works.',
+      note: GUIDS.sign.note
+    };
+  }
+
+  function show(m, v, save) {
+    var pick = decide(m, v);
+    var g = GUIDS[pick.guide];
+    answerTitle.textContent = pick.title;
+    answerReason.textContent = pick.reason;
+    answerLink.href = g.url;
+    answerNote.textContent = pick.note;
+    answer.classList.add('on');
+    model.value = m;
+    ios.value = v;
+    document.documentElement.dataset.startGuide = pick.guide;
+    document.documentElement.dataset.startModel = m;
+    document.documentElement.dataset.startIos = v;
+    if (save !== false) {
+      try { localStorage.setItem(KEY, JSON.stringify({ model: m, version: v, guide: pick.guide, at: new Date().toISOString() })); } catch (e) { /* private mode */ }
+    }
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+    if (saved && saved.model && saved.version && MODELS.indexOf(saved.model) !== -1) {
+      show(saved.model, saved.version, false);
+      return true;
+    }
+    return false;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!model.value || !ios.value) return;
+    show(model.value, ios.value);
+    answer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  change.addEventListener('click', function () {
+    answer.classList.remove('on');
+    try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+    model.focus();
+  });
+
+  if (!restore()) {
+    model.value = 'iPhone 13';
+    ios.value = 'iOS 26';
+  }
+})();
+</script>
+</body>
+</html>
