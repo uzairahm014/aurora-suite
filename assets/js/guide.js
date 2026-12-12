@@ -22,6 +22,7 @@
     + '.ap-done{appearance:none;margin-left:10px;border:1px solid #2c344a;background:#141a28;color:#aeb7cc;font:inherit;font-size:12px;padding:3px 9px;border-radius:8px;cursor:pointer;vertical-align:baseline;white-space:nowrap}'
     + '.ap-done[aria-pressed="true"]{border-color:#3ee08f;color:#0a120c;background:#3ee08f}'
     + 'li.ap-ticked{color:#9fb0c8}'
+    + 'li.ap-flash{outline:2px solid #7c5cff;outline-offset:6px;border-radius:8px}'
     + 'li.ap-ticked .ap-done{background:#3ee08f}'
     + '.ap-search{position:relative;margin:0 0 10px;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
     + '.ap-search .ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}'
@@ -57,12 +58,16 @@
   function writePage(list) {
     var all = readAll();
     if (list.length) all[page] = list; else delete all[page];
-    try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { /* private mode */ }
+    try {
+      localStorage.setItem(STORE, JSON.stringify(all));
+      localStorage.setItem('aurora.progress.savedAt', new Date().toISOString());
+    } catch (e) { /* private mode */ }
   }
 
   function hash(text) {
+    // The build script uses the same normalise step, so saved ticks still match.
     var h = 5381;
-    var s = String(text || '').trim().slice(0, 80);
+    var s = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
     return h.toString(36);
   }
@@ -98,9 +103,11 @@
     var count = bar.querySelector('.ap-count');
     var fill = bar.querySelector('.ap-track i');
 
-    list.forEach(function (li) {
+    list.forEach(function (li, n) {
       var id = hash(li.textContent);
       li.dataset.apId = id;
+      li.dataset.apIndex = String(n + 1);
+      if (!li.id) li.id = 'ap-step-' + (n + 1);
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'ap-done';
@@ -139,6 +146,18 @@
     });
 
     paint();
+
+    // /my-iphone links to the next unticked step as page.html#ap-step-N.
+    if (/^#ap-step-\d+$/.test(location.hash)) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        setTimeout(function () {
+          target.scrollIntoView({ block: 'center' });
+          target.classList.add('ap-flash');
+          setTimeout(function () { target.classList.remove('ap-flash'); }, 2600);
+        }, 120);
+      }
+    }
   }
 
   /* ---------- offline status ---------- */

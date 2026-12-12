@@ -115,6 +115,7 @@ function manifest() {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
       .filter((e) => !/^(node_modules|data|\.git|\.freebuff|dist|downloads|temp|test-fixtures|ui|release|afterhour|nightfall|pcanywhere|\.cloud-attachments)$/.test(e.name))
       .filter((e) => !/\.(log|DS_Store)$/.test(e.name))
+      .filter((e) => !/^_/.test(e.name))
       .sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1));
     for (const e of entries) {
       const full = path.join(dir, e.name);
@@ -179,7 +180,7 @@ console.log('vercel bundle');
 fs.rmSync(path.join(dl, 'aurora-vercel.zip'), { force: true });
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
-for (const f of ['index.html', 'start.html', 'search-index.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
+for (const f of ['index.html', 'start.html', 'my-iphone.html', 'search-index.json', 'guides.json', 'phone-test.html', 'manifest.webmanifest', 'sw.js', 'ios-signing.html', 'transfer-media.html', 'flash-ios.html', 'iphone-tools.html', 'guides.html', '4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt', 'vercel.json', 'DEPLOY.md', 'robots.txt', 'sitemap.xml']) {
   fs.copyFileSync(path.join(root, f), path.join(stage, f));
 }
 fs.copyFileSync(path.join(root, 'deploy/README.md'), path.join(stage, 'README.md'));

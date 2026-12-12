@@ -103,6 +103,95 @@ function indexPage(file) {
   return entries;
 }
 
+/* The guide pages and their steps, in order, for /my-iphone. The step hash must
+   match the one in assets/js/guide.js, or a saved tick will not be found. */
+export const GUIDES = [
+  { u: 'guides.html', p: 'Guides home' },
+  { u: 'ios-signing.html', p: 'Signing guide' },
+  { u: 'transfer-media.html', p: 'Media transfer guide' },
+  { u: 'flash-ios.html', p: 'Flash guide' },
+  { u: 'iphone-tools.html', p: '300 iPhone fixes' }
+];
+
+const stepHash = (text) => {
+  let h = 5381;
+  const s = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+};
+
+const VOID = new Set(['br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'track', 'wbr', 'area', 'base', 'col', 'embed', 'param']);
+
+/* A small element tree, so the step list here is exactly `main ol > li` without a
+   nested list, the same selector the page script uses. */
+function parseHtml(html) {
+  const root = { tag: '#root', children: [], parent: null };
+  let cur = root;
+  const re = /<(\/?)([a-zA-Z0-9]+)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[4] !== undefined) {
+      if (m[4].trim()) cur.children.push({ text: m[4] });
+      continue;
+    }
+    const tag = m[2].toLowerCase();
+    if (m[1] === '/') {
+      let n = cur;
+      while (n && n.tag !== tag) n = n.parent;
+      if (n && n.parent) cur = n.parent;
+      continue;
+    }
+    if (tag === 'script' || tag === 'style') {
+      const close = new RegExp('</' + tag + '\\s*>', 'i');
+      const rest = html.slice(re.lastIndex);
+      const hit = rest.match(close);
+      if (hit) re.lastIndex += hit.index + hit[0].length;
+      continue;
+    }
+    const el = { tag, children: [], parent: cur };
+    cur.children.push(el);
+    if (!VOID.has(tag) && !/\/$/.test(m[3] || '')) cur = el;
+  }
+  return root;
+}
+
+function findAll(el, tag, out = []) {
+  if (el.tag === tag) out.push(el);
+  for (const c of el.children || []) if (c.tag) findAll(c, tag, out);
+  return out;
+}
+
+function textOf(el) {
+  if (el.text !== undefined) return el.text;
+  let s = '';
+  for (const c of el.children || []) s += (c.tag ? ' ' : '') + textOf(c);
+  return s;
+}
+
+function stepsOf(file) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const tree = parseHtml(html);
+  const main = findAll(tree, 'main')[0] || tree;
+  const out = [];
+  for (const ol of findAll(main, 'ol')) {
+    for (const li of ol.children) {
+      if (li.tag !== 'li') continue;
+      if (findAll(li, 'ol', []).length) continue;
+      const text = clean(textOf(li));
+      if (text.length > 3) out.push({ n: out.length + 1, h: stepHash(text), t: text.slice(0, 160) });
+    }
+  }
+  return out;
+}
+
+const guides = GUIDES.map((g) => ({
+  u: g.u,
+  p: g.p,
+  steps: fs.existsSync(path.join(root, g.u)) ? stepsOf(g.u) : []
+})).filter((g) => g.steps.length);
+fs.writeFileSync(path.join(root, 'guides.json'), JSON.stringify({ built: new Date().toISOString(), guides }, null, 0) + '\n');
+console.log('  guides.json: ' + guides.length + ' guides, ' + guides.reduce((n, g) => n + g.steps.length, 0) + ' steps');
+
 const all = [];
 for (const file of PAGES) {
   if (!fs.existsSync(path.join(root, file))) continue;

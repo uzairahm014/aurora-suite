@@ -5,7 +5,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/phone-test", "destination": "/phone-test.html" },
-    { "source": "/start", "destination": "/start.html" }
+    { "source": "/start", "destination": "/start.html" },
+    { "source": "/my-iphone", "destination": "/my-iphone.html" }
   ],
   "functions": {
     "api/*.js": { "maxDuration": 60 },

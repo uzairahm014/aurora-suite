@@ -1,11 +1,14 @@
 /* Aurora service worker: keeps the guide pages, the phone test, the icons and the
    manifest on the device, so they open with the network off after one visit. */
-const VERSION = 'aurora-pages-v3';
+const VERSION = 'aurora-pages-v4';
 const CORE = [
   '/',
   '/guides.html',
   '/start',
   '/start.html',
+  '/my-iphone',
+  '/my-iphone.html',
+  '/guides.json',
   '/search-index.json',
   '/ios-signing.html',
   '/transfer-media.html',
@@ -74,6 +77,18 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith((async () => {
+    // A data file such as guides.json changes with each build, so try the network first.
+    if (/\.json$/.test(url.pathname)) {
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) put(request, fresh);
+        return fresh;
+      } catch (err) {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        throw err;
+      }
+    }
     const hit = await caches.match(request, { ignoreSearch: false });
     if (hit) return hit;
     try {

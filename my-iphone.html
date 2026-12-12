@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<meta name="description" content="Your iPhone: the model, the iOS version, and how far you are through every Aurora guide. Everything is read from this phone only.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://aurora-suite.vercel.app/my-iphone">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<title>My iPhone — Aurora</title>
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .mi-card { max-width: 640px; }
+  .mi-phone { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .mi-sub { color: #8b93a7; font-size: 13px; margin: 0 0 14px; }
+  .mi-total { margin: 4px 0 16px; }
+  .mi-total b { display: block; font-size: 16px; margin-bottom: 8px; }
+  .mi-track { height: 8px; border-radius: 99px; background: #1b2131; overflow: hidden; }
+  .mi-track i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #6ee7ff, #7c5cff 55%, #ff4ecd); }
+  .mi-list { list-style: none; margin: 0; padding: 0; }
+  .mi-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 11px 0; border-top: 1px solid #1b2131; }
+  .mi-list li:first-child { border-top: 0; }
+  .mi-name { font-weight: 600; font-size: 14px; }
+  .mi-count { font-size: 13px; color: #8b93a7; grid-column: 1; }
+  .mi-next { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 13px; color: #8fb4ff; text-decoration: none; white-space: nowrap; }
+  .mi-next.done { color: #3ee08f; }
+  .mi-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  [hidden] { display: none !important; }
+  .mi-state { font-size: 12.5px; color: #8b93a7; margin: 16px 0 0; }
+  .mi-state b { color: #c3cade; }
+  .mi-none { color: #8b93a7; font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="pnav"><div class="wrap pnav-in">
+  <a class="pbrand" href="/"><span class="pmark"><svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ee7ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4ecd"/></linearGradient></defs><path d="m12 2.3 2.85 6.85L21.7 12l-6.85 2.85L12 21.7l-2.85-6.85L2.3 12l6.85-2.85L12 2.3Z" fill="url(#g)"/></svg></span>Aurora</a>
+  <nav aria-label="Main">
+    <a href="/start">Start here</a>
+    <a href="/guides.html">Guides</a>
+    <a href="/my-iphone">My iPhone</a>
+    <a href="/phone-test">Phone test</a>
+    <a class="pbtn" href="/#/overview">Open Aurora</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="kicker">My iPhone</p>
+    <h1>One page for <span class="grad">your phone.</span></h1>
+    <p class="lead">The model and iOS version you picked, how far you are in every guide, and whether this page is saved for offline use. All of it comes from this phone. Nothing is uploaded.</p>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="card mi-card">
+      <p class="mi-phone" id="mi-phone">No phone saved yet</p>
+      <p class="mi-sub" id="mi-question">Answer two questions on Start here and this page fills itself.</p>
+      <div class="mi-actions" style="margin-top:0">
+        <a class="btn btn-primary" id="mi-start" href="/start">Pick my iPhone →</a>
+        <button class="btn" type="button" id="mi-change" hidden>Change</button>
+      </div>
+
+      <div class="mi-total">
+        <b id="mi-total-text">0 of 0 steps done</b>
+        <div class="mi-track"><i id="mi-total-bar"></i></div>
+      </div>
+
+      <ul class="mi-list" id="mi-list">
+        <li><span class="mi-name">Loading the guides…</span></li>
+      </ul>
+
+      <div class="mi-actions">
+        <button class="btn btn-primary" type="button" id="mi-copy">Copy my setup</button>
+        <a class="btn" href="/guides.html">Open the guides</a>
+      </div>
+
+      <p class="mi-state" id="mi-state">Checking the offline copy…</p>
+    </div>
+  </div></section>
+</main>
+
+<footer class="pfoot"><div class="wrap pfoot-in">
+  <span>Aurora · iOS signing and media suite · <a href="/">aurora-suite.vercel.app</a></span>
+  <span><a href="/start">Start here</a> · <a href="/guides.html">Guides</a> · <a href="/phone-test">Phone test</a></span>
+</div></footer>
+
+<script src="/assets/js/guide.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var PROGRESS = 'aurora.progress.v1';
+  var START = 'aurora.start.v1';
+  var SAVED_AT = 'aurora.progress.savedAt';
+  var state = { guides: [], phone: null, saved: '' };
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function paintPhone() {
+    var phone = state.phone;
+    var name = document.getElementById('mi-phone');
+    var sub = document.getElementById('mi-question');
+    var change = document.getElementById('mi-change');
+    var startBtn = document.getElementById('mi-start');
+    if (phone && phone.model) {
+      name.textContent = phone.model + ' · ' + phone.version;
+      sub.textContent = phone.guide === 'flash'
+        ? 'Aurora sent you to the flash guide, because this phone is in the firmware library.'
+        : 'Aurora sent you to the signing guide, because this phone is newer than the firmware library.';
+      change.hidden = false;
+      startBtn.hidden = true;
+    } else {
+      name.textContent = 'No phone saved yet';
+      sub.textContent = 'Answer two questions on Start here and this page fills itself.';
+      change.hidden = true;
+      startBtn.hidden = false;
+    }
+  }
+
+  function savedFor(g) {
+    // guide.js writes one key per page path, for example /transfer-media.html.
+    if (!state.progress) return [];
+    return state.progress['/' + g.u] || state.progress[g.u] || [];
+  }
+
+  function paintGuides() {
+    var list = document.getElementById('mi-list');
+    var total = 0, done = 0;
+    var rows = state.guides.map(function (g) {
+      var saved = savedFor(g);
+      var ticked = g.steps.filter(function (s) { return saved.indexOf(s.h) !== -1; }).length;
+      var next = g.steps.filter(function (s) { return saved.indexOf(s.h) === -1; })[0] || null;
+      total += g.steps.length;
+      done += ticked;
+      return '<li>' +
+        '<span class="mi-name">' + esc(g.p) + '</span>' +
+        (next
+          ? '<a class="mi-next" href="/' + esc(g.u) + '#ap-step-' + next.n + '">Next: step ' + next.n + ' →</a>'
+          : '<span class="mi-next done">All done</span>') +
+        '<span class="mi-count">' + ticked + ' of ' + g.steps.length + ' steps done</span>' +
+        '</li>';
+    });
+    list.innerHTML = rows.join('') || '<li><span class="mi-name">No guides found.</span></li>';
+    document.getElementById('mi-total-text').textContent = done + ' of ' + total + ' steps done across ' + state.guides.length + ' guides';
+    document.getElementById('mi-total-bar').style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+    state.total = { done: done, total: total };
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+
+  function paintState() {
+    var line = document.getElementById('mi-state');
+    var savedAt = state.saved || (state.phone && state.phone.at) || '';
+    var online = navigator.onLine;
+    var cached = state.cached;
+    var parts = [];
+    parts.push(online ? (cached ? '<b>Offline ready</b> · this page is saved on the phone' : '<b>Saving</b> for offline use…') : '<b>You are offline</b> · showing the saved copy');
+    if (savedAt) parts.push('last saved ' + when(savedAt));
+    line.innerHTML = parts.join(' · ');
+  }
+
+  function setupOffline() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register('/sw.js').then(function () {
+      var mark = function () { state.cached = true; paintState(); };
+      if (navigator.serviceWorker.controller) mark();
+      else navigator.serviceWorker.addEventListener('controllerchange', mark);
+      navigator.serviceWorker.ready.then(function (reg) { if (reg.active) mark(); });
+    }).catch(function () {});
+    window.addEventListener('online', paintState);
+    window.addEventListener('offline', paintState);
+  }
+
+  function load() {
+    state.phone = readJson(START);
+    state.progress = readJson(PROGRESS) || {};
+    state.saved = localStorage.getItem(SAVED_AT) || '';
+    fetch('/guides.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (json) {
+        state.guides = (json && json.guides) || [];
+        paintPhone();
+        paintGuides();
+        paintState();
+      })
+      .catch(function () {
+        document.getElementById('mi-list').innerHTML = '<li><span class="mi-name">The guide list did not load. Open this page once with the network on.</span></li>';
+      });
+  }
+
+  document.getElementById('mi-change').addEventListener('click', function () {
+    try { localStorage.removeItem(START); } catch (e) { /* private mode */ }
+    location.href = '/start';
+  });
+
+  document.getElementById('mi-copy').addEventListener('click', function () {
+    var btn = this;
+    var phone = state.phone;
+    var lines = ['Aurora setup'];
+    lines.push(phone && phone.model ? phone.model + ' · ' + phone.version : 'No phone saved yet');
+    state.guides.forEach(function (g) {
+      var saved = savedFor(g);
+      var ticked = g.steps.filter(function (s) { return saved.indexOf(s.h) !== -1; }).length;
+      lines.push('- ' + g.p + ': ' + ticked + ' of ' + g.steps.length + ' steps done');
+    });
+    lines.push('Total: ' + state.total.done + ' of ' + state.total.total + ' steps done across ' + state.guides.length + ' guides');
+    lines.push('Date: ' + new Date().toLocaleDateString());
+    var text = lines.join('\n');
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy my setup'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+      return;
+    }
+    fallback();
+    function fallback() {
+      var box = document.createElement('textarea');
+      box.value = text;
+      document.body.appendChild(box);
+      box.select();
+      try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'Copy failed'; }
+      document.body.removeChild(box);
+    }
+  });
+
+  paintState();
+  setupOffline();
+  load();
+})();
+</script>
+</body>
+</html>

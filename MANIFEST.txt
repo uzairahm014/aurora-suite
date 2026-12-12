@@ -1,20 +1,6 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T13:19:29.153Z
+Generated: 2026-12-12T13:30:19.680Z
 
-_look/
-  _r.ps1
-  old36.jpg
-  poster1.jpg
-  poster2.jpg
-  s_t1.jpg
-  s_t3.jpg
-  s_t5.jpg
-  s_t8.jpg
-  t1.png
-  t3.png
-  t5.png
-  t8.png
-  tiny_face.jpg
 .github/
   workflows/
     build-dmg.yml
@@ -169,6 +155,7 @@ docs/
   screenshots/
     guide-live-430x932.png
     guide-progress-430x932.png
+    my-iphone-live-430x932.png
     phone-test-430x932.png
     search-live-430x932.png
     start-live-430x932.png
@@ -217,14 +204,6 @@ tweak/
   Makefile
   README.md
   Tweak.xm
-_facefix.py
-_facefix2.py
-_fightfix.py
-_j20.ps1
-_j21.ps1
-_m20.ps1
-_m20b.ps1
-_tiny.ps1
 .gitignore
 4f9a2c7e8b1d6a3f5e0c9b7d2a6f4c81.txt
 AETHERVEIL_SPEC.md
@@ -232,11 +211,13 @@ DEPLOY.md
 dev-server.mjs
 flash-ios.html
 guides.html
+guides.json
 index.html
 ios-signing.html
 iphone-tools.html
 MANIFEST.txt
 manifest.webmanifest
+my-iphone.html
 package-lock.json
 package.json
 patch7_shots.py
