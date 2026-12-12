@@ -1,0 +1,15 @@
+{
+  "name": "Aurora — iOS signing and iPhone tools",
+  "short_name": "Aurora",
+  "description": "Sign and install IPAs with your own certificate, move photos and videos, and flash Apple-signed iOS.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06070c",
+  "theme_color": "#06070c",
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

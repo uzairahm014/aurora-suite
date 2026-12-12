@@ -3,6 +3,9 @@
   "framework": null,
   "cleanUrls": false,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/phone-test", "destination": "/phone-test.html" }
+  ],
   "functions": {
     "api/*.js": { "maxDuration": 60 },
     "api/**/*.js": { "maxDuration": 60 }

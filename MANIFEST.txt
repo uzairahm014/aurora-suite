@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T12:44:31.414Z
+Generated: 2026-12-12T12:53:05.407Z
 
 _look/
   _r.ps1
@@ -43,6 +43,9 @@ api/
 assets/
   img/
     aurora-social.png
+    icon-180.png
+    icon-192.png
+    icon-512.png
   js/
     app.js
     catalog.js
@@ -225,11 +228,13 @@ index.html
 ios-signing.html
 iphone-tools.html
 MANIFEST.txt
+manifest.webmanifest
 package-lock.json
 package.json
 patch7_shots.py
 patch7_world.py
 patch8.py
+phone-test.html
 README.md
 robots.txt
 SHA256SUMS.txt
