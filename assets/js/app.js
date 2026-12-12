@@ -307,7 +307,9 @@
     initTopbar();
 
     const route = (location.hash.replace(/^#\/?/, '') || 'overview');
-    A.current = A.routes[route] ? route : 'overview';
+    // The Windows app opens with ?welcome=1 on its first run.
+    const firstRun = new URLSearchParams(location.search).has('welcome');
+    A.current = firstRun && A.routes.welcome ? 'welcome' : A.routes[route] ? route : 'overview';
     if (!location.hash) history.replaceState(null, '', '#/' + A.current);
     A.render();
     paintChrome();

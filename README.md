@@ -224,5 +224,18 @@ attached to the release, so the source and the hashes are both on GitHub. See
 5. **Device testing did not happen here.** There is no iPhone, macOS or jailbreak host on the build machine. `docs/TESTING.md` separates what ran from what did not.
 6. **Old iOS installs only while Apple signs them.** The IPSW library shows the real state. Aurora does not generate or reuse SHSH2 blobs and cannot make an unsigned build installable.
 
+## What still needs the owner
+
+These tasks need a phone, an Apple account or a paid certificate. Nothing in
+this repo can finish them.
+
+1. **Run it on a real iPhone.** Install the IPA with a free Apple ID, then check the install banner, the 44 px tap targets, the signing expiry date field, the ticked steps and the offline reload in iOS Safari. No code change is possible until you report what breaks.
+2. **Trust the app on the phone.** Open Settings → General → VPN & Device Management → Developer App, tap your Apple ID, then Trust. Only a device shows this flow.
+3. **Sign and notarise the Windows EXE.** Buy a code-signing certificate, add the signing details in `desktop/package.json`, then run the Build EXE workflow. Until then SmartScreen warns.
+4. **Sign and notarise the macOS DMG.** Use an Apple Developer account, set the identity in the Build macOS DMG workflow, then run it again. Until then Gatekeeper warns.
+5. **Paid developer account, if you want longer signatures.** With it, an app lasts 1 year instead of 7 days, and push notifications work. Add the account, then rebuild the signing docs.
+6. **Attach a signer, if you want signing in the browser.** Deploy `aurora-signer` on a Docker host, then add `SIGNER_URL` in the Vercel project settings. Until then `/api/sign` returns 503, and the page says so.
+7. **Decide the release tag policy.** `v2.1.0` was moved to stay level with `main`. From now on, tag once, after the last commit.
+
 Full requirement-by-requirement status: `docs/COMPLETION.md`.
 Compatibility: `docs/COMPATIBILITY.md`. API: `docs/API.md`.

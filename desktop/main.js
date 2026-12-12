@@ -8,6 +8,7 @@ const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { execFile, spawn } = require('node:child_process');
 const http = require('node:http');
+const https = require('node:https');
 
 const isDev = !app.isPackaged;
 const RES = isDev ? path.join(__dirname, 'resources') : path.join(process.resourcesPath, 'resources');
@@ -20,7 +21,64 @@ for (const d of [DATA, OUT, WATCH]) fs.mkdirSync(d, { recursive: true });
 
 let win = null;
 
-function createWindow() {
+/* First run shows the welcome screen once. */
+const WELCOME_FLAG = path.join(app.getPath('userData'), 'welcome-seen.json');
+
+/* The portable build runs from a temp folder, so hash the file the user downloaded. */
+function runningExe() {
+  return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+}
+
+function hashFile(file) {
+  return new Promise((resolve, reject) => {
+    const h = crypto.createHash('sha256');
+    const s = fs.createReadStream(file);
+    s.on('error', reject);
+    s.on('data', (c) => h.update(c));
+    s.on('end', () => resolve(h.digest('hex')));
+  });
+}
+
+async function selfInfo() {
+  const file = runningExe();
+  const stat = await fsp.stat(file);
+  return { file, name: path.basename(file), size: stat.size, sha256: await hashFile(file) };
+}
+
+function getJson(url, ms = 8000) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'user-agent': 'Aurora/' + app.getVersion(), accept: 'application/json' } }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
+    });
+    req.setTimeout(ms, () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
+ipcMain.handle('agent:selfHash', () => selfInfo());
+
+ipcMain.handle('agent:checkBuild', async () => {
+  const self = await selfInfo();
+  try {
+    const v = await getJson('https://aurora-suite.vercel.app/version.json');
+    const files = (v.files || []).filter((f) => f && f.sha256);
+    const hit = files.find((f) => f.sha256 === self.sha256) || files.find((f) => f.file === self.name);
+    return {
+      ok: !!(hit && hit.sha256 === self.sha256),
+      self,
+      official: hit ? { file: hit.file, sha256: hit.sha256, size: hit.size } : null,
+      version: v.version || ''
+    };
+  } catch (e) {
+    return { ok: false, self, official: null, error: 'Could not read version.json: ' + e.message };
+  }
+});
+
+function createWindow(opts = {}) {
   win = new BrowserWindow({
     width: 1440,
     height: 920,
@@ -37,7 +95,8 @@ function createWindow() {
     }
   });
   const entry = path.join(__dirname, 'ui', 'index.html');
-  win.loadFile(fs.existsSync(entry) ? entry : path.join(__dirname, '..', 'index.html'));
+  const target = fs.existsSync(entry) ? entry : path.join(__dirname, '..', 'index.html');
+  win.loadFile(target, opts.welcome ? { query: { welcome: '1' } } : undefined);
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   if (isDev) win.webContents.openDevTools({ mode: 'detach' });
 }
@@ -60,7 +119,11 @@ app.whenReady().then(async () => {
     app.exit(ok ? 0 : 1);
     return;
   }
-  createWindow();
+  const welcome = !fs.existsSync(WELCOME_FLAG) && !process.argv.includes('--no-welcome');
+  createWindow({ welcome });
+  if (welcome) {
+    try { fs.writeFileSync(WELCOME_FLAG, new Date().toISOString() + '\n'); } catch (e) { /* first run is best effort */ }
+  }
   startCertWatch();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

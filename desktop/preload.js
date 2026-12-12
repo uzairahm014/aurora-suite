@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('auroraAgent', {
   version: '2.1.0',
   platform: process.platform,
+  selfHash: () => ipcRenderer.invoke('agent:selfHash'),
+  checkBuild: () => ipcRenderer.invoke('agent:checkBuild'),
   listDevices: () => ipcRenderer.invoke('agent:listDevices'),
   flashTools: () => ipcRenderer.invoke('agent:flashTools'),
   flashIpsw: (opts) => ipcRenderer.invoke('agent:flashIpsw', opts),
