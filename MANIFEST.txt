@@ -1,5 +1,5 @@
 Aurora 2.0 — source manifest
-Generated: 2026-12-12T12:53:05.407Z
+Generated: 2026-12-12T13:00:43.218Z
 
 _look/
   _r.ps1
@@ -50,6 +50,7 @@ assets/
     app.js
     catalog.js
     core.js
+    guide.js
     iphone-data.js
     plist.js
     premium.js
@@ -165,6 +166,9 @@ desktop/
   package.json
   preload.js
 docs/
+  screenshots/
+    guide-progress-430x932.png
+    phone-test-430x932.png
   API.md
   COMPATIBILITY.md
   COMPLETION.md
@@ -239,6 +243,7 @@ README.md
 robots.txt
 SHA256SUMS.txt
 sitemap.xml
+sw.js
 transfer-media.html
 vercel.json
 
