@@ -3,6 +3,9 @@
   "framework": null,
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/download", "destination": "/#/downloads", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/phone-test", "destination": "/phone-test.html" },
     { "source": "/start", "destination": "/start.html" },

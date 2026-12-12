@@ -197,7 +197,7 @@
       ${head({
         eyebrow: 'Downloads',
         title: 'Take Aurora with you.',
-        sub: 'Six source bundles, the unsigned IPA and the Windows portable EXE. This build is 2.1.0; the macOS DMG is not rebuilt yet and stays on the v2.0.0 release.',
+        sub: 'Six source bundles, the unsigned IPA, the Windows portable EXE and the macOS DMG. Every file is 2.1.0.',
         actions: `<button class="btn btn-ghost" data-act="docs">${A.icon('code', 15)} Build guide</button>`
       })}
       <div class="notice ${A.settings().signerUrl ? 'notice-info' : 'notice-warn'} mt-14" style="margin-bottom:16px">${A.icon(A.settings().signerUrl ? 'info' : 'alert', 15)}<div>${A.settings().signerUrl
@@ -273,7 +273,7 @@
         body: `<div class="stack" style="gap:9px">${have.map((b) => `<div class="row between" style="gap:12px;flex-wrap:wrap">
           <div class="row" style="gap:10px;min-width:0">
             <span class="kpi-ico">${A.icon(b.icon, 16)}</span>
-            <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div>${b.sha ? `<div class="tiny muted mono" style="word-break:break-all">SHA-256 ${b.sha}</div>` : ''}</div>
+            <div style="min-width:0"><div class="small strong">${b.name}</div><div class="tiny mono muted">${b.file}</div><div class="tiny muted">${b.note}${b.size ? ' · ' + A.fmtBytes(b.size) : ''}</div>${b.sha ? `<div class="tiny muted mono" style="word-break:break-all">SHA-256 ${b.sha}</div>` : ''}</div>
           </div>
                       <div class="row" style="gap:7px"><span class="badge badge-warn">${b.badge}</span><a class="btn btn-sm" href="${b.url || dlBase + 'downloads/Aurora/' + b.file}"${dlBase || b.url ? ' target="_blank" rel="noopener"' : ' download'}>${A.icon('download', 13)} Download</a></div>
         </div>`).join('')}</div>
